@@ -7,3 +7,4 @@ results/**/data/
 results/dataset/
 results/dataset_randomized/
 results/p2_*/
+results/p2_log_*.txt

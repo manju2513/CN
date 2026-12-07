@@ -29,21 +29,29 @@ def md(df: pd.DataFrame) -> str:
 
 
 def leakage_probe(s: pd.DataFrame, split: pd.Series, cols: list[str], seed: int) -> pd.DataFrame:
-    """Macro-F1 of a depth-4 tree on ONE column (train -> test). A non-feature column that beats the
-    majority baseline clearly carries label information that a model could exploit."""
-    tr, te = split == "train", split == "test"
+    """Macro-F1 of a depth-4 tree on ONE column (train -> test), against the same tree on the column with
+    its values shuffled (n_perm times). A balanced tree that only mixes the frequent classes already scores
+    well above the majority baseline, so the shuffled column is the reference: a non-feature column clearly
+    above its shuffled copies carries label information a model could exploit."""
+    tr, te = (split == "train").to_numpy(), (split == "test").to_numpy()
     y = s.y.to_numpy()
-    maj = np.bincount(y[tr]).argmax()
-    base = f1_score(y[te], np.full(te.sum(), maj), average="macro")
+    rng = np.random.default_rng(seed)
+    n_perm = 5
+
+    def score(x):
+        clf = DecisionTreeClassifier(max_depth=4, class_weight="balanced", random_state=seed).fit(x[tr], y[tr])
+        return f1_score(y[te], clf.predict(x[te]), average="macro")
+
     out = []
     for c in cols:
         x = s[c]
         x = x.astype("category").cat.codes if x.dtype == object or str(x.dtype) in ("str", "string") else x
-        x = x.to_numpy(float).reshape(-1, 1)
-        clf = DecisionTreeClassifier(max_depth=4, class_weight="balanced", random_state=seed).fit(x[tr], y[tr])
-        out.append({"column": c, "macro_f1_test": f1_score(y[te], clf.predict(x[te]), average="macro"),
-                    "majority_macro_f1": base})
-    return pd.DataFrame(out).sort_values("macro_f1_test", ascending=False)
+        x = x.fillna(-1).to_numpy(float).reshape(-1, 1)
+        perm = [score(rng.permutation(x)) for _ in range(n_perm)]
+        f = score(x)
+        out.append({"column": c, "macro_f1_test": f, "shuffled_mean": np.mean(perm), "shuffled_max": np.max(perm),
+                    "excess_over_shuffled_max": f - np.max(perm)})
+    return pd.DataFrame(out).sort_values("excess_over_shuffled_max", ascending=False)
 
 
 def main() -> None:
@@ -54,7 +62,7 @@ def main() -> None:
 
     raw = load_raw(cfg)
     s, filt = select_samples(raw, cfg)
-    W, C = load_windows(s)
+    W, C = load_windows(s, dtype=np.float16)
     rep = ["# Phase 2 — milestone 1: dataset inspection\n"]
 
     # --- format -------------------------------------------------------------

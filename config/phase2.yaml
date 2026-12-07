@@ -7,6 +7,13 @@ data:
   sources:
     - {name: default, dir: results/dataset}
     - {name: randomized, dir: results/dataset_randomized}
+    # Phase-2 batches (scripts/generate_dataset.py; each with its own --base-seed)
+    - {name: isd150_default, dir: results/p2_isd150_default}   # seeds 20000+, 30 episodes / mechanism
+    - {name: isd150_rand, dir: results/p2_isd150_rand}         # seeds 30000+, randomised parameters
+    - {name: isd100_default, dir: results/p2_isd100_default}   # seeds 40000+
+    - {name: isd100_rand, dir: results/p2_isd100_rand}         # seeds 41000+
+    - {name: isd200_default, dir: results/p2_isd200_default}   # seeds 50000+
+    - {name: isd200_rand, dir: results/p2_isd200_rand}         # seeds 51000+
   decision_event: ATTEMPT           # one sample per handover attempt (trigger / first preparation)
   drop_warmup: true                 # attempts whose 2 s window is not yet full
   censor_margin_s: 3.0              # drop attempts triggered in the last 3 s of an episode: their outcome is

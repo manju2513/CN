@@ -178,7 +178,7 @@ After a completed handover RLM restarts, so the earliest RLF is at T310 = 1.0 s 
 |---|---|---|
 | Sample | One per handover attempt, at the ATTEMPT decision point (A3: report that triggers preparation; CHO/LTM: first candidate preparation). Later events of the same attempt (PREP, LTM_SWITCH, HO_EXEC) are not used: whether they exist depends on the outcome (most too-late attempts never reach execution), so mixing them in would leak the label | assumption |
 | Classes | SUCCESS, PING_PONG, TOO_LATE, TOO_EARLY, WRONG_CELL; 3-class variant merges the three failures into FAILURE | user spec |
-| Excluded labels | PREP_RELEASED, PREV_HO_FAILURE, RLF_SOURCE_REEST_SOURCE, FAILURE_REEST_TARGET, UNRESOLVED (not among the five classes) | assumption — PREP_RELEASED pending user decision |
+| Excluded labels | PREP_RELEASED, PREV_HO_FAILURE, RLF_SOURCE_REEST_SOURCE, FAILURE_REEST_TARGET, UNRESOLVED (not among the five classes) | assumption — PREP_RELEASED (28.5k attempts) pending user decision |
 | Warm-up | Attempts without a full 2 s window dropped | assumption |
 | Censoring | Attempts in the last 3 s of an episode dropped: their outcome is less often resolved and the resolved ones lean towards failures | assumption |
 | TOO_EARLY under LTM | ≈0 samples: a consequence of T310 = 1000 ms vs T_store = 1 s (kept by user decision, Phase 1) | Phase-1 finding |
@@ -190,7 +190,7 @@ After a completed handover RLM restarts, so the earliest RLF is at T310 = 1.0 s 
 | Inputs | Window (L1/L3 RSRP, SINR of serving + top-K), speed, heading, mechanism, mechanism parameters | user spec |
 | Never inputs | ids, t_s (end-of-episode bias), serving/target cell ids (cell geography is identical in every episode), mobility model (not observable), window_valid_steps, labels of earlier attempts (may resolve after the decision) | assumption |
 | UE speed/heading | True simulator values (optimistic: real networks have coarse estimates); "without speed/heading" ablation planned | assumption |
-| Probe | Single-column depth-4 trees on each metadata column: none clearly above the majority macro-F1 (results/phase2/m1/leakage_probe.csv) | measured |
+| Probe | Single-column depth-4 tree per metadata column vs the same column shuffled 5× (results/phase2/m1/leakage_probe.csv). Only the UE index (not an input) scored above its shuffled copies (+0.07 macro-F1); per-UE failure rates do not replicate between train and test environments (r = −0.23, p = 0.12) and speed/mobility model are independent of the index, so it is probe noise on the rare classes, not a leak | measured |
 
 ## Splits
 | Item | Value | Source |
@@ -198,7 +198,7 @@ After a completed handover RLM restarts, so the earliest RLF is at T310 = 1.0 s 
 | Group | Simulator seed (= one simulated environment). All UEs of an episode share shadowing maps and layout, and datasets that reuse a seed (Phase-1 default vs randomized both used 1000–1011) contain the same UE paths: 492 identical windows. Grouping by (source, episode) would put 158 identical windows on both sides | measured |
 | Fractions | 70/15/15 train/val/test by group, allocated inside each (mechanism, ISD) stratum, seeded | user spec |
 | Generalisation | Train on the training condition's train/val groups; test on held-out-condition rows from environments with no train/val row (speeds 3/30/60 → 120 km/h; ISD 150 → 100/200 m; A3 → CHO/LTM) | user spec; rule is an assumption |
-| New data | Every generator batch gets its own --base-seed so no seed is reused | assumption |
+| New data | Every generator batch gets its own --base-seed so no seed is reused. Phase-2 batches: ISD 150 m 30 default + 30 randomised episodes per mechanism (seeds 20000+, 30000+); ISD 100 and 200 m 5 + 5 per mechanism (40000+/41000+, 50000+/51000+); 240 episodes, 1.6 GB | assumption |
 
 ## Metrics
 | Item | Value | Source |
