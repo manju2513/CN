@@ -178,7 +178,7 @@ After a completed handover RLM restarts, so the earliest RLF is at T310 = 1.0 s 
 |---|---|---|
 | Sample | One per handover attempt, at the ATTEMPT decision point (A3: report that triggers preparation; CHO/LTM: first candidate preparation). Later events of the same attempt (PREP, LTM_SWITCH, HO_EXEC) are not used: whether they exist depends on the outcome (most too-late attempts never reach execution), so mixing them in would leak the label | assumption |
 | Classes | SUCCESS, PING_PONG, TOO_LATE, TOO_EARLY, WRONG_CELL; 3-class variant merges the three failures into FAILURE | user spec |
-| Excluded labels | PREP_RELEASED, PREV_HO_FAILURE, RLF_SOURCE_REEST_SOURCE, FAILURE_REEST_TARGET, UNRESOLVED (not among the five classes) | assumption — PREP_RELEASED (28.5k attempts) pending user decision |
+| Excluded labels | PREP_RELEASED, PREV_HO_FAILURE, RLF_SOURCE_REEST_SOURCE, FAILURE_REEST_TARGET, UNRESOLVED (not among the five classes) | user decision (2026-12-07): PREP_RELEASED (28.5k attempts) stays excluded; the predictor is not trained on released preparations |
 | Warm-up | Attempts without a full 2 s window dropped | assumption |
 | Censoring | Attempts in the last 3 s of an episode dropped: their outcome is less often resolved and the resolved ones lean towards failures | assumption |
 | TOO_EARLY under LTM | ≈0 samples: a consequence of T310 = 1000 ms vs T_store = 1 s (kept by user decision, Phase 1) | Phase-1 finding |

@@ -26,7 +26,7 @@ data:
     TOO_LATE: TOO_LATE
     TOO_EARLY: TOO_EARLY
     WRONG_CELL: WRONG_CELL
-    PREP_RELEASED: null             # CHO/LTM preparation released, no handover executed
+    PREP_RELEASED: null             # CHO/LTM preparation released, no handover executed (excluded: user decision)
     PREV_HO_FAILURE: null           # RLF attributed to the previous handover (T_store rule)
     RLF_SOURCE_REEST_SOURCE: null   # RLF re-established in the same cell (not an MRO class)
     FAILURE_REEST_TARGET: null      # failure re-established in the target (not an MRO class)
