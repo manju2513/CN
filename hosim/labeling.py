@@ -50,7 +50,10 @@ def _failure_label(reest: int, source: int, target: int) -> str:
     return "WRONG_CELL"
 
 
-def label_attempts(events: pd.DataFrame, t_store_s: float, t_pp_s: float, t_end_s: float) -> pd.DataFrame:
+def label_attempts(events: pd.DataFrame, t_store_s: float, t_pp_s: float, t_end_s: float,
+                   attempt_ids=None) -> pd.DataFrame:
+    """Label every attempt in `events` (or only `attempt_ids`) with the events known up to t_end_s.
+    Any label other than UNRESOLVED is final: later events cannot change it."""
     cols = ["attempt_id", "ue", "t_trigger_s", "source", "target", "mechanism", "label", "t_end_s",
             "executed", "hof", "reest_cell"]
     if events.empty or not (events.event == "ATTEMPT").any():
@@ -58,7 +61,10 @@ def label_attempts(events: pd.DataFrame, t_store_s: float, t_pp_s: float, t_end_
     ev = events.reset_index(drop=True)
     out = []
     by_ue = {ue: g for ue, g in ev.groupby("ue", sort=False)}
-    for _, a in ev[ev.event == "ATTEMPT"].iterrows():
+    att = ev[ev.event == "ATTEMPT"]
+    if attempt_ids is not None:
+        att = att[att.attempt_id.isin(attempt_ids)]
+    for _, a in att.iterrows():
         aid, ue, src, tgt = int(a.attempt_id), int(a.ue), int(a.source), int(a.target)
         g = by_ue[ue]
         mine = g[g.attempt_id == aid]

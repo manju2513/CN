@@ -146,3 +146,27 @@ With the original strict rule (full load, ISD 150 m, Qout −8 dB, command only 
 - Only "command always delivered" removes the RLFs.
 
 The cause is the small margin at the cell edge in a fully loaded small-cell network: −1.5 dB at the edge, about −5 dB by the time A3 has fired. Any variation then takes the source link below Qout, and the command cannot be delivered.
+
+## Dataset and decision windows (milestone 4)
+| Item | Value | Source |
+|---|---|---|
+| Decision points | ATTEMPT, PREP (CHO/LTM extra candidate), LTM_SWITCH, HO_EXEC, RLF; one sample each | spec (trigger / preparation / switch command); RLF samples added for RLF-without-HO analysis |
+| Window | 2 s = 200 steps of L1 RSRP, L3 RSRP, SINR, ending at and including the decision step | spec |
+| Cells in window | Serving (event source) + top-4 neighbours by L3 RSRP at the decision instant; fixed for the whole window | assumption (spec says top-K = 4) |
+| Storage | float16 windows (≈0.06 dB resolution in the RSRP range) in one compressed npz per episode; csv index (parquet optional) | assumption |
+| Warm-up samples | Kept, flagged `in_warmup`; `window_valid_steps` < 200 means the start of the window is NaN | assumption |
+| Sample label | Decision events: MRO label of their attempt (`NONE` if no attempt). RLF samples: the RLF class | assumption |
+| Trajectory id | episode_id·10000 + UE; UEs in one episode share deployment and shadowing maps, so split by episode for strict independence | assumption |
+| Param randomisation | Optional (`dataset.randomize_params`): one global parameter set per episode, uniform over `tuning` ranges, seeded by the episode seed | assumption (added for the Phase-2 predictor) |
+
+## Gymnasium env (milestone 4)
+| Item | Value | Source |
+|---|---|---|
+| Tunable parameters | A3: offset 0–8 dB, hysteresis 0–4 dB, TTT {40…1280}; CHO: prep offset −4–4, exec offset 0–8, exec TTT; LTM: candidate-add offset −4–4, LTM offset 0–8, LTM TTT {0…640} | subset of TS 38.331 IE ranges — assumption |
+| Episode | Starts after `sim.warmup_s`; 60 one-second steps; truncated, never terminated | assumption |
+| Outcomes in `info` | An attempt is reported once, in the interval where its label becomes final (labels other than UNRESOLVED never change; tested) | spec (fixes reference-code bug #5) |
+| Reward | Negative weighted outcome rates per UE-s in the interval (too-late, too-early, wrong-cell, ping-pong, HOF, RLF, HO count, interruption+outage time); weights in `env.reward` | assumption |
+| Delayed credit | Labels resolve up to max(T_store, T_pp) = 1 s after completion, so some of an action's effect lands in the next step's reward | consequence of the label rules |
+
+## M4 finding: T310 = 1000 ms hides RLF-based too-early / wrong-cell labels when T_store = 1 s
+After a completed handover RLM restarts, so the earliest RLF is at T310 = 1.0 s (measured minimum 1.00–1.01 s). With T_store = 1 s, too-early and wrong-cell labels therefore come almost only from HOFs, and LTM (10 ms interruption, kept candidates) gets 0 % too-early. Relabelling the same runs (seed 5, 60 s) with T_store 1 → 2 s moves A3 too-early 1.7 → 4.2 % and wrong-cell 6.3 → 13.1 %. The defaults are unchanged (spec values); this is a user decision.

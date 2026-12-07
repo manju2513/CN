@@ -161,9 +161,52 @@ logging:
   history_window_s: 2.0
   top_k_neighbours: 4
   store_format: npz               # windows in npz shards + csv index (parquet optional if pyarrow installed)
+  record_windows: true            # snapshot history windows at decision events
+  window_dtype: float16           # ~0.06 dB resolution at -128 dBm; halves dataset size [assumption]
+  decision_events: [ATTEMPT, PREP, LTM_SWITCH, HO_EXEC, RLF]
+
+# Tunable mechanism parameters: the env action space and the dataset's per-episode randomisation.
+# Ranges are a practical subset of the TS 38.331 IE ranges [assumption]; dB values snap to 0.5 dB
+# (IE granularity), TTT values come from the TS 38.331 TimeToTrigger set.
+tuning:
+  a3:
+    a3_offset_dB: {low: 0.0, high: 8.0}
+    hysteresis_dB: {low: 0.0, high: 4.0}
+    time_to_trigger_ms: {values: [40, 80, 160, 320, 640, 1280]}
+  cho:
+    prep_offset_dB: {low: -4.0, high: 4.0}
+    exec_offset_dB: {low: 0.0, high: 8.0}
+    exec_time_to_trigger_ms: {values: [40, 80, 160, 320, 640, 1280]}
+  ltm:
+    candidate_add_offset_dB: {low: -4.0, high: 4.0}
+    ltm_offset_dB: {low: 0.0, high: 8.0}
+    ltm_time_to_trigger_ms: {values: [0, 40, 80, 160, 320, 640]}   # multiples of the L1 report period
+  offset_step_dB: 0.5
+
+dataset:
+  out_dir: results/dataset        # relative to the repo root; git-ignored
+  mechanisms: [a3, cho, ltm]
+  episodes_per_mechanism: 4
+  duration_s: 60
+  base_seed: 1000                 # episode e uses seed base_seed + e
+  randomize_params: false         # true: each episode draws global params uniformly from `tuning`
+  write_parquet: false            # also write index.parquet (needs pyarrow)
 
 env:
   decision_interval_s: 1.0
-  action_type: discrete           # discrete | continuous
+  action_type: discrete           # discrete: per parameter {-1, 0, +1} step; continuous: Box [-1, 1] -> range
   discrete_steps: {offset_dB: 0.5, ttt_index: 1}
+  episode_duration_s: 60
   observation_per_ue_features: false
+  per_ue_features: [serving_l3_rsrp_dBm, best_neighbour_margin_dB, serving_sinr_dB, speed_kmh]
+  observation_kpis: [ho_rate, too_late, too_early, wrong_cell, ping_pong, hof, rlf, interruption, mean_sinr_dB]
+  reward:                         # reward = -sum(w * count per UE-s in the interval) + w_sinr * mean SINR
+    w_too_late: 1.0
+    w_too_early: 1.0
+    w_wrong_cell: 1.0
+    w_ping_pong: 0.5
+    w_hof: 1.0
+    w_rlf: 1.0
+    w_ho: 0.1                     # per executed handover (signalling cost)
+    w_interruption_per_s: 1.0     # per second of interruption + outage
+    w_sinr_per_dB: 0.0

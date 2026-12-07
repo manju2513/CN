@@ -1,0 +1,13 @@
+episode_id,mechanism,seed,duration_s,n_samples,params,rlf_per_ue_min,shard
+0,a3,1000,60.0,876,"{""a3_offset_dB"": 4.0, ""hysteresis_dB"": 2.5, ""time_to_trigger_ms"": 640.0}",8.210961737332376,shards/ep_00000.npz
+1,a3,1001,60.0,919,"{""a3_offset_dB"": 5.0, ""hysteresis_dB"": 0.0, ""time_to_trigger_ms"": 320.0}",5.54291623578105,shards/ep_00001.npz
+2,a3,1002,60.0,512,"{""a3_offset_dB"": 3.0, ""hysteresis_dB"": 1.5, ""time_to_trigger_ms"": 1280.0}",9.265770423992203,shards/ep_00002.npz
+3,a3,1003,60.0,1410,"{""a3_offset_dB"": 1.5, ""hysteresis_dB"": 1.0, ""time_to_trigger_ms"": 80.0}",5.646328852120249,shards/ep_00003.npz
+4,cho,1004,60.0,3005,"{""prep_offset_dB"": -4.0, ""exec_offset_dB"": 1.0, ""exec_time_to_trigger_ms"": 80.0}",3.8469493278181917,shards/ep_00004.npz
+5,cho,1005,60.0,2208,"{""prep_offset_dB"": -3.5, ""exec_offset_dB"": 7.5, ""exec_time_to_trigger_ms"": 320.0}",4.115822130300108,shards/ep_00005.npz
+6,cho,1006,60.0,2371,"{""prep_offset_dB"": -1.5, ""exec_offset_dB"": 5.0, ""exec_time_to_trigger_ms"": 640.0}",6.080661840744884,shards/ep_00006.npz
+7,cho,1007,60.0,2143,"{""prep_offset_dB"": -3.5, ""exec_offset_dB"": 6.5, ""exec_time_to_trigger_ms"": 320.0}",3.702171664943313,shards/ep_00007.npz
+8,ltm,1008,60.0,2811,"{""candidate_add_offset_dB"": -2.5, ""ltm_offset_dB"": 6.5, ""ltm_time_to_trigger_ms"": 160.0}",6.887280248190633,shards/ep_00008.npz
+9,ltm,1009,60.0,4005,"{""candidate_add_offset_dB"": -3.5, ""ltm_offset_dB"": 2.5, ""ltm_time_to_trigger_ms"": 40.0}",5.377456049638332,shards/ep_00009.npz
+10,ltm,1010,60.0,4162,"{""candidate_add_offset_dB"": -3.0, ""ltm_offset_dB"": 4.5, ""ltm_time_to_trigger_ms"": 0.0}",5.853154084798646,shards/ep_00010.npz
+11,ltm,1011,60.0,3555,"{""candidate_add_offset_dB"": -1.5, ""ltm_offset_dB"": 4.5, ""ltm_time_to_trigger_ms"": 80.0}",7.611168562565024,shards/ep_00011.npz

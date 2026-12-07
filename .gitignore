@@ -4,3 +4,5 @@ __pycache__/
 .pytest_cache/
 results/**/*.npz
 results/**/data/
+results/dataset/
+results/dataset_randomized/

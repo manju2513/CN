@@ -1,0 +1,38 @@
+12 episodes x 50 UEs x 60 s; 25696 samples; shards 83.8 MB; randomize_params=False
+
+Samples per decision event
+event      ATTEMPT  HO_EXEC  LTM_SWITCH  PREP   RLF
+mechanism                                          
+a3            2584     1414           0     0  1152
+cho           2796     1605           0  3299   945
+ltm           3556     1146        1641  4158  1400
+
+ATTEMPT labels (one row per handover attempt) by mechanism and speed class
+label                      SUCCESS  TOO_LATE  TOO_EARLY  WRONG_CELL  PING_PONG  RLF_SOURCE_REEST_SOURCE  FAILURE_REEST_TARGET  PREV_HO_FAILURE  PREP_RELEASED  UNRESOLVED
+mechanism speed_class_kmh                                                                                                                                                
+a3        0.0-10.0              79         3          0           0          0                        0                     0                0              0           2
+          10.0-45.0            274       265          3          21         12                        0                     0                6              0           9
+          45.0-90.0            382       406          5          66         37                        0                     0                8              0          15
+          90.0-1000.0          350       456         36          98         31                        0                     0                6              0          14
+cho       0.0-10.0              76         1          0           0          0                        0                     0                0             10           4
+          10.0-45.0            400       192          2          17         24                        0                     0                1             49          11
+          45.0-90.0            392       318         12          34         32                        0                     0                3             72          22
+          90.0-1000.0          452       423         33          82         24                        0                     0                7             86          17
+ltm       0.0-10.0             118         5          0           2          1                        1                     0                0             99          10
+          10.0-45.0            329       300          0           9         34                        0                     1                0            328          15
+          45.0-90.0            230       365          0          10         42                        0                     0                0            249          12
+          90.0-1000.0          264       729          0          46         42                        0                     2                0            292          21
+
+ATTEMPT label shares per mechanism
+label      SUCCESS  TOO_LATE  TOO_EARLY  WRONG_CELL  PING_PONG  RLF_SOURCE_REEST_SOURCE  FAILURE_REEST_TARGET  PREV_HO_FAILURE  PREP_RELEASED  UNRESOLVED
+mechanism                                                                                                                                                
+a3           0.420     0.437      0.017       0.072      0.031                      0.0                 0.000            0.008          0.000       0.015
+cho          0.472     0.334      0.017       0.048      0.029                      0.0                 0.000            0.004          0.078       0.019
+ltm          0.265     0.393      0.000       0.019      0.033                      0.0                 0.001            0.000          0.272       0.016
+
+RLF samples by RLF class
+rlf_label  DURING_ATTEMPT  POST_HO  TOO_LATE_NO_HO
+mechanism                                         
+a3                   1130       20               2
+cho                   934       11               0
+ltm                  1400        0               0

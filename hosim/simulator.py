@@ -19,7 +19,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from hosim.config import Cfg
-from hosim.logger import EventLog
+from hosim.logger import DecisionRecorder, EventLog
 from hosim.procedures import HandoverMechanism, HoCommand, MechanismContext, StepInput, build_mechanism
 from hosim.radio import RadioScene
 from hosim.rlf import RadioLinkMonitor
@@ -79,17 +79,25 @@ class Simulator:
         self.reest_cell = np.full(U, -1)
         self.acc = UeAccumulators.zeros(U)
         self.t_s = 0.0
+        self.recorder = (DecisionRecorder(cfg, U, self.n_cells, self.dt_s)
+                         if bool(cfg.logging.record_windows) else None)
 
         # first radio sample: attach every UE to its strongest cell
         self.sample = self.scene.step()
         self.t_s = self.scene.t_s
         self.serving = self.scene.meas.l3_dBm.argmax(axis=1)
+        self._push_history()
         self.ctx.counting = self.t_s >= self.warmup_s
 
     # ------------------------------------------------------------------
     @property
     def connected(self) -> np.ndarray:
         return self.state == CONNECTED
+
+    def _push_history(self) -> None:
+        if self.recorder is not None:
+            m = self.scene.meas
+            self.recorder.history.push(m.l1_dBm, m.l3_dBm, self.sample.sinr_dB)
 
     def _start_reestablishment(self, ue: int, t: float) -> int:
         cell = int(self.scene.meas.l1_dBm[ue].argmax())      # cell selection on fresh measurements
@@ -115,6 +123,7 @@ class Simulator:
         self.sample = s
         t = self.scene.t_s
         self.t_s = t
+        self._push_history()
         self.ctx.counting = t >= self.warmup_s
         U = np.arange(self.n_ues)
         eps = 1e-9
@@ -161,6 +170,8 @@ class Simulator:
                         serving_sinr)
         for cmd in self.mechanism.step(inp):
             self._execute(cmd, t)
+        if self.recorder is not None:
+            self.recorder.capture(self)
 
         # 6. KPIs
         if t >= self.warmup_s:

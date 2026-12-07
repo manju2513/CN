@@ -5,8 +5,9 @@ and L1/L2-Triggered Mobility (LTM, Rel-18) in an ultra-dense small-cell network.
 3GPP MRO-labelled handover datasets and a Gymnasium environment for parameter tuning.
 The environment API is kept agent-free so it can be re-implemented on ns-3 / 5G-LENA (ns3-ai).
 
-Status: **milestone 3** — radio front end, radio link monitoring (RLF), legacy A3, CHO and LTM
-behind one interface, 3GPP MRO labels, KPIs, A3 sweep and mechanism comparison (`results/sanity/`).
+Status: **milestone 4 (Phase 1 complete)** — radio front end, radio link monitoring (RLF), legacy A3,
+CHO and LTM behind one interface, 3GPP MRO labels, KPIs, sanity sweeps (`results/sanity/`),
+decision-window dataset generator (`results/m4/` class balance) and the Gymnasium env `hosim/Handover-v0`.
 
 ## Setup
 ```powershell
@@ -31,7 +32,10 @@ hosim/rlf.py          RLM: Qout/Qin, N310/N311, T310
 hosim/procedures/     base.py (shared interface, set_params, RRC delivery), a3.py (legacy A3),
                       candidates.py (CHO/LTM candidate prep/release), cho.py, ltm.py
 hosim/simulator.py    main loop: execution / HOF, re-establishment, RLM, mechanism, KPIs
-hosim/logger.py       event log
+hosim/logger.py       event log, measurement history, decision-window recorder
+hosim/tuning.py       tunable parameters and ranges (env actions, dataset randomisation)
+hosim/dataset.py      one episode -> npz shard + index rows
+hosim/env.py          Gymnasium env (registered as hosim/Handover-v0)
 hosim/labeling.py     MRO labels per attempt + RLF classification (pure functions)
 hosim/metrics.py      KPIs overall and per speed class
 hosim/experiment.py   parallel runs for sweeps
@@ -40,6 +44,9 @@ scripts/sweep_params.py    A3 TTT / offset sweep at 3/30/60/120 km/h (results/sa
 scripts/shadowing_check.py shadowing off vs common map (old bug) vs per-BS maps
 scripts/ablation_m2.py     which factor drives RLFs (results/m2/)
 scripts/compare_mechanisms.py  A3 vs CHO vs LTM per speed (results/sanity/mechanisms.png)
+scripts/generate_dataset.py    labelled dataset + class-balance report
+examples/random_agent.py       random actions, env API only
+examples/fixed_baseline.py     fixed parameters, env API only
 ASSUMPTIONS.md        every modelling choice with its source
 ```
 
@@ -59,4 +66,27 @@ sim = Simulator(load_config())
 sim.mechanism.set_params(a3_offset_dB=3.0, time_to_trigger_ms=256)   # global; cells=[...] for per-cell
 sim.run(60.0)
 events, attempts, rlfs, kpis = sim.results()   # attempts.label: SUCCESS / TOO_LATE / TOO_EARLY / ...
+```
+
+### Dataset
+```powershell
+.\.venv\Scripts\python.exe scripts\generate_dataset.py                 # config `dataset`: 4 episodes x 3 mechanisms x 60 s
+.\.venv\Scripts\python.exe scripts\generate_dataset.py --randomize --out results\dataset_randomized
+```
+```python
+import pandas as pd
+from hosim.dataset import load_shard
+idx = pd.read_csv("results/dataset/index.csv")          # one row per decision point; label, trajectory_id, params
+z = load_shard("results/dataset", idx.shard[0])          # windows (N, 200, 5, 3): [L1 RSRP, L3 RSRP, SINR]
+w = z["windows"][idx.row_in_shard[0]]                    # cells: z["cells"], column 0 = serving
+```
+
+### Environment
+```python
+import gymnasium as gym, hosim.env
+env = gym.make("hosim/Handover-v0", mechanism="cho",
+               overrides={"env": {"action_type": "continuous"}, "handover": {"parameter_scope": "per_cell"}})
+obs, info = env.reset(seed=0)
+obs, reward, terminated, truncated, info = env.step(env.action_space.sample())
+info["attempt_outcomes"]    # attempts whose MRO label became known in this interval
 ```
