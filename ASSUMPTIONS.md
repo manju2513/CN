@@ -204,3 +204,14 @@ After a completed handover RLM restarts, so the earliest RLF is at T310 = 1.0 s 
 | Item | Value | Source |
 |---|---|---|
 | Cost matrix | Missing TOO_LATE 5, TOO_EARLY/WRONG_CELL 4, PING_PONG 2 (true failure predicted as SUCCESS; a true failure predicted as PING_PONG counts as missed too); false alarm on a true SUCCESS 1; confusing two non-success classes 1 | user spec; unspecified cells are an assumption |
+
+## Models and protocol (milestone 2)
+| Item | Value | Source |
+|---|---|---|
+| Repetitions | Test environments fixed by `seed` in config/phase2.yaml; each of the 5 seeds re-partitions the remaining environments into train/val and reseeds the model; CI = t-interval over the 5 seeds (captures training variability, not test-sampling variability) | assumption |
+| Tuning | Once, on the seed-0 validation split (Optuna TPE, 20 trials, objective val macro-F1; LR: C grid); boosting rounds re-chosen per seed by early stopping on that seed's validation log-loss. The test split is never used for any choice | user spec; details assumption |
+| Imbalance (M2) | Class-weighted loss/sample weights for every model; focal loss and SMOTE compared in M3 | assumption |
+| Snapshot replica | Sun et al.'s feature types at the decision step: serving/target L3 RSRP, serving/target SINR, speed, direction (+ cell ids variant). HO_start_distance not available (positions not recorded). Target outside the recorded top-4 (0.2 %) → NaN | Sun et al. 2025 code (main/XGB.py, data/THA.csv) |
+| History features | Per cell (serving, 4 neighbours, target) and per series (L1, L3, SINR): last, mean, min, max, std, slope over 2 s and over the last 0.5 s; target−serving and best-neighbour margin series; time since the UE's last handover execution (cap 10 s) and executions in the last 5 s, strictly before the decision | user spec; window lengths assumption |
+| LR preprocessing | Median imputation and standard scaling fitted on the training split only | user spec |
+| Reference check | Their recipe unchanged (scaler on all rows, SMOTE on train, XGB 500 trees depth 25) with fixed seeds; extra contiguous-row split because THA.csv has no trajectory id. Their repository is cloned outside this repo and only read, never executed | user spec |

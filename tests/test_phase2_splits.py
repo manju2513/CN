@@ -54,7 +54,9 @@ def test_seed_grouping_keeps_shared_seeds_together(cfg):
 def test_split_is_seeded(cfg):
     s = fake_samples()
     assert main_split(s, cfg).equals(main_split(s, cfg))
-    assert not main_split(s, cfg, seed=1).equals(main_split(s, cfg, seed=2))
+    a, b = main_split(s, cfg, seed=1), main_split(s, cfg, seed=2)
+    assert not a.equals(b)
+    assert ((a == "test") == (b == "test")).all()          # test set fixed across repetitions
 
 
 def test_generalization_splits(cfg):

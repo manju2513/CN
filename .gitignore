@@ -8,3 +8,6 @@ results/dataset/
 results/dataset_randomized/
 results/p2_*/
 results/p2_log_*.txt
+results/phase2/cache/
+results/phase2/m2_quick/
+results/phase2/*.log

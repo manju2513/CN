@@ -23,33 +23,39 @@ def group_keys(samples: pd.DataFrame, group_by: str) -> pd.Series:
     raise ValueError(f"split.group_by must be seed|episode|trajectory, got {group_by}")
 
 
-def _allocate(groups: list, fractions: dict[str, float], rng: np.random.Generator) -> dict:
-    """Shuffle groups and cut them by the fractions; every split gets >= 1 group when there are >= 3."""
-    g = list(groups)
-    rng.shuffle(g)
+def _allocate(groups: list, fractions: dict[str, float], rng_test: np.random.Generator,
+              rng_fit: np.random.Generator) -> dict:
+    """Cut groups by the fractions; every split gets >= 1 group when there are >= 3.
+    The test groups depend only on rng_test; rng_fit re-partitions the rest into train / val."""
+    g = sorted(groups)
     n = len(g)
     n_val = int(round(fractions["val"] * n))
     n_test = int(round(fractions["test"] * n))
     if n >= 3:
         n_val, n_test = max(n_val, 1), max(n_test, 1)
-    n_train = n - n_val - n_test
-    out = {}
-    for i, key in enumerate(g):
-        out[key] = "train" if i < n_train else ("val" if i < n_train + n_val else "test")
+    g = list(rng_test.permutation(np.array(g, dtype=object)))
+    test, rest = g[:n_test], sorted(g[n_test:])
+    rest = list(rng_fit.permutation(np.array(rest, dtype=object)))
+    out = {k: "test" for k in test}
+    out.update({k: ("val" if i < n_val else "train") for i, k in enumerate(rest)})
     return out
 
 
 def main_split(samples: pd.DataFrame, cfg: Cfg, seed: int | None = None) -> pd.Series:
-    """train / val / test per row, allocated by group inside each stratum."""
+    """train / val / test per row, allocated by group inside each stratum.
+
+    The test groups are fixed by `cfg.seed` (the test set is the same for every run); `seed` only
+    re-partitions the remaining groups into train and val (the 5 repetitions of a model)."""
     sc = cfg.split
-    rng = np.random.default_rng(int(cfg.seed if seed is None else seed))
+    rng_test = np.random.default_rng(int(cfg.seed))
+    rng_fit = np.random.default_rng(int(cfg.seed if seed is None else seed))
     keys = group_keys(samples, sc.group_by)
     strat_cols = list(sc.stratify_by)
     # a group may span strata (e.g. one seed simulated with two mechanisms): stratify on its first stratum
     gs = pd.DataFrame({"g": keys, **{c: samples[c] for c in strat_cols}}).drop_duplicates("g")
     assign = {}
     for _, part in gs.groupby(strat_cols, sort=True):
-        assign.update(_allocate(sorted(part.g), dict(sc.fractions), rng))
+        assign.update(_allocate(list(part.g), dict(sc.fractions), rng_test, rng_fit))
     return keys.map(assign).rename("split")
 
 

@@ -65,3 +65,36 @@ metrics:
     WRONG_CELL: {SUCCESS: 4, PING_PONG: 4, TOO_LATE: 1, TOO_EARLY: 1, WRONG_CELL: 0}
 
 output_dir: results/phase2
+
+history_features:
+  slope_windows_s: [2.0, 0.5]       # least-squares slope over the whole window and over the last 0.5 s
+  ho_count_window_s: 5.0            # number of handover executions of this UE in the last 5 s
+  time_since_ho_cap_s: 10.0         # value used when no handover happened yet (or longer ago)
+
+models:
+  speed_class_edges_kmh: [0, 10, 45, 90, 1000]
+  xgb:
+    n_trials: 20                    # Optuna trials on the validation split (seed 0 partition)
+    max_rounds: 2000
+    early_stopping_rounds: 50       # on validation mlogloss
+    n_jobs: -1
+    search:                         # Optuna ranges
+      max_depth: [3, 10]
+      learning_rate: [0.02, 0.3]    # log scale
+      min_child_weight: [1, 50]     # log scale
+      subsample: [0.6, 1.0]
+      colsample_bytree: [0.4, 1.0]
+      reg_lambda: [0.1, 10.0]       # log scale
+  logreg:
+    C_grid: [0.001, 0.01, 0.1, 1.0, 10.0]
+    max_iter: 2000
+  class_weighting: balanced         # sample weight = N / (n_classes * n_class) for every model in M2
+  inference_timing_samples: 200
+
+ece_bins: 15
+
+reference_sun2025:                  # scripts/reference_sun2025.py (their main/XGB.py recipe)
+  data_path: ../external/HO/HO/data/THA.csv   # cloned from github.com/HQF6800/HO, outside this repo
+  test_size: 0.3
+  smote_random_state: 42
+  xgb_params: {n_estimators: 500, learning_rate: 0.01, max_depth: 25, min_child_weight: 1, gamma: 0.3}
