@@ -5,8 +5,8 @@ and L1/L2-Triggered Mobility (LTM, Rel-18) in an ultra-dense small-cell network.
 3GPP MRO-labelled handover datasets and a Gymnasium environment for parameter tuning.
 The environment API is kept agent-free so it can be re-implemented on ns-3 / 5G-LENA (ns3-ai).
 
-Status: **milestone 2** — radio front end, radio link monitoring (RLF), legacy A3 handover,
-3GPP MRO labels, KPIs, A3 sanity sweep (`results/sanity/`).
+Status: **milestone 3** — radio front end, radio link monitoring (RLF), legacy A3, CHO and LTM
+behind one interface, 3GPP MRO labels, KPIs, A3 sweep and mechanism comparison (`results/sanity/`).
 
 ## Setup
 ```powershell
@@ -28,7 +28,8 @@ hosim/channel.py      TR 38.901 pathloss + LOS, per-BS shadowing maps, fast fadi
 hosim/measurement.py  L1 averaging, TS 38.331 L3 filter
 hosim/radio.py        steps mobility + channel + measurements together
 hosim/rlf.py          RLM: Qout/Qin, N310/N311, T310
-hosim/procedures/     base.py (shared mechanism interface, set_params), a3.py (legacy A3)
+hosim/procedures/     base.py (shared interface, set_params, RRC delivery), a3.py (legacy A3),
+                      candidates.py (CHO/LTM candidate prep/release), cho.py, ltm.py
 hosim/simulator.py    main loop: execution / HOF, re-establishment, RLM, mechanism, KPIs
 hosim/logger.py       event log
 hosim/labeling.py     MRO labels per attempt + RLF classification (pure functions)
@@ -38,6 +39,7 @@ scripts/plot_m1_radio.py   milestone-1 figures (results/m1/)
 scripts/sweep_params.py    A3 TTT / offset sweep at 3/30/60/120 km/h (results/sanity/)
 scripts/shadowing_check.py shadowing off vs common map (old bug) vs per-BS maps
 scripts/ablation_m2.py     which factor drives RLFs (results/m2/)
+scripts/compare_mechanisms.py  A3 vs CHO vs LTM per speed (results/sanity/mechanisms.png)
 ASSUMPTIONS.md        every modelling choice with its source
 ```
 

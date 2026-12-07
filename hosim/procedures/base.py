@@ -96,16 +96,24 @@ class HandoverMechanism(ABC):
           always                 ideal delivery
         """
         m = self.command_delivery
+        due_s = np.asarray(due_s, float)
+        extra = (None,) * (due_s.ndim - 1)                 # broadcast per-UE inputs over (U, B) dues
+
+        def per_ue(x):
+            return np.asarray(x)[(slice(None),) + extra]
+
         if m == "always":
-            return np.ones_like(inp.connected)
+            return np.ones(due_s.shape, bool)
         if m == "t310_not_running":
-            return ~inp.t310_running
+            return np.broadcast_to(per_ue(~inp.t310_running), due_s.shape)
         if m == "source_sinr_above_qout":
-            return inp.serving_sinr_avg_dB >= self.qout_dB
-        k = (inp.t_s - due_s) / self.retx_period_s
+            return np.broadcast_to(per_ue(inp.serving_sinr_avg_dB >= self.qout_dB), due_s.shape)
+        # transmission instants due + n*P (n >= 0); is one of them inside this step (t - dt, t]?
+        dt = self.dt_ms / 1000
         with np.errstate(invalid="ignore"):
-            slot = np.isfinite(k) & (k >= -1e-6) & (np.abs(k - np.round(k)) < 1e-6)
-        return slot & (inp.serving_sinr_dB >= self.decode_threshold_dB)
+            n = np.floor((inp.t_s - due_s) / self.retx_period_s + 1e-9)
+            slot = np.isfinite(n) & (n >= 0) & (due_s + n * self.retx_period_s > inp.t_s - dt + 1e-9)
+        return slot & per_ue(inp.serving_sinr_dB >= self.decode_threshold_dB)
 
     # ---------------------------------------------------------------- parameters
     def _init_param(self, name: str, value: float) -> None:
@@ -149,6 +157,10 @@ class HandoverMechanism(ABC):
         self.reset_ue(ue)
         return aid
 
-    def resource_cost_cell_s(self) -> float:
-        """Reserved-resource cost (prepared target cells x seconds); CHO overrides."""
-        return 0.0
+    def on_handover_complete(self, ue: int, source: int, target: int, t_s: float) -> None:
+        """Called when execution succeeded (serving := target). Default: forget everything."""
+        self.reset_ue(ue)
+
+    def reserved_cell_s(self) -> np.ndarray:
+        """Per-UE reserved-resource cost so far (prepared target cells x seconds, after warm-up)."""
+        return np.zeros(self.n_ues)

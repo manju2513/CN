@@ -108,6 +108,7 @@ handover:
     interruption_ms: 55           # HO cmd -> RACH complete; also the HOF evaluation window [TODO-VERIFY]
   cho:
     prep_offset_dB: 0.0           # A3-like "add" condition (lower than exec) [assumption]
+    prep_hysteresis_dB: 1.0
     prep_time_to_trigger_ms: 80
     exec_offset_dB: 2.0           # = legacy a3 offset so CHO vs A3 isolates early command delivery [assumption]
     exec_hysteresis_dB: 1.0
@@ -120,9 +121,12 @@ handover:
     recovery_to_candidate: false  # Rel-16 attemptCondReconfig after RLF/HOF — off by default
   ltm:
     candidate_add_offset_dB: 0.0  # L3-based RRC pre-configuration of candidate cells [assumption]
+    candidate_add_hysteresis_dB: 1.0
     candidate_add_time_to_trigger_ms: 80
     max_candidates: 4             # Rel-18 max LTM candidate configs = 8 [TS 38.331] [TODO-VERIFY]
     candidate_release_offset_dB: -3.0
+    candidate_release_time_to_trigger_ms: 320
+    keep_candidates_after_switch: true   # subsequent LTM: configs kept, old serving becomes a candidate [assumption]
     preparation_delay_ms: 50
     l1_report_period_ms: 40       # periodic L1-RSRP report [assumption]
     ltm_offset_dB: 2.0            # switch if L1(cand) > L1(serv) + offset ...

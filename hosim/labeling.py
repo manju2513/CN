@@ -15,11 +15,14 @@ Attempt labels (exactly one per attempt):
                            (not an MRO class; usually a coverage problem)
   FAILURE_REEST_TARGET     HOF, or RLF within T_store after completion, with re-establishment in the
                            target itself (not an MRO class)
+  PREV_HO_FAILURE          RLF in the source while this attempt was pending, but within T_store of the
+                           handover into the source: the failure is attributed to that earlier handover
+                           (TS 38.300: RLF shortly after a handover), not counted as too-late here
+  PREP_RELEASED            CHO/LTM: all prepared candidates released without execution
   UNRESOLVED               outcome not known when the simulation ended (excluded from KPIs)
 
 Precedence for an executed attempt: failure (HOF or RLF within T_store) > PING_PONG > SUCCESS.
-Known overlap: an RLF within T_store after handover k that happens while attempt k+1 is being
-prepared labels attempt k (TOO_EARLY / WRONG_CELL / FAILURE_REEST_TARGET) *and* attempt k+1 by its own rule.
+The target of a CHO/LTM attempt is the candidate actually executed.
 
 RLF table (every RLF event):
   POST_HO          within T_store after a completed handover into the failing cell (attributed to it)
@@ -34,7 +37,8 @@ import numpy as np
 import pandas as pd
 
 ATTEMPT_LABELS = ["SUCCESS", "TOO_LATE", "TOO_EARLY", "WRONG_CELL", "PING_PONG",
-                  "RLF_SOURCE_REEST_SOURCE", "FAILURE_REEST_TARGET", "UNRESOLVED"]
+                  "RLF_SOURCE_REEST_SOURCE", "FAILURE_REEST_TARGET", "PREV_HO_FAILURE", "PREP_RELEASED",
+                  "UNRESOLVED"]
 RLF_LABELS = ["POST_HO", "DURING_ATTEMPT", "TOO_LATE_NO_HO", "RLF_SAME_CELL"]
 
 
@@ -63,11 +67,26 @@ def label_attempts(events: pd.DataFrame, t_store_s: float, t_pp_s: float, t_end_
         rlf = mine[mine.event == "RLF"]
         hof = mine[mine.event == "HOF"]
         done = mine[mine.event == "HO_COMPLETE"]
-        rec["executed"] = bool((mine.event == "HO_EXEC").any())
+        released = mine[mine.event == "ATTEMPT_RELEASED"]
+        execs = mine[mine.event == "HO_EXEC"]
+        rec["executed"] = bool(len(execs))
+        if len(execs):                                   # CHO/LTM: the executed candidate is the target
+            tgt = int(execs.iloc[0].target)
+            rec["target"] = tgt
         if len(rlf):
             r = rlf.iloc[0]
-            rec.update(t_end_s=r.t_s, reest_cell=int(r.reest_cell),
-                       label="RLF_SOURCE_REEST_SOURCE" if int(r.reest_cell) == src else "TOO_LATE")
+            # an RLF shortly after a completed handover into this source belongs to that handover
+            prev = g[(g.index < r.name) & g.event.isin(["HO_COMPLETE", "REEST"])]
+            last = prev.iloc[-1] if len(prev) else None
+            post_ho = (last is not None and last.event == "HO_COMPLETE" and int(last.target) == src
+                       and r.t_s - last.t_s <= t_store_s + 1e-9)
+            rec.update(t_end_s=r.t_s, reest_cell=int(r.reest_cell))
+            if post_ho:
+                rec["label"] = "PREV_HO_FAILURE"
+            else:
+                rec["label"] = "RLF_SOURCE_REEST_SOURCE" if int(r.reest_cell) == src else "TOO_LATE"
+        elif len(released) and not len(execs):
+            rec.update(t_end_s=released.iloc[0].t_s, label="PREP_RELEASED")
         elif len(hof):
             h = hof.iloc[0]
             rec.update(t_end_s=h.t_s, hof=True, reest_cell=int(h.reest_cell),

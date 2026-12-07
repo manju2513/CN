@@ -91,6 +91,35 @@ means a spec table in `hosim/constants.py`.
 | Defaults | Offset 2 dB, hysteresis 1 dB, TTT 160 ms, preparation 50 ms, interruption 55 ms | assumption / TR 36.839 (preparation) — TODO-VERIFY |
 | HO command delivery | `per_transmission` (default, chosen by the user after M2): one (re)transmission every 10 ms from when the command is due, decoded if the instantaneous source SINR ≥ −8 dB; retried until delivered or RLF. Alternatives for sensitivity runs: `t310_not_running` (strictest), `source_sinr_above_qout`, `always` (ideal). Shared by all mechanisms (`procedures/base.py`) | assumption: models HARQ/RLC retransmissions catching fading peaks; threshold and retransmission period are TODO-VERIFY |
 
+## Candidate preparation (shared by CHO and LTM)
+| Item | Value | Source |
+|---|---|---|
+| Add condition | Mn − Hys > Mp + add_offset on L3, held for add_TTT, per neighbour; cellsTriggeredList semantics as for A3 | A3-like event: assumption (the user's spec: "an A3-like event with an add offset") |
+| Preparation | Target reserves resources at once; RRC configuration due after the preparation delay (50 ms), then delivered under `command_delivery` | assumption |
+| Max candidates | CHO 4, LTM 4 (preparing + prepared); strongest first | spec limit is 8 (TS 38.331 maxNrofCondCells; LTM — TODO-VERIFY) |
+| Release | Mn + Hys < Mp + release_offset (−3 dB) for 320 ms → released at once; release message not modelled | assumption |
+| Attempt | Opens with the first preparation (ATTEMPT), ends with execution, RLF, or release of the last candidate (ATTEMPT_RELEASED → PREP_RELEASED). More preparations in the same attempt are PREP events | assumption |
+| Reserved resources | Number of preparing + prepared candidates × time; reported as average reserved cells per UE | user requirement (cost metric) |
+
+## CHO (Rel-16)
+| Item | Value | Source |
+|---|---|---|
+| Preparation | Offset 0 dB, hysteresis 1 dB, TTT 80 ms | assumption |
+| Execution | UE-evaluated on L3: Mn − 1 dB > Mp + 2 dB for 160 ms (same as A3 defaults, so the comparison isolates early command delivery); best fulfilling candidate; no command needed | TS 38.331 §5.3.5.13 (conditional reconfiguration); values are assumptions |
+| After execution | All other candidates released | assumption |
+| Interruption | 45 ms | TODO-VERIFY |
+| CHO recovery (attemptCondReconfig) | Not modelled; config flag must stay false | assumption |
+
+## LTM (Rel-18)
+| Item | Value | Source |
+|---|---|---|
+| Candidate configuration | Shared add/release rules on L3 (offset 0, hysteresis 1 dB, TTT 80 ms) | assumption |
+| L1 report | Every 40 ms, all UEs aligned; carries the L1 measurement (40 ms sliding average) of serving + candidates; uplink assumed received | assumption |
+| Switch decision | Network-side: L1(cand) > L1(serving) + 2 dB in every report for ≥ 160 ms → best fulfilling candidate | assumption (network implementation) |
+| Switch command | MAC CE due 5 ms after the decision; delivered under `command_delivery` | assumption |
+| Interruption | RACH-less (early DL/UL sync, default) 10 ms; with RACH 25 ms | TODO-VERIFY |
+| Subsequent LTM | After a successful switch the remaining configurations are kept and the old serving cell becomes a candidate; a new attempt opens at once | TS 38.300 §9.2.3.5 allows keeping candidate configurations — details TODO-VERIFY |
+
 ## Labels (TS 38.300 §15.5.2.2)
 | Item | Value | Source |
 |---|---|---|
@@ -98,9 +127,9 @@ means a spec table in `hosim/constants.py`.
 | TOO_LATE | RLF in the source while the attempt is pending; re-establishment in another cell | TS 38.300 §15.5.2.2 |
 | TOO_EARLY / WRONG_CELL | HOF, or RLF in the target within T_store = 1 s of completion; re-establishment in the source / in a third cell | TS 38.300 §15.5.2.2; T_store user requirement |
 | PING_PONG | Return to the source within T_pp = 1 s, counted from completion to the start of the return execution | TR 36.839 (minimum time of stay) — TODO-VERIFY |
-| Extra labels | `RLF_SOURCE_REEST_SOURCE`, `FAILURE_REEST_TARGET`, `UNRESOLVED` (window not finished at end of run) | assumption (not MRO classes) |
+| Extra labels | `RLF_SOURCE_REEST_SOURCE`, `FAILURE_REEST_TARGET`, `PREP_RELEASED` (CHO/LTM), `PREV_HO_FAILURE` (RLF during this attempt but within T_store of the handover into the source — attributed to that earlier handover, so not double-counted), `UNRESOLVED` (window not finished at end of run) | assumption (not MRO classes) |
 | Precedence | Failure > ping-pong > success | assumption |
-| Known overlap | An RLF within T_store after handover k that happens while attempt k+1 is pending labels both attempts | assumption (rare) |
+| CHO/LTM target | The candidate actually executed | assumption |
 | RLF table | Every RLF event: POST_HO / DURING_ATTEMPT / TOO_LATE_NO_HO / RLF_SAME_CELL | TS 38.300 §15.5.2.2 (too-late without a handover) |
 
 ## KPIs

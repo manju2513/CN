@@ -14,7 +14,11 @@ UNRESOLVED attempts are excluded):
                        a single-user link rate, not a scheduled cell throughput
   interruption_ms_per_ue_s  HO execution interruption per UE-second; outage_ms_per_ue_s likewise for RLF/HOF
   mr_per_ue_s, prep_per_ue_s  signalling: measurement reports and handover preparations per UE-second
-  reserved_cell_s      CHO reserved resources (prepared candidates x time), 0 for A3
+  reserved_cells_avg   CHO/LTM reserved resources: prepared (or preparing) candidate cells x time,
+                       per UE-second = average number of reserved target cells per UE; 0 for A3
+  rrc_reconfig_per_ue_s, l1_reports_per_ue_s  CHO/LTM configuration deliveries and LTM L1 reports
+  prep_released_ratio  CHO/LTM attempts whose candidates were all released without execution
+  total_interruption_ms_per_ue_s  HO interruption + RLF/HOF outage
 """
 
 from __future__ import annotations
@@ -43,7 +47,7 @@ def _kpis_for(ues: np.ndarray, sim, ev: pd.DataFrame, att: pd.DataFrame, rlf: pd
     n_att = len(a)
     k["attempts"] = n_att
     k["ho_per_ue_s"] = (e.event == "HO_COMPLETE").sum() / obs
-    for lab in ATTEMPT_LABELS[:-1]:
+    for lab in [x for x in ATTEMPT_LABELS if x not in ("UNRESOLVED", "PREP_RELEASED")]:
         k[f"{lab.lower()}_ratio"] = float((a.label == lab).sum() / n_att) if n_att else np.nan
     n_exec = (e.event == "HO_EXEC").sum()
     k["hof_ratio"] = float((e.event == "HOF").sum() / n_exec) if n_exec else np.nan
@@ -64,7 +68,11 @@ def _kpis_for(ues: np.ndarray, sim, ev: pd.DataFrame, att: pd.DataFrame, rlf: pd
     c = sim.ctx.counters
     k["mr_per_ue_s"] = float(c["measurement_reports"][ues].sum() / obs) if "measurement_reports" in c else 0.0
     k["prep_per_ue_s"] = float(c["preparations"][ues].sum() / obs) if "preparations" in c else 0.0
-    k["reserved_cell_s"] = float(sim.mechanism.resource_cost_cell_s())
+    k["reserved_cells_avg"] = float(sim.mechanism.reserved_cell_s()[ues].sum() / obs)   # mean prepared cells per UE
+    k["rrc_reconfig_per_ue_s"] = float(c["rrc_reconfigurations"][ues].sum() / obs) if "rrc_reconfigurations" in c else 0.0
+    k["l1_reports_per_ue_s"] = float(c["l1_reports"][ues].sum() / obs) if "l1_reports" in c else 0.0
+    k["prep_released_ratio"] = float((a.label == "PREP_RELEASED").sum() / n_att) if n_att else np.nan
+    k["total_interruption_ms_per_ue_s"] = k["interruption_ms_per_ue_s"] + k["outage_ms_per_ue_s"]
     return k
 
 

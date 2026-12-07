@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from hosim.procedures.a3 import A3Handover
 from hosim.procedures.base import HandoverMechanism, HoCommand, MechanismContext, StepInput
+from hosim.procedures.cho import ConditionalHandover
+from hosim.procedures.ltm import LTMHandover
 
-REGISTRY: dict[str, type[HandoverMechanism]] = {"a3": A3Handover}
+REGISTRY: dict[str, type[HandoverMechanism]] = {"a3": A3Handover, "cho": ConditionalHandover, "ltm": LTMHandover}
 
 
 def build_mechanism(name: str, cfg, n_ues: int, n_cells: int, ctx: MechanismContext) -> HandoverMechanism:

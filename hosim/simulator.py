@@ -107,7 +107,8 @@ class Simulator:
         self.exec_target[ue], self.exec_attempt[ue] = cmd.target, cmd.attempt_id
         self.exec_sinr_sum[ue], self.exec_n[ue] = 0.0, 0
         self.rlm.reset(np.arange(self.n_ues) == ue)            # T310 stopped on reconfigurationWithSync
-        self.log.add(t, ue, "HO_EXEC", source=int(self.serving[ue]), target=cmd.target, attempt_id=cmd.attempt_id)
+        self.log.add(t, ue, "HO_EXEC", source=int(self.serving[ue]), target=cmd.target, attempt_id=cmd.attempt_id,
+                     mechanism=self.mechanism.name)
 
     def step(self) -> None:
         s = self.scene.step()
@@ -131,9 +132,9 @@ class Simulator:
                 else:
                     self.serving[ue] = tgt
                     self.state[ue] = CONNECTED
-                    self.mechanism.reset_ue(ue)
                     self.rlm.reset(U == ue)
                     self.log.add(t, ue, "HO_COMPLETE", source=src, target=tgt, attempt_id=aid)
+                    self.mechanism.on_handover_complete(ue, src, tgt, t)
 
         # 3. re-establishment outage
         for ue in np.flatnonzero((self.state == OUTAGE) & (t >= self.state_end - eps)):

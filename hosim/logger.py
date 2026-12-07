@@ -11,6 +11,9 @@ Every event is one row: time, UE, event type, and optional fields. Event types:
   RLF          radio link failure in the serving cell; fields: attempt_id (attempt in progress
                or -1), reest_cell
   REEST        re-establishment complete; serving := reest_cell
+  PREP         CHO/LTM: another candidate prepared within an open attempt (decision point)
+  LTM_SWITCH   LTM: network cell-switch decision (decision point)
+  ATTEMPT_RELEASED  CHO/LTM: last candidate released without execution
 
 Milestone 4 adds measurement-history windows for every decision point.
 """

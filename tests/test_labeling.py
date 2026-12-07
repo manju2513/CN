@@ -91,6 +91,25 @@ def test_failure_takes_precedence_over_ping_pong():
     assert labels(ev)[0] == "TOO_EARLY"
 
 
+def test_prep_released():
+    ev = trace(attempt(1.0), (1.5, "ATTEMPT_RELEASED", dict(source=0, attempt_id=0)))
+    assert labels(ev) == {0: "PREP_RELEASED"}
+
+
+def test_executed_candidate_is_target():
+    # CHO attempt opened for candidate 1 but executed to candidate 2; RLF in 2 -> reest in 1 = wrong cell
+    ev = trace(attempt(1.0, tg=1), *success(1.2, tg=2), (1.6, "RLF", dict(source=2, attempt_id=-1, reest_cell=1)))
+    out = label_attempts(ev, T_STORE, T_PP, T_END)
+    assert out.target.tolist() == [2] and out.label.tolist() == ["WRONG_CELL"]
+
+
+def test_rlf_shortly_after_ho_not_double_counted_as_too_late():
+    # attempt 1 pending in the new cell when the RLF hits 0.4 s after HO 0: only HO 0 is a failure
+    ev = trace(attempt(1.0), *success(1.1), attempt(1.3, aid=1, s=1, tg=2),
+               (1.55, "RLF", dict(source=1, attempt_id=1, reest_cell=0)))
+    assert labels(ev) == {0: "TOO_EARLY", 1: "PREV_HO_FAILURE"}
+
+
 def test_a3_not_satisfied_during_ttt_is_not_an_attempt():
     # bug #3 of the reference code: no ATTEMPT event -> nothing to label as too-early
     ev = trace((1.0, "REEST", dict(target=0)))
