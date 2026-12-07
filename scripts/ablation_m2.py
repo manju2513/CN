@@ -15,7 +15,8 @@ from hosim.experiment import run_many
 OUT = pathlib.Path(__file__).resolve().parent.parent / "results" / "m2"
 
 VARIANTS = {
-    "default (cmd: T310 not running)": {},
+    "default (cmd: per transmission)": {},
+    "cmd: T310 not running (old default)": {"handover": {"command_delivery": "t310_not_running"}},
     "cmd: source SINR >= Qout": {"handover": {"command_delivery": "source_sinr_above_qout"}},
     "cmd: always delivered": {"handover": {"command_delivery": "always"}},
     "LOS: all NLOS (no LOS flips)": {"channel": {"los": {"mode": "all_nlos"}}},

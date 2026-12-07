@@ -38,9 +38,6 @@ class A3Handover(HandoverMechanism):
             self.params["cio_dB"][int(cell)] = float(v)
         self.prep_delay_s = float(p.preparation_delay_ms) / 1000
         self.interruption_ms = float(p.interruption_ms)
-        self.command_delivery = str(cfg.handover.command_delivery)
-        self.qout_dB = float(cfg.rlf.sinr_qout_dB)
-
         U, B = n_ues, n_cells
         self.ttt_elapsed = np.zeros((U, B))
         self.triggered = np.zeros((U, B), bool)
@@ -59,14 +56,6 @@ class A3Handover(HandoverMechanism):
 
     def active_attempt(self, ue: int) -> int:
         return int(self.pending_attempt[ue])
-
-    def command_deliverable(self, inp: StepInput) -> np.ndarray:
-        """Can an RRC message from the source reach the UE now? (retried every step)"""
-        if self.command_delivery == "always":
-            return np.ones_like(inp.connected)
-        if self.command_delivery == "t310_not_running":
-            return ~inp.t310_running
-        return inp.serving_sinr_avg_dB >= self.qout_dB      # source_sinr_above_qout
 
     def a3_conditions(self, l3: np.ndarray, serving: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """Entering / leaving condition for every (UE, neighbour); serving cell excluded."""
@@ -115,7 +104,7 @@ class A3Handover(HandoverMechanism):
             self.cmd_time[ue] = inp.t_s + self.prep_delay_s
 
         ready = conn & (self.pending_attempt >= 0) & (inp.t_s >= self.cmd_time - 1e-9)
-        ready &= self.command_deliverable(inp)
+        ready &= self.command_deliverable(inp, self.cmd_time)
         for ue in np.flatnonzero(ready):
             cmds.append(HoCommand(int(ue), int(self.pending_target[ue]), int(self.pending_attempt[ue]),
                                   self.interruption_ms))

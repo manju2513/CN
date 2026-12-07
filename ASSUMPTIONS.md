@@ -89,7 +89,7 @@ means a spec table in `hosim/constants.py`.
 | One preparation per UE | New triggers while a preparation is pending are reported but not prepared | assumption |
 | Parameters | Those of the UE's serving cell (per-cell arrays; global = all cells equal) | assumption |
 | Defaults | Offset 2 dB, hysteresis 1 dB, TTT 160 ms, preparation 50 ms, interruption 55 ms | assumption / TR 36.839 (preparation) — TODO-VERIFY |
-| HO command delivery | `handover.command_delivery`: `t310_not_running` (default) / `source_sinr_above_qout` / `always`; retried every step until delivered or RLF | assumption — **default under review, see M2 findings** |
+| HO command delivery | `per_transmission` (default, chosen by the user after M2): one (re)transmission every 10 ms from when the command is due, decoded if the instantaneous source SINR ≥ −8 dB; retried until delivered or RLF. Alternatives for sensitivity runs: `t310_not_running` (strictest), `source_sinr_above_qout`, `always` (ideal). Shared by all mechanisms (`procedures/base.py`) | assumption: models HARQ/RLC retransmissions catching fading peaks; threshold and retransmission period are TODO-VERIFY |
 
 ## Labels (TS 38.300 §15.5.2.2)
 | Item | Value | Source |
@@ -110,8 +110,8 @@ means a spec table in `hosim/constants.py`.
 | Time of stay | Time between consecutive serving-cell changes (handover or re-establishment) | assumption |
 | Throughput | min(0.6·log2(1+SINR), 5.55) · 20 MHz; 0 below −10 dB and during interruption/outage; one link, no scheduler | TR 36.942 Annex A (form); limits as in the Metrics section of default.yaml |
 
-## M2 finding: high RLF rate under default settings (open decision)
-With the defaults (full load, ISD 150 m, Qout −8 dB, strict command delivery), legacy A3 gives about 9 RLFs per UE-minute and about 60 % too-late attempts at speeds of 30 km/h and above. Ablation (`scripts/ablation_m2.py`, `results/m2/ablation.csv`):
+## M2 finding: high RLF rate with strict command delivery (resolved: per-retransmission delivery)
+With the original strict rule (full load, ISD 150 m, Qout −8 dB, command only while T310 not running), legacy A3 gives about 9 RLFs per UE-minute and about 60 % too-late attempts at speeds of 30 km/h and above. Ablation (`scripts/ablation_m2.py`, `results/m2/ablation.csv`):
 - No single channel factor (shadowing, LOS flips, fast fading, Manhattan corners, a 5× smoother shadowing map) changes this much.
 - A noise-free channel gives 0 RLFs.
 - Only "command always delivered" removes the RLFs.

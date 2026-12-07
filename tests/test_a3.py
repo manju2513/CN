@@ -20,9 +20,10 @@ def make(offset=2.0, hys=1.0, ttt=160, prep=50, delivery="always", n_cells=3):
     return A3Handover(cfg, 1, n_cells, ctx), log
 
 
-def inp(t, l3, t310=False, avg=0.0):
+def inp(t, l3, t310=False, avg=0.0, sinr=0.0):
     l3 = np.atleast_2d(np.asarray(l3, float))
-    return StepInput(t, np.array([True]), np.array([0]), l3, l3, True, np.array([t310]), np.array([avg]))
+    return StepInput(t, np.array([True]), np.array([0]), l3, l3, True, np.array([t310]), np.array([avg]),
+                     np.array([sinr]))
 
 
 def run(mech, l3_seq, t0=0.0, **kw):
@@ -98,6 +99,29 @@ def test_command_delivery_on_source_sinr():
     mech, _ = make(ttt=0, prep=0, delivery="source_sinr_above_qout")
     assert run(mech, [[-80.0, -70.0, -90.0]], avg=-9.0) == []
     assert run(mech, [[-80.0, -70.0, -90.0]], t0=0.01, avg=-7.0)
+
+
+def test_per_transmission_delivery_waits_for_good_instant():
+    mech, log = make(ttt=0, prep=0, delivery="per_transmission")
+    row = [-80.0, -70.0, -90.0]
+    # first two transmissions (t=0, 0.01) see SINR below the -8 dB threshold, third succeeds
+    assert run(mech, [row], t0=0.00, sinr=-12.0) == []
+    assert run(mech, [row], t0=0.01, sinr=-9.0) == []
+    out = run(mech, [row], t0=0.02, sinr=-7.5)
+    assert out and out[0][1][0].target == 1
+    cmd = [r for r in log.rows if r["event"] == "HO_COMMAND"][0]
+    assert cmd["t_s"] == pytest.approx(0.02)
+
+
+def test_per_transmission_respects_retx_period():
+    cfg_over = {"handover": {"command_delivery": "per_transmission", "command_retx_period_ms": 20,
+                             "a3": {"time_to_trigger_ms": 0, "preparation_delay_ms": 0}}}
+    cfg = load_config(overrides=cfg_over)
+    mech = A3Handover(cfg, 1, 3, MechanismContext(EventLog(), 1))
+    row = [-80.0, -70.0, -90.0]
+    assert run(mech, [row], t0=0.00, sinr=-20.0) == []          # transmission at 0 ms fails
+    assert run(mech, [row], t0=0.01, sinr=5.0) == []            # no transmission at 10 ms
+    assert run(mech, [row], t0=0.02, sinr=5.0)                  # retransmission at 20 ms succeeds
 
 
 def test_set_params_global_and_per_cell():

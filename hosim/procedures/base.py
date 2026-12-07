@@ -38,6 +38,7 @@ class StepInput:
     l3_updated: bool             # a new L3 output was produced in this step
     t310_running: np.ndarray     # (U,) bool
     serving_sinr_avg_dB: np.ndarray  # (U,) serving SINR averaged over the RLM out-of-sync window
+    serving_sinr_dB: np.ndarray      # (U,) instantaneous serving SINR in this step
 
 
 class MechanismContext:
@@ -77,6 +78,34 @@ class HandoverMechanism(ABC):
         self.ctx = ctx
         self.dt_ms = float(cfg.sim.time_step_ms)
         self.params: dict[str, np.ndarray] = {}
+        ho = cfg.handover
+        self.command_delivery = str(ho.command_delivery)
+        self.qout_dB = float(cfg.rlf.sinr_qout_dB)
+        self.decode_threshold_dB = float(ho.command_decoding_threshold_dB)
+        self.retx_period_s = float(ho.command_retx_period_ms) / 1000
+
+    # ---------------------------------------------------------------- RRC message delivery
+    def command_deliverable(self, inp: StepInput, due_s: np.ndarray) -> np.ndarray:
+        """Can an RRC message from the source (HO command / CHO or LTM configuration) that is
+        due since `due_s` reach the UE in this step? The caller retries every step until it
+        succeeds or the link fails. Modes (handover.command_delivery):
+          per_transmission       one (re)transmission every command_retx_period_ms starting at
+                                 `due_s`; it is decoded if the instantaneous source SINR >= threshold
+          t310_not_running       only while the source link is in sync
+          source_sinr_above_qout source SINR averaged over the RLM out-of-sync window >= Qout
+          always                 ideal delivery
+        """
+        m = self.command_delivery
+        if m == "always":
+            return np.ones_like(inp.connected)
+        if m == "t310_not_running":
+            return ~inp.t310_running
+        if m == "source_sinr_above_qout":
+            return inp.serving_sinr_avg_dB >= self.qout_dB
+        k = (inp.t_s - due_s) / self.retx_period_s
+        with np.errstate(invalid="ignore"):
+            slot = np.isfinite(k) & (k >= -1e-6) & (np.abs(k - np.round(k)) < 1e-6)
+        return slot & (inp.serving_sinr_dB >= self.decode_threshold_dB)
 
     # ---------------------------------------------------------------- parameters
     def _init_param(self, name: str, value: float) -> None:

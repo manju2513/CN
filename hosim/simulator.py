@@ -156,7 +156,8 @@ class Simulator:
         # 5. handover mechanism
         conn = self.connected
         inp = StepInput(t, conn, self.serving.copy(), self.scene.meas.l1_dBm, self.scene.meas.l3_dBm,
-                        self.scene.meas.l3_updated, self.rlm.t310_running.copy(), self.rlm.avg_sinr_dB())
+                        self.scene.meas.l3_updated, self.rlm.t310_running.copy(), self.rlm.avg_sinr_dB(),
+                        serving_sinr)
         for cmd in self.mechanism.step(inp):
             self._execute(cmd, t)
 
