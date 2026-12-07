@@ -131,6 +131,8 @@ def validate(d: dict) -> None:
 
     ho = d["handover"]
     _check(ho["mechanism"] in ("a3", "cho", "ltm"), "handover.mechanism must be a3|cho|ltm")
+    _check(ho["command_delivery"] in ("t310_not_running", "source_sinr_above_qout", "always"),
+           "handover.command_delivery invalid")
     for mech, keys in (("a3", ["time_to_trigger_ms"]),
                        ("cho", ["prep_time_to_trigger_ms", "exec_time_to_trigger_ms", "release_time_to_trigger_ms"]),
                        ("ltm", ["candidate_add_time_to_trigger_ms", "ltm_time_to_trigger_ms"])):

@@ -244,13 +244,18 @@ class Channel:
         self.sf_std = {k: float(v) for k, v in sh.std_dB[self.scenario].items()}
         if self.shadowing_enabled:
             g = rng.get("shadowing")
-            # per_bs_independent: false -> one common map for every BS (reproduces the reference-code
-            # bug where shadowing cancels out of the A3 comparison); kept only for the A/B check.
-            rho = float(sh.inter_site_correlation) if sh.per_bs_independent else 1.0
+            # per_bs_independent: false -> ONE map with ONE sigma (NLOS) added to every BS link regardless
+            # of LOS state. Reproduces the reference-code bug: the term is identical for all cells and
+            # cancels out of the A3 comparison. Kept only for the A/B check.
+            self.common_shadowing = not bool(sh.per_bs_independent)
+            rho = float(sh.inter_site_correlation)
             dc = sh.decorrelation_distance_m[self.scenario]
             res = float(sh.map_resolution_m)
-            self.sf_los = build_field_stack(g, dep, B, res, float(dc.LOS), rho)
-            self.sf_nlos = build_field_stack(g, dep, B, res, float(dc.NLOS), rho)
+            if self.common_shadowing:
+                self.sf_common = build_field_stack(g, dep, 1, res, float(dc.NLOS))
+            else:
+                self.sf_los = build_field_stack(g, dep, B, res, float(dc.LOS), rho)
+                self.sf_nlos = build_field_stack(g, dep, B, res, float(dc.NLOS), rho)
 
         ff = ch.fast_fading
         self.fading_enabled = bool(ff.enabled)
@@ -289,6 +294,8 @@ class Channel:
         w = np.asarray(w_los, float)
         if not self.shadowing_enabled:
             return np.zeros(w.shape)
+        if self.common_shadowing:
+            return np.broadcast_to(self.sf_std["NLOS"] * self.sf_common.sample(ue_xy), w.shape).copy()
         return (w * self.sf_std["LOS"] * self.sf_los.sample(ue_xy)
                 + (1 - w) * self.sf_std["NLOS"] * self.sf_nlos.sample(ue_xy))
 

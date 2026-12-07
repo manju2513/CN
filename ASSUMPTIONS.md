@@ -67,8 +67,53 @@ means a spec table in `hosim/constants.py`.
 | Manhattan | Block ≈ 75 m, rounded so a whole number of blocks fits the area; P(straight/left/right) = 0.5/0.25/0.25 | ETSI TR 101 112 Manhattan model style — assumption |
 | Guard-zone mode | Straight line reflects at the boundary; Manhattan turns away from the boundary | assumption |
 
-## Radio link monitoring, handover and labels (milestone 2+; values in default.yaml, sources to be confirmed then)
-See `config/default.yaml` inline tags. Planned label extensions (proposed, not yet confirmed by the user):
-`CANCELLED` (trigger left before TTT expiry; not a handover attempt), `PREP_RELEASED` (CHO/LTM candidate
-released without execution), `RLF_SOURCE_REEST_SOURCE` (RLF in source during a handover attempt with
-re-establishment in the source), and handover-free RLFs logged as `TOO_LATE_NO_HO` / `RLF_SAME_CELL`.
+## Radio link monitoring (RLF)
+| Item | Value | Source |
+|---|---|---|
+| RLM quantity | Serving-cell SINR (with fast fading), linear average over the evaluation window, as a stand-in for hypothetical PDCCH BLER | assumption; BLER targets 10 % / 2 % from TS 38.133 §8.1 |
+| Qout / Qin | −8 dB / −6 dB | values used in the TR 36.839 HetNet mobility study — TODO-VERIFY exact table |
+| Evaluation windows | Out-of-sync 200 ms, in-sync 100 ms, an indication every 10 ms | TS 38.133 §8.1 (FR1, no DRX) — TODO-VERIFY table number |
+| N310 / N311 / T310 | 1 / 1 / 1000 ms; counters count consecutive indications | TS 38.331 §5.3.10.1 (counter logic); values as in TR 36.839 — TODO-VERIFY |
+| RLM during execution / outage | Suspended; reset (T310 stopped, counters cleared) when execution starts and when the UE reconnects | TS 38.331 §5.3.5.5.2 (T310 stopped on reconfigurationWithSync) |
+| Re-establishment | Cell = strongest L1 RSRP at the moment of failure; 300 ms outage, then connected | assumption — TODO-VERIFY outage time |
+| HOF | Average (linear) target SINR over the execution/interruption window < −8 dB → HOF, then re-establishment with the same outage | TR 36.839-style — TODO-VERIFY; T304 timing not modelled |
+
+## Legacy A3 handover
+| Item | Value | Source |
+|---|---|---|
+| A3 condition | Mn + Ocn − Hys > Mp + Ocp + Off (entering); Mn + Ocn + Hys < Mp + Ocp + Off (leaving); Ofn = Ofp = 0 (intra-frequency) | TS 38.331 §5.5.4.4 |
+| Inputs | L3-filtered SS-RSRP, evaluated every 10 ms on the latest L3 value | assumption |
+| TTT | Entering condition must hold continuously for TTT, per neighbour; timer restarts when it breaks | TS 38.331 §5.5.4.1 |
+| Re-triggering | A cell that fired stays in cellsTriggeredList until its leaving condition (reportAmount = 1); measurement reports are counted per firing | TS 38.331 §5.5.4.1 |
+| Target choice | Strongest triggered cell (Mn + Ocn) | assumption |
+| One preparation per UE | New triggers while a preparation is pending are reported but not prepared | assumption |
+| Parameters | Those of the UE's serving cell (per-cell arrays; global = all cells equal) | assumption |
+| Defaults | Offset 2 dB, hysteresis 1 dB, TTT 160 ms, preparation 50 ms, interruption 55 ms | assumption / TR 36.839 (preparation) — TODO-VERIFY |
+| HO command delivery | `handover.command_delivery`: `t310_not_running` (default) / `source_sinr_above_qout` / `always`; retried every step until delivered or RLF | assumption — **default under review, see M2 findings** |
+
+## Labels (TS 38.300 §15.5.2.2)
+| Item | Value | Source |
+|---|---|---|
+| Attempt | The decision point is the measurement report that leads to a preparation (A3). A TTT that is broken before expiry is not an attempt, so it is never labelled (fixes reference-code bug #3) | TS 38.300 §15.5.2.2; user requirement |
+| TOO_LATE | RLF in the source while the attempt is pending; re-establishment in another cell | TS 38.300 §15.5.2.2 |
+| TOO_EARLY / WRONG_CELL | HOF, or RLF in the target within T_store = 1 s of completion; re-establishment in the source / in a third cell | TS 38.300 §15.5.2.2; T_store user requirement |
+| PING_PONG | Return to the source within T_pp = 1 s, counted from completion to the start of the return execution | TR 36.839 (minimum time of stay) — TODO-VERIFY |
+| Extra labels | `RLF_SOURCE_REEST_SOURCE`, `FAILURE_REEST_TARGET`, `UNRESOLVED` (window not finished at end of run) | assumption (not MRO classes) |
+| Precedence | Failure > ping-pong > success | assumption |
+| Known overlap | An RLF within T_store after handover k that happens while attempt k+1 is pending labels both attempts | assumption (rare) |
+| RLF table | Every RLF event: POST_HO / DURING_ATTEMPT / TOO_LATE_NO_HO / RLF_SAME_CELL | TS 38.300 §15.5.2.2 (too-late without a handover) |
+
+## KPIs
+| Item | Value | Source |
+|---|---|---|
+| Ratios | Label counts / resolved attempts after warm-up; HOF / executions | assumption |
+| Time of stay | Time between consecutive serving-cell changes (handover or re-establishment) | assumption |
+| Throughput | min(0.6·log2(1+SINR), 5.55) · 20 MHz; 0 below −10 dB and during interruption/outage; one link, no scheduler | TR 36.942 Annex A (form); limits as in the Metrics section of default.yaml |
+
+## M2 finding: high RLF rate under default settings (open decision)
+With the defaults (full load, ISD 150 m, Qout −8 dB, strict command delivery), legacy A3 gives about 9 RLFs per UE-minute and about 60 % too-late attempts at speeds of 30 km/h and above. Ablation (`scripts/ablation_m2.py`, `results/m2/ablation.csv`):
+- No single channel factor (shadowing, LOS flips, fast fading, Manhattan corners, a 5× smoother shadowing map) changes this much.
+- A noise-free channel gives 0 RLFs.
+- Only "command always delivered" removes the RLFs.
+
+The cause is the small margin at the cell edge in a fully loaded small-cell network: −1.5 dB at the edge, about −5 dB by the time A3 has fired. Any variation then takes the source link below Qout, and the command cannot be delivered.

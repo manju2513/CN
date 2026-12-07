@@ -5,7 +5,8 @@ and L1/L2-Triggered Mobility (LTM, Rel-18) in an ultra-dense small-cell network.
 3GPP MRO-labelled handover datasets and a Gymnasium environment for parameter tuning.
 The environment API is kept agent-free so it can be re-implemented on ns-3 / 5G-LENA (ns3-ai).
 
-Status: **milestone 1** — deployment, mobility, channel (TR 38.901) and measurements (L1 / L3).
+Status: **milestone 2** — radio front end, radio link monitoring (RLF), legacy A3 handover,
+3GPP MRO labels, KPIs, A3 sanity sweep (`results/sanity/`).
 
 ## Setup
 ```powershell
@@ -26,7 +27,17 @@ hosim/mobility.py     straight line, random waypoint, Manhattan grid
 hosim/channel.py      TR 38.901 pathloss + LOS, per-BS shadowing maps, fast fading, SINR
 hosim/measurement.py  L1 averaging, TS 38.331 L3 filter
 hosim/radio.py        steps mobility + channel + measurements together
-scripts/plot_m1_radio.py  milestone-1 figures (results/m1/)
+hosim/rlf.py          RLM: Qout/Qin, N310/N311, T310
+hosim/procedures/     base.py (shared mechanism interface, set_params), a3.py (legacy A3)
+hosim/simulator.py    main loop: execution / HOF, re-establishment, RLM, mechanism, KPIs
+hosim/logger.py       event log
+hosim/labeling.py     MRO labels per attempt + RLF classification (pure functions)
+hosim/metrics.py      KPIs overall and per speed class
+hosim/experiment.py   parallel runs for sweeps
+scripts/plot_m1_radio.py   milestone-1 figures (results/m1/)
+scripts/sweep_params.py    A3 TTT / offset sweep at 3/30/60/120 km/h (results/sanity/)
+scripts/shadowing_check.py shadowing off vs common map (old bug) vs per-BS maps
+scripts/ablation_m2.py     which factor drives RLFs (results/m2/)
 ASSUMPTIONS.md        every modelling choice with its source
 ```
 
@@ -40,4 +51,10 @@ scene = RadioScene(cfg)
 for _ in range(scene.n_steps):
     sample = scene.step()               # sample.rsrp_dBm, sample.sinr_dB: (UEs, cells)
     l3 = scene.meas.l3_dBm              # L3-filtered RSRP (UEs, cells)
+
+from hosim.simulator import Simulator
+sim = Simulator(load_config())
+sim.mechanism.set_params(a3_offset_dB=3.0, time_to_trigger_ms=256)   # global; cells=[...] for per-cell
+sim.run(60.0)
+events, attempts, rlfs, kpis = sim.results()   # attempts.label: SUCCESS / TOO_LATE / TOO_EARLY / ...
 ```

@@ -91,6 +91,10 @@ handover:
   parameter_scope: global         # global | per_cell (RL agent may set per-cell values)
   hof_sinr_threshold_dB: -8.0     # HOF if mean target SINR < threshold during execution window [TR 36.839-style] [TODO-VERIFY]
   hof_handling: reestablish       # after HOF UE re-establishes (same outage as RLF) [TS 38.331 T304 expiry -> re-est]
+  command_delivery: t310_not_running   # when can the source deliver the HO command (retried each step until RLF)?
+                                  #   t310_not_running: only while the link is in sync (strictest)
+                                  #   source_sinr_above_qout: source SINR (RLM 200 ms average) >= Qout
+                                  #   always: ideal delivery [all: assumption; DEFAULT UNDER REVIEW, see M2 report]
   a3:
     a3_offset_dB: 2.0             # range -15..15, step 0.5 [TS 38.331]
     hysteresis_dB: 1.0            # range 0..15, step 0.5
@@ -98,7 +102,6 @@ handover:
     cio_dB: {}                    # {cell_id: dB} cellIndividualOffset (Ocn); empty = 0
     preparation_delay_ms: 50      # MR -> HO command [TR 36.839] [TODO-VERIFY]
     interruption_ms: 55           # HO cmd -> RACH complete; also the HOF evaluation window [TODO-VERIFY]
-    command_lost_if_t310_running: true   # HO command not received if source link already OOS [assumption]
   cho:
     prep_offset_dB: 0.0           # A3-like "add" condition (lower than exec) [assumption]
     prep_time_to_trigger_ms: 80
