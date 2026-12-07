@@ -14,6 +14,7 @@ import pathlib
 from concurrent.futures import ProcessPoolExecutor
 
 import pandas as pd
+import yaml
 
 from hosim.config import load_config
 from hosim.dataset import _episode_job, build_jobs
@@ -47,6 +48,10 @@ def main() -> None:
     p.add_argument("--episodes", type=int, default=None, help="episodes per mechanism")
     p.add_argument("--duration", type=float, default=None)
     p.add_argument("--randomize", action="store_true", help="draw global parameters per episode")
+    p.add_argument("--base-seed", type=int, default=None, help="first simulator seed (dataset.base_seed)")
+    p.add_argument("--episode-offset", type=int, default=0, help="first episode id (keeps ids unique across batches)")
+    p.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
+                   help="config override, e.g. deployment.inter_site_distance_m=100 (YAML value)")
     p.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     a = p.parse_args()
 
@@ -57,11 +62,21 @@ def main() -> None:
         ds_over["duration_s"] = a.duration
     if a.randomize:
         ds_over["randomize_params"] = True
-    cfg = load_config(overrides={"dataset": ds_over})
+    if a.base_seed is not None:
+        ds_over["base_seed"] = a.base_seed
+    sim_over: dict = {}
+    for item in a.set:
+        key, val = item.split("=", 1)
+        node = sim_over
+        *path, leaf = key.split(".")
+        for k in path:
+            node = node.setdefault(k, {})
+        node[leaf] = yaml.safe_load(val)
+    cfg = load_config(overrides=[sim_over, {"dataset": ds_over}])
     out = pathlib.Path(a.out) if a.out else ROOT / cfg.dataset.out_dir
     out.mkdir(parents=True, exist_ok=True)
 
-    jobs = build_jobs(cfg, out)
+    jobs = build_jobs(cfg, out, overrides=sim_over, episode_offset=a.episode_offset)
     if a.workers == 1:
         res = [_episode_job(j) for j in jobs]
     else:

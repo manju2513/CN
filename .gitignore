@@ -6,3 +6,4 @@ results/**/*.npz
 results/**/data/
 results/dataset/
 results/dataset_randomized/
+results/p2_*/

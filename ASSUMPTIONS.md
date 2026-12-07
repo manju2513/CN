@@ -170,3 +170,37 @@ The cause is the small margin at the cell edge in a fully loaded small-cell netw
 
 ## M4 finding: T310 = 1000 ms hides RLF-based too-early / wrong-cell labels when T_store = 1 s
 After a completed handover RLM restarts, so the earliest RLF is at T310 = 1.0 s (measured minimum 1.00–1.01 s). With T_store = 1 s, too-early and wrong-cell labels therefore come almost only from HOFs, and LTM (10 ms interruption, kept candidates) gets 0 % too-early. Relabelling the same runs (seed 5, 60 s) with T_store 1 → 2 s moves A3 too-early 1.7 → 4.2 % and wrong-cell 6.3 → 13.1 %. Decision (user, 2026-12-07): keep the spec values T_store = 1 s and T310 = 1000 ms; the Phase-2 predictor should expect too-early/wrong-cell to be mostly HOF-driven.
+
+# Phase 2 — failure-type prediction (settings in config/phase2.yaml)
+
+## Samples and labels
+| Item | Value | Source |
+|---|---|---|
+| Sample | One per handover attempt, at the ATTEMPT decision point (A3: report that triggers preparation; CHO/LTM: first candidate preparation). Later events of the same attempt (PREP, LTM_SWITCH, HO_EXEC) are not used: whether they exist depends on the outcome (most too-late attempts never reach execution), so mixing them in would leak the label | assumption |
+| Classes | SUCCESS, PING_PONG, TOO_LATE, TOO_EARLY, WRONG_CELL; 3-class variant merges the three failures into FAILURE | user spec |
+| Excluded labels | PREP_RELEASED, PREV_HO_FAILURE, RLF_SOURCE_REEST_SOURCE, FAILURE_REEST_TARGET, UNRESOLVED (not among the five classes) | assumption — PREP_RELEASED pending user decision |
+| Warm-up | Attempts without a full 2 s window dropped | assumption |
+| Censoring | Attempts in the last 3 s of an episode dropped: their outcome is less often resolved and the resolved ones lean towards failures | assumption |
+| TOO_EARLY under LTM | ≈0 samples: a consequence of T310 = 1000 ms vs T_store = 1 s (kept by user decision, Phase 1) | Phase-1 finding |
+
+## Leakage rules
+| Item | Value | Source |
+|---|---|---|
+| Window | Ends at and includes the decision step; recorded from a ring buffer before any later step runs (tested in tests/test_recorder.py) | Phase 1 |
+| Inputs | Window (L1/L3 RSRP, SINR of serving + top-K), speed, heading, mechanism, mechanism parameters | user spec |
+| Never inputs | ids, t_s (end-of-episode bias), serving/target cell ids (cell geography is identical in every episode), mobility model (not observable), window_valid_steps, labels of earlier attempts (may resolve after the decision) | assumption |
+| UE speed/heading | True simulator values (optimistic: real networks have coarse estimates); "without speed/heading" ablation planned | assumption |
+| Probe | Single-column depth-4 trees on each metadata column: none clearly above the majority macro-F1 (results/phase2/m1/leakage_probe.csv) | measured |
+
+## Splits
+| Item | Value | Source |
+|---|---|---|
+| Group | Simulator seed (= one simulated environment). All UEs of an episode share shadowing maps and layout, and datasets that reuse a seed (Phase-1 default vs randomized both used 1000–1011) contain the same UE paths: 492 identical windows. Grouping by (source, episode) would put 158 identical windows on both sides | measured |
+| Fractions | 70/15/15 train/val/test by group, allocated inside each (mechanism, ISD) stratum, seeded | user spec |
+| Generalisation | Train on the training condition's train/val groups; test on held-out-condition rows from environments with no train/val row (speeds 3/30/60 → 120 km/h; ISD 150 → 100/200 m; A3 → CHO/LTM) | user spec; rule is an assumption |
+| New data | Every generator batch gets its own --base-seed so no seed is reused | assumption |
+
+## Metrics
+| Item | Value | Source |
+|---|---|---|
+| Cost matrix | Missing TOO_LATE 5, TOO_EARLY/WRONG_CELL 4, PING_PONG 2 (true failure predicted as SUCCESS; a true failure predicted as PING_PONG counts as missed too); false alarm on a true SUCCESS 1; confusing two non-success classes 1 | user spec; unspecified cells are an assumption |

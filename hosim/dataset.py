@@ -47,7 +47,10 @@ def run_episode(cfg: Cfg, episode_id: int, mechanism: str, seed: int, duration_s
         idx["mobility_model"] = [MODELS[m] for m in idx.mobility_model]
         idx["row_in_shard"] = np.arange(n)
         idx["in_warmup"] = idx.t_s < float(cfg.sim.warmup_s)
+        idx["seed"] = seed
+        idx["isd_m"] = float(cfg.deployment.inter_site_distance_m)
     meta = {"episode_id": episode_id, "mechanism": mechanism, "seed": seed, "duration_s": duration_s,
+            "isd_m": float(cfg.deployment.inter_site_distance_m),
             "n_samples": n, "params": json.dumps(params or {}),
             "rlf_per_ue_min": float(kpis.loc["all", "rlf_per_ue_min"])}
     return idx, {"windows": windows, "cells": cells, "sample_id": sid}, meta
@@ -66,9 +69,12 @@ def _episode_job(job: dict[str, Any]) -> tuple[pd.DataFrame, dict[str, Any]]:
     return idx, meta
 
 
-def build_jobs(cfg: Cfg, out_dir: pathlib.Path, overrides: dict | None = None) -> list[dict[str, Any]]:
+def build_jobs(cfg: Cfg, out_dir: pathlib.Path, overrides: dict | None = None,
+               episode_offset: int = 0) -> list[dict[str, Any]]:
+    """Episode e (counting from `episode_offset`) uses seed dataset.base_seed + e. Give every new batch
+    its own base_seed / offset: equal seeds reproduce the same UE paths and shadowing maps."""
     ds = cfg.dataset
-    jobs, e = [], 0
+    jobs, e = [], int(episode_offset)
     for mech in ds.mechanisms:
         for _ in range(int(ds.episodes_per_mechanism)):
             seed = int(ds.base_seed) + e

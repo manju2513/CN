@@ -18,9 +18,10 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=7.4"]
+ml = ["scikit-learn>=1.4", "xgboost>=2.0", "torch>=2.2", "optuna>=3.5", "pyarrow>=14"]
 
 [tool.setuptools.packages.find]
-include = ["hosim*"]
+include = ["hosim*", "phase2*", "predictor*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
