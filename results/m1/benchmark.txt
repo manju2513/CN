@@ -1,0 +1,1 @@
+radio-only run: 50 UEs, 30 cells, 6000 steps of 10 ms: init (maps) 0.8 s, stepping 8.1 s
