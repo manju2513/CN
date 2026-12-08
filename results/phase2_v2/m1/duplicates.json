@@ -1,0 +1,23 @@
+{
+  "main": {
+    "rows": 148098,
+    "exact_duplicate_rows_total": 320,
+    "exact_duplicate_rows_across_splits": 0,
+    "same_moment_rows_across_splits": 0,
+    "groups_in_more_than_one_split": 0
+  },
+  "if grouped by episode instead of seed": {
+    "rows": 148098,
+    "exact_duplicate_rows_total": 320,
+    "exact_duplicate_rows_across_splits": 168,
+    "same_moment_rows_across_splits": 174,
+    "groups_in_more_than_one_split": 4
+  },
+  "if grouped by trajectory (seed+UE)": {
+    "rows": 148098,
+    "exact_duplicate_rows_total": 320,
+    "exact_duplicate_rows_across_splits": 0,
+    "same_moment_rows_across_splits": 0,
+    "groups_in_more_than_one_split": 250
+  }
+}

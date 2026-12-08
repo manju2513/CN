@@ -47,12 +47,13 @@ def main() -> None:
     ap.add_argument("--window", type=float, default=None, help="window length in s (default sequence.window_s)")
     ap.add_argument("--lr", type=float, default=None, help="fixed learning rate (skips the lr search)")
     ap.add_argument("--gen", default=None, help="generalisation split name instead of the main split")
+    ap.add_argument("--config", default=None, help="Phase 2 config file (default: config/phase2.yaml)")
     ap.add_argument("--smoke", action="store_true", help="1 epoch on 5 %% of the training rows")
     a = ap.parse_args()
     ov = {"sequence": {"max_epochs": 1, "lr_grid": [0.002]}} if a.smoke else {}
     if a.window is not None:
         ov = deep_merge(ov, {"sequence": {"window_s": a.window}})
-    cfg = load_phase2_config(overrides=ov or None)
+    cfg = load_phase2_config(a.config, overrides=ov or None)
     sc = cfg.sequence
     loss = a.loss or sc.loss
     torch.set_num_threads(int(sc.threads))

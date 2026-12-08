@@ -1,0 +1,5 @@
+{
+  "model": "history_xgb_weighted",
+  "selected_by": "mean validation macro-F1",
+  "val_macro_f1": 0.38811872461132946
+}

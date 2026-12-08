@@ -17,6 +17,7 @@ started yet, which is the actionable early warning). t310_running is never an in
 
 from __future__ import annotations
 
+import argparse
 import copy
 import json
 import time
@@ -203,7 +204,9 @@ def scores(y, p, thr, n_bins):
 
 
 def main() -> None:
-    cfg = load_phase2_config()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", default=None, help="Phase 2 config file (default: config/phase2.yaml)")
+    cfg = load_phase2_config(ap.parse_args().config)
     split_cfg = Cfg(deep_merge(cfg.to_dict(), {"split": {"stratify_by": list(cfg.taskb.stratify_by)}}))
     tb = cfg.taskb
     H = [float(h) for h in tb.horizons_s]

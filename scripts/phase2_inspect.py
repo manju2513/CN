@@ -6,6 +6,7 @@ Writes results/phase2/m1/{summary.md, class_balance.csv, leakage_probe.csv, spli
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import pathlib
@@ -55,7 +56,10 @@ def leakage_probe(s: pd.DataFrame, split: pd.Series, cols: list[str], seed: int)
 
 
 def main() -> None:
-    cfg = load_phase2_config()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", default=None, help="Phase 2 config file (default: config/phase2.yaml)")
+    cfg_path = ap.parse_args().config
+    cfg = load_phase2_config(cfg_path)
     out = ROOT / cfg.output_dir / "m1"
     out.mkdir(parents=True, exist_ok=True)
     classes = list(cfg.data.classes)
@@ -122,9 +126,9 @@ def main() -> None:
     # --- duplicates -------------------------------------------------------------
     h = window_hashes(W, C)
     dup = {"main": duplicate_report(s, split, h)}
-    alt = main_split(s, load_phase2_config(overrides={"split": {"group_by": "episode"}}))
+    alt = main_split(s, load_phase2_config(cfg_path, overrides={"split": {"group_by": "episode"}}))
     dup["if grouped by episode instead of seed"] = duplicate_report(s, alt, h)
-    alt = main_split(s, load_phase2_config(overrides={"split": {"group_by": "trajectory"}}))
+    alt = main_split(s, load_phase2_config(cfg_path, overrides={"split": {"group_by": "trajectory"}}))
     dup["if grouped by trajectory (seed+UE)"] = duplicate_report(s, alt, h)
     (out / "duplicates.json").write_text(json.dumps(dup, indent=2))
     rep.append("\n## Duplicate check\n")

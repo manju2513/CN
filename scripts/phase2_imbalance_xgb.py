@@ -11,6 +11,7 @@ Saves validation and test probabilities to results/phase2/cache/xgb_runs/ (skips
 
 from __future__ import annotations
 
+import argparse
 import json
 import time
 
@@ -32,7 +33,9 @@ VARIANTS = {"snapshot_xgb_weighted": ("snapshot_xgb", "snapshot", "balanced"),
 
 
 def main() -> None:
-    cfg = load_phase2_config()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", default=None, help="Phase 2 config file (default: config/phase2.yaml)")
+    cfg = load_phase2_config(ap.parse_args().config)
     k = len(cfg.data.classes)
     out = ROOT / cfg.output_dir / "cache" / "xgb_runs"
     out.mkdir(parents=True, exist_ok=True)

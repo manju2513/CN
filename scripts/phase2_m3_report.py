@@ -7,6 +7,7 @@ Writes results/phase2/m3/.
 
 from __future__ import annotations
 
+import argparse
 import json
 
 import matplotlib
@@ -59,7 +60,9 @@ def load_runs(cfg):
 
 
 def main() -> None:
-    cfg = load_phase2_config()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", default=None, help="Phase 2 config file (default: config/phase2.yaml)")
+    cfg = load_phase2_config(ap.parse_args().config)
     classes = list(cfg.data.classes)
     k = len(classes)
     out = ROOT / cfg.output_dir / "m3"

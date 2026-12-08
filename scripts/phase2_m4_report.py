@@ -7,6 +7,7 @@ cost uses the calibrated Bayes decision. Writes results/phase2/ (top-level deliv
 
 from __future__ import annotations
 
+import argparse
 import json
 
 import matplotlib
@@ -61,7 +62,9 @@ def fmt(t, m, col):
 
 
 def main() -> None:
-    cfg = load_phase2_config()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", default=None, help="Phase 2 config file (default: config/phase2.yaml)")
+    cfg = load_phase2_config(ap.parse_args().config)
     classes = list(cfg.data.classes)
     k = len(classes)
     cost = cost_matrix(cfg, classes)

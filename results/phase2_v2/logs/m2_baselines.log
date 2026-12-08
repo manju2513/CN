@@ -1,0 +1,33 @@
+data + features 20 s; 148098 samples, 187 feature columns
+  tuned snapshot_xgb: val macro-F1 0.370 (224 s)
+  tuned snapshot_ids_xgb: val macro-F1 0.371 (197 s)
+  tuned history_xgb: val macro-F1 0.393 (1268 s)
+seed 0 done (2046 s)
+seed 1 done (2238 s)
+seed 2 done (2754 s)
+seed 3 done (2936 s)
+seed 4 done (3118 s)
+| model | macro_f1 | balanced_acc | macro_pr_auc | recall_PING_PONG | recall_TOO_EARLY | recall_TOO_LATE | recall_WRONG_CELL | recall_SUCCESS | ece | cost_per_sample | accuracy | macro_f1_3class |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Majority class | 0.143 ± 0.000 | 0.200 ± 0.000 | 0.200 ± 0.000 | 0.000 ± 0.000 | 0.000 ± 0.000 | 0.000 ± 0.000 | 0.000 ± 0.000 | 1.000 ± 0.000 | 0.442 ± 0.000 | 1.960 ± 0.000 | 0.558 ± 0.000 | 0.239 ± 0.000 |
+| Always SUCCESS | 0.143 ± 0.000 | 0.200 ± 0.000 | 0.200 ± 0.000 | 0.000 ± 0.000 | 0.000 ± 0.000 | 0.000 ± 0.000 | 0.000 ± 0.000 | 1.000 ± 0.000 | 0.442 ± 0.000 | 1.960 ± 0.000 | 0.558 ± 0.000 | 0.239 ± 0.000 |
+| Snapshot XGBoost (Sun et al. features) | 0.365 ± 0.002 | 0.510 ± 0.003 | 0.401 ± 0.003 | 0.493 ± 0.006 | 0.559 ± 0.017 | 0.649 ± 0.009 | 0.404 ± 0.008 | 0.443 ± 0.009 | 0.025 ± 0.004 | 0.790 ± 0.007 | 0.509 ± 0.004 | 0.475 ± 0.006 |
+| Snapshot XGBoost + cell ids | 0.365 ± 0.003 | 0.506 ± 0.005 | 0.406 ± 0.003 | 0.494 ± 0.012 | 0.542 ± 0.021 | 0.647 ± 0.009 | 0.406 ± 0.013 | 0.442 ± 0.009 | 0.028 ± 0.003 | 0.793 ± 0.006 | 0.508 ± 0.003 | 0.476 ± 0.004 |
+| History features, logistic regression | 0.336 ± 0.001 | 0.494 ± 0.003 | 0.371 ± 0.001 | 0.557 ± 0.009 | 0.583 ± 0.016 | 0.552 ± 0.008 | 0.372 ± 0.005 | 0.408 ± 0.004 | 0.064 ± 0.003 | 0.870 ± 0.007 | 0.461 ± 0.002 | 0.452 ± 0.002 |
+| History features, XGBoost | 0.387 ± 0.001 | 0.498 ± 0.006 | 0.415 ± 0.005 | 0.458 ± 0.018 | 0.466 ± 0.022 | 0.673 ± 0.010 | 0.385 ± 0.012 | 0.506 ± 0.006 | 0.055 ± 0.006 | 0.767 ± 0.007 | 0.548 ± 0.002 | 0.494 ± 0.004 |
+
+Test split, mean ± 95% CI over 5 seeds. n_test = 26125.
+           model  features_ms_single  model_ms_single  model_us_per_sample_batched
+    snapshot_xgb               1.356            2.829                       21.894
+snapshot_ids_xgb               1.252            2.836                       21.536
+      history_lr              16.984            1.581                       11.066
+     history_xgb              16.211            2.332                       17.775
+model                snapshot_xgb  snapshot_ids_xgb  history_lr  history_xgb
+group                                                                       
+mechanism=a3                0.418             0.418       0.354        0.442
+mechanism=cho               0.333             0.330       0.302        0.341
+mechanism=ltm               0.283             0.282       0.269        0.305
+speed_class=0-10            0.344             0.350       0.339        0.367
+speed_class=10-45           0.358             0.357       0.340        0.358
+speed_class=45-90           0.346             0.345       0.336        0.378
+speed_class=90-1000         0.325             0.325       0.286        0.351

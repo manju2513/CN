@@ -14,6 +14,7 @@ Runs go to results/phase2/cache/ablation_runs/ (skipped if present); features to
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import time
@@ -80,7 +81,9 @@ def build_variant_features(cfg, s, f) -> dict[str, pd.DataFrame]:
 
 
 def main() -> None:
-    cfg = load_phase2_config()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", default=None, help="Phase 2 config file (default: config/phase2.yaml)")
+    cfg = load_phase2_config(ap.parse_args().config)
     k = len(cfg.data.classes)
     runs = ROOT / cfg.output_dir / "cache" / "ablation_runs"
     runs.mkdir(parents=True, exist_ok=True)

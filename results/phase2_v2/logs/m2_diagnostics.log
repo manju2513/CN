@@ -1,0 +1,23 @@
+context only (mechanism, parameters, speed, heading)    F1 0.261  PR-AUC 0.307  NLL 1.3442
+snapshot, L3 RSRP + SINR (Sun et al.)                   F1 0.361  PR-AUC 0.407  NLL 1.1163
+snapshot, L1 RSRP + SINR (no filter memory)             F1 0.365  PR-AUC 0.409  NLL 1.1055
+snapshot + handover history (2 features)                F1 0.366  PR-AUC 0.410  NLL 1.1010
+all cells, last values only (no time statistics)        F1 0.375  PR-AUC 0.417  NLL 1.0823
+history statistics, no handover history                 F1 0.387  PR-AUC 0.420  NLL 1.0539
+history statistics + handover history (M2 model)        F1 0.393  PR-AUC 0.417  NLL 1.0517
+                                gain_share
+hist__srv_sinr_last                 0.0559
+ctx__mech_ltm                       0.0360
+ctx__p_exec_time_to_trigger_ms      0.0334
+ctx__p_ltm_offset_dB                0.0325
+hist__tgt_minus_srv_l1_last         0.0309
+hist__tgt_sinr_last                 0.0271
+hist__tgt_minus_srv_sinr_last       0.0197
+hist__srv_sinr_min                  0.0180
+ctx__p_exec_offset_dB               0.0161
+ctx__p_ltm_time_to_trigger_ms       0.0151
+hist__srv_l1_last                   0.0130
+hist__srv_l1_min                    0.0125
+hist__tgt_minus_srv_l3_last         0.0123
+hist__nb1_l1_last                   0.0120
+hist__nb1_sinr_last                 0.0119

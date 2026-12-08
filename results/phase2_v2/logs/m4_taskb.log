@@ -1,0 +1,144 @@
+848363 snapshots, 60 environments, features 120 (108 s)
+snapshot_xgb H=0.5 seed 0: 141 rounds (118 s)
+snapshot_xgb H=1.0 seed 0: 74 rounds (124 s)
+snapshot_xgb H=2.0 seed 0: 62 rounds (130 s)
+history_xgb H=0.5 seed 0: 119 rounds (163 s)
+history_xgb H=1.0 seed 0: 68 rounds (185 s)
+history_xgb H=2.0 seed 0: 78 rounds (209 s)
+gru seed 0: 311115 training snapshots
+    epoch  0 loss 0.2621 val mean PR-AUC 0.8485 (98 s)
+    epoch  1 loss 0.2144 val mean PR-AUC 0.8563 (100 s)
+    epoch  2 loss 0.2097 val mean PR-AUC 0.8598 (103 s)
+    epoch  3 loss 0.2073 val mean PR-AUC 0.8632 (99 s)
+    epoch  4 loss 0.2059 val mean PR-AUC 0.8637 (103 s)
+    epoch  5 loss 0.2045 val mean PR-AUC 0.8651 (104 s)
+    epoch  6 loss 0.2034 val mean PR-AUC 0.8649 (102 s)
+    epoch  7 loss 0.2025 val mean PR-AUC 0.8634 (106 s)
+    epoch  8 loss 0.2018 val mean PR-AUC 0.8679 (102 s)
+    epoch  9 loss 0.2005 val mean PR-AUC 0.8678 (101 s)
+    epoch 10 loss 0.2004 val mean PR-AUC 0.8687 (104 s)
+    epoch 11 loss 0.1995 val mean PR-AUC 0.8662 (97 s)
+  gru seed 0: val mean PR-AUC 0.8687 (1485 s)
+snapshot_xgb H=0.5 seed 1: 147 rounds (1502 s)
+snapshot_xgb H=1.0 seed 1: 112 rounds (1513 s)
+snapshot_xgb H=2.0 seed 1: 74 rounds (1520 s)
+history_xgb H=0.5 seed 1: 110 rounds (1551 s)
+history_xgb H=1.0 seed 1: 69 rounds (1576 s)
+history_xgb H=2.0 seed 1: 129 rounds (1610 s)
+gru seed 1: 310901 training snapshots
+    epoch  0 loss 0.2595 val mean PR-AUC 0.8416 (107 s)
+    epoch  1 loss 0.2163 val mean PR-AUC 0.8502 (111 s)
+    epoch  2 loss 0.2111 val mean PR-AUC 0.8534 (103 s)
+    epoch  3 loss 0.2082 val mean PR-AUC 0.8552 (116 s)
+    epoch  4 loss 0.2064 val mean PR-AUC 0.8567 (108 s)
+    epoch  5 loss 0.2053 val mean PR-AUC 0.8560 (98 s)
+    epoch  6 loss 0.2038 val mean PR-AUC 0.8564 (100 s)
+    epoch  7 loss 0.2028 val mean PR-AUC 0.8577 (95 s)
+    epoch  8 loss 0.2015 val mean PR-AUC 0.8574 (97 s)
+    epoch  9 loss 0.2012 val mean PR-AUC 0.8574 (107 s)
+    epoch 10 loss 0.2001 val mean PR-AUC 0.8580 (100 s)
+    epoch 11 loss 0.1998 val mean PR-AUC 0.8583 (100 s)
+  gru seed 1: val mean PR-AUC 0.8583 (2902 s)
+snapshot_xgb H=0.5 seed 2: 126 rounds (2923 s)
+snapshot_xgb H=1.0 seed 2: 64 rounds (2932 s)
+snapshot_xgb H=2.0 seed 2: 59 rounds (2941 s)
+history_xgb H=0.5 seed 2: 128 rounds (2985 s)
+history_xgb H=1.0 seed 2: 74 rounds (3011 s)
+history_xgb H=2.0 seed 2: 79 rounds (3037 s)
+gru seed 2: 311096 training snapshots
+    epoch  0 loss 0.2577 val mean PR-AUC 0.8463 (104 s)
+    epoch  1 loss 0.2145 val mean PR-AUC 0.8588 (122 s)
+    epoch  2 loss 0.2101 val mean PR-AUC 0.8619 (110 s)
+    epoch  3 loss 0.2071 val mean PR-AUC 0.8640 (108 s)
+    epoch  4 loss 0.2059 val mean PR-AUC 0.8657 (110 s)
+    epoch  5 loss 0.2047 val mean PR-AUC 0.8662 (108 s)
+    epoch  6 loss 0.2036 val mean PR-AUC 0.8661 (118 s)
+    epoch  7 loss 0.2027 val mean PR-AUC 0.8666 (119 s)
+    epoch  8 loss 0.2015 val mean PR-AUC 0.8674 (119 s)
+    epoch  9 loss 0.2008 val mean PR-AUC 0.8686 (120 s)
+    epoch 10 loss 0.2002 val mean PR-AUC 0.8677 (108 s)
+    epoch 11 loss 0.1997 val mean PR-AUC 0.8678 (100 s)
+  gru seed 2: val mean PR-AUC 0.8686 (4439 s)
+snapshot_xgb H=0.5 seed 3: 133 rounds (4458 s)
+snapshot_xgb H=1.0 seed 3: 74 rounds (4467 s)
+snapshot_xgb H=2.0 seed 3: 71 rounds (4475 s)
+history_xgb H=0.5 seed 3: 89 rounds (4503 s)
+history_xgb H=1.0 seed 3: 74 rounds (4533 s)
+history_xgb H=2.0 seed 3: 96 rounds (4568 s)
+gru seed 3: 310978 training snapshots
+    epoch  0 loss 0.2619 val mean PR-AUC 0.8331 (134 s)
+    epoch  1 loss 0.2145 val mean PR-AUC 0.8433 (130 s)
+    epoch  2 loss 0.2097 val mean PR-AUC 0.8466 (134 s)
+    epoch  3 loss 0.2068 val mean PR-AUC 0.8509 (131 s)
+    epoch  4 loss 0.2050 val mean PR-AUC 0.8515 (142 s)
+    epoch  5 loss 0.2037 val mean PR-AUC 0.8535 (130 s)
+    epoch  6 loss 0.2023 val mean PR-AUC 0.8525 (137 s)
+    epoch  7 loss 0.2015 val mean PR-AUC 0.8534 (142 s)
+    epoch  8 loss 0.2009 val mean PR-AUC 0.8513 (134 s)
+  gru seed 3: val mean PR-AUC 0.8535 (5850 s)
+snapshot_xgb H=0.5 seed 4: 186 rounds (5879 s)
+snapshot_xgb H=1.0 seed 4: 146 rounds (5895 s)
+snapshot_xgb H=2.0 seed 4: 72 rounds (5904 s)
+history_xgb H=0.5 seed 4: 121 rounds (5941 s)
+history_xgb H=1.0 seed 4: 69 rounds (5965 s)
+history_xgb H=2.0 seed 4: 80 rounds (5992 s)
+gru seed 4: 311085 training snapshots
+    epoch  0 loss 0.2542 val mean PR-AUC 0.8491 (98 s)
+    epoch  1 loss 0.2142 val mean PR-AUC 0.8571 (94 s)
+    epoch  2 loss 0.2097 val mean PR-AUC 0.8596 (100 s)
+    epoch  3 loss 0.2071 val mean PR-AUC 0.8628 (104 s)
+    epoch  4 loss 0.2049 val mean PR-AUC 0.8632 (121 s)
+    epoch  5 loss 0.2037 val mean PR-AUC 0.8643 (112 s)
+    epoch  6 loss 0.2028 val mean PR-AUC 0.8654 (117 s)
+    epoch  7 loss 0.2009 val mean PR-AUC 0.8664 (111 s)
+    epoch  8 loss 0.2006 val mean PR-AUC 0.8671 (109 s)
+    epoch  9 loss 0.1998 val mean PR-AUC 0.8669 (111 s)
+    epoch 10 loss 0.1988 val mean PR-AUC 0.8646 (116 s)
+    epoch 11 loss 0.1988 val mean PR-AUC 0.8677 (109 s)
+  gru seed 4: val mean PR-AUC 0.8677 (7349 s)
+# Task B: rolling early warning (LTM), test split
+
+Positive: the UE's next link failure (RLF or HOF) starts within H s of the snapshot. Calibrated (bias + temperature on validation); threshold maximises validation F1. Mean ? 95 % CI over 5 seeds.
+
+## All snapshots
+
+| H (s) | model | prevalence | PR-AUC | ROC-AUC | precision | recall | F1 | Brier | ECE |
+|---|---|---|---|---|---|---|---|---|---|
+| 0.5 | GRU | 0.0424 | 0.925 ? 0.002 | 0.994 ? 0.000 | 0.865 ? 0.021 | 0.856 ? 0.015 | 0.860 ? 0.005 | 0.009 ? 0.000 | 0.002 ? 0.000 |
+| 0.5 | History-feature XGBoost | 0.0424 | 0.903 ? 0.001 | 0.993 ? 0.000 | 0.830 ? 0.012 | 0.823 ? 0.009 | 0.826 ? 0.002 | 0.011 ? 0.000 | 0.001 ? 0.000 |
+| 0.5 | Snapshot XGBoost | 0.0424 | 0.835 ? 0.001 | 0.989 ? 0.000 | 0.738 ? 0.019 | 0.788 ? 0.017 | 0.762 ? 0.004 | 0.015 ? 0.000 | 0.002 ? 0.001 |
+| 1.0 | GRU | 0.0851 | 0.882 ? 0.001 | 0.985 ? 0.000 | 0.753 ? 0.013 | 0.848 ? 0.016 | 0.797 ? 0.001 | 0.025 ? 0.000 | 0.003 ? 0.001 |
+| 1.0 | History-feature XGBoost | 0.0851 | 0.877 ? 0.001 | 0.984 ? 0.000 | 0.755 ? 0.009 | 0.831 ? 0.012 | 0.791 ? 0.001 | 0.025 ? 0.000 | 0.003 ? 0.001 |
+| 1.0 | Snapshot XGBoost | 0.0851 | 0.872 ? 0.001 | 0.984 ? 0.000 | 0.756 ? 0.010 | 0.827 ? 0.016 | 0.790 ? 0.002 | 0.026 ? 0.000 | 0.003 ? 0.001 |
+| 2.0 | GRU | 0.1607 | 0.744 ? 0.002 | 0.920 ? 0.001 | 0.639 ? 0.024 | 0.672 ? 0.027 | 0.655 ? 0.003 | 0.074 ? 0.000 | 0.006 ? 0.003 |
+| 2.0 | History-feature XGBoost | 0.1607 | 0.747 ? 0.001 | 0.922 ? 0.000 | 0.621 ? 0.010 | 0.704 ? 0.012 | 0.660 ? 0.002 | 0.074 ? 0.000 | 0.007 ? 0.002 |
+| 2.0 | Snapshot XGBoost | 0.1607 | 0.737 ? 0.001 | 0.919 ? 0.000 | 0.623 ? 0.018 | 0.678 ? 0.023 | 0.649 ? 0.002 | 0.075 ? 0.000 | 0.007 ? 0.002 |
+
+## Pre-T310 snapshots (failure not yet under way)
+
+| H (s) | model | prevalence | PR-AUC | ROC-AUC | precision | recall | F1 | Brier | ECE |
+|---|---|---|---|---|---|---|---|---|---|
+| 0.5 | GRU | 0.0011 | 0.033 ? 0.002 | 0.969 ? 0.001 | 0.000 ? 0.000 | 0.000 ? 0.000 | 0.000 ? 0.000 | 0.001 ? 0.000 | 0.000 ? 0.000 |
+| 0.5 | History-feature XGBoost | 0.0011 | 0.028 ? 0.002 | 0.967 ? 0.001 | 0.000 ? 0.000 | 0.000 ? 0.000 | 0.000 ? 0.000 | 0.001 ? 0.000 | 0.000 ? 0.000 |
+| 0.5 | Snapshot XGBoost | 0.0011 | 0.029 ? 0.002 | 0.966 ? 0.001 | 0.150 ? 0.278 | 0.004 ? 0.007 | 0.008 ? 0.013 | 0.001 ? 0.000 | 0.000 ? 0.000 |
+| 1.0 | GRU | 0.0046 | 0.051 ? 0.003 | 0.925 ? 0.002 | 0.109 ? 0.028 | 0.012 ? 0.005 | 0.021 ? 0.009 | 0.005 ? 0.000 | 0.002 ? 0.001 |
+| 1.0 | History-feature XGBoost | 0.0046 | 0.048 ? 0.001 | 0.914 ? 0.002 | 0.074 ? 0.016 | 0.019 ? 0.006 | 0.030 ? 0.009 | 0.005 ? 0.000 | 0.003 ? 0.001 |
+| 1.0 | Snapshot XGBoost | 0.0046 | 0.045 ? 0.001 | 0.919 ? 0.002 | 0.065 ? 0.020 | 0.020 ? 0.010 | 0.030 ? 0.014 | 0.005 ? 0.000 | 0.004 ? 0.000 |
+| 2.0 | GRU | 0.0809 | 0.347 ? 0.006 | 0.869 ? 0.002 | 0.419 ? 0.018 | 0.303 ? 0.056 | 0.349 ? 0.035 | 0.061 ? 0.000 | 0.006 ? 0.003 |
+| 2.0 | History-feature XGBoost | 0.0809 | 0.361 ? 0.005 | 0.876 ? 0.001 | 0.419 ? 0.009 | 0.359 ? 0.022 | 0.386 ? 0.010 | 0.060 ? 0.000 | 0.007 ? 0.002 |
+| 2.0 | Snapshot XGBoost | 0.0809 | 0.337 ? 0.003 | 0.868 ? 0.000 | 0.401 ? 0.010 | 0.300 ? 0.043 | 0.342 ? 0.025 | 0.062 ? 0.000 | 0.006 ? 0.002 |
+
+## Recall by time to failure (H = 2.0 s)
+
+| subset | time to failure (s) | Snapshot XGBoost | History-feature XGBoost | GRU | n |
+|---|---|---|---|---|---|
+| all | 0-0.25 | 0.990 | 0.991 | 0.989 | 2354 |
+| all | 0.25-0.5 | 0.975 | 0.981 | 0.977 | 2407 |
+| all | 0.5-1.0 | 0.928 | 0.932 | 0.920 | 4713 |
+| all | 1.0-1.5 | 0.443 | 0.493 | 0.441 | 4247 |
+| all | 1.5-2.0 | 0.261 | 0.311 | 0.244 | 3883 |
+| pre-T310 | 0-0.25 | 0.744 | 0.880 | 0.856 | 25 |
+| pre-T310 | 0.25-0.5 | 0.526 | 0.659 | 0.644 | 78 |
+| pre-T310 | 0.5-1.0 | 0.446 | 0.513 | 0.501 | 344 |
+| pre-T310 | 1.0-1.5 | 0.404 | 0.460 | 0.409 | 3905 |
+| pre-T310 | 1.5-2.0 | 0.154 | 0.213 | 0.145 | 3314 |

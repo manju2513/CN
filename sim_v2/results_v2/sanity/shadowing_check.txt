@@ -1,0 +1,8 @@
+Part 1: radio only, 50 UEs x 28 s, A3 threshold offset+hys = 3.0 dB
+  off              A3-condition agrees with 'off' 100.00% of samples; same best neighbour 100.00%; max |Δ(Mn-Mp)|   0.00 dB
+  common (bug)     A3-condition agrees with 'off' 100.00% of samples; same best neighbour  99.83%; max |Δ(Mn-Mp)|   0.37 dB
+  per-BS (hosim)   A3-condition agrees with 'off'  89.44% of samples; same best neighbour  60.35%; max |Δ(Mn-Mp)|  32.16 dB
+Part 2: full simulator (A3 default), attempts and exact matches with 'off' (same UE, cells, time)
+  off              attempts  282; identical to 'off':  282 (100.0%)
+  common (bug)     attempts  283; identical to 'off':  273 ( 96.5%)
+  per-BS (hosim)   attempts  332; identical to 'off':   17 (  5.1%)

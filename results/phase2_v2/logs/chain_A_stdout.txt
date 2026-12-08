@@ -1,0 +1,27 @@
+12-08 17:53:12 start m3_seq: scripts/phase2_sequence.py --config config/phase2_v2.yaml --archs gru lstm tcn transformer
+12-08 21:55:25 done  m3_seq
+12-08 21:55:25 start m3_xgb: scripts/phase2_imbalance_xgb.py --config config/phase2_v2.yaml
+12-08 22:18:37 done  m3_xgb
+12-08 22:18:37 start m3_focal: scripts/phase2_sequence.py --config config/phase2_v2.yaml --archs gru --loss focal --tag focal
+12-08 22:38:32 done  m3_focal
+12-08 22:38:32 start m3_report: scripts/phase2_m3_report.py --config config/phase2_v2.yaml
+12-08 22:39:19 done  m3_report
+GRU lr from v2 M3: 0.001
+12-08 22:39:19 start m4_gru_w0.2: scripts/phase2_sequence.py --config config/phase2_v2.yaml --archs gru --window 0.2 --lr 0.001 --tag w0.2
+12-08 22:41:24 done  m4_gru_w0.2
+12-08 22:41:24 start m4_gru_w0.5: scripts/phase2_sequence.py --config config/phase2_v2.yaml --archs gru --window 0.5 --lr 0.001 --tag w0.5
+12-08 22:45:13 done  m4_gru_w0.5
+12-08 22:45:13 start m4_gru_w1.0: scripts/phase2_sequence.py --config config/phase2_v2.yaml --archs gru --window 1.0 --lr 0.001 --tag w1.0
+12-08 22:52:30 done  m4_gru_w1.0
+12-08 22:52:30 start m4_gru_gen_unseen_speed: scripts/phase2_sequence.py --config config/phase2_v2.yaml --archs gru --gen unseen_speed --lr 0.001 --tag genunseen_speed
+12-08 23:04:27 done  m4_gru_gen_unseen_speed
+12-08 23:04:27 start m4_gru_gen_density: scripts/phase2_sequence.py --config config/phase2_v2.yaml --archs gru --gen density --lr 0.001 --tag gendensity
+12-08 23:21:26 done  m4_gru_gen_density
+12-08 23:21:26 start m4_gru_gen_mechanism: scripts/phase2_sequence.py --config config/phase2_v2.yaml --archs gru --gen mechanism --lr 0.001 --tag genmechanism
+12-08 23:28:05 done  m4_gru_gen_mechanism
+12-08 23:28:05 queue A waiting for queue B
+12-08 23:28:05 start m4_export: scripts/phase2_export_predictor.py --config config/phase2_v2.yaml --out results/phase2_v2/predictor
+12-08 23:29:19 done  m4_export
+12-08 23:29:19 start m4_report: scripts/phase2_m4_report.py --config config/phase2_v2.yaml
+12-08 23:31:13 done  m4_report
+ALL DONE

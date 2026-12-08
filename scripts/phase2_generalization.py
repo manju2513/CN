@@ -10,6 +10,7 @@ GRU runs: scripts/phase2_sequence.py --archs gru --gen <split> --lr 0.001 --tag 
 
 from __future__ import annotations
 
+import argparse
 import json
 import time
 
@@ -33,7 +34,9 @@ def feature_sets(f: pd.DataFrame, s: pd.DataFrame) -> dict[str, pd.DataFrame]:
 
 
 def main() -> None:
-    cfg = load_phase2_config()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", default=None, help="Phase 2 config file (default: config/phase2.yaml)")
+    cfg = load_phase2_config(ap.parse_args().config)
     k = len(cfg.data.classes)
     out = ROOT / cfg.output_dir / "cache" / "gen_runs"
     out.mkdir(parents=True, exist_ok=True)

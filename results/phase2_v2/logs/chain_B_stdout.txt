@@ -1,0 +1,7 @@
+12-08 17:53:12 start m4_ablations: scripts/phase2_ablations.py --config config/phase2_v2.yaml
+12-08 18:57:23 done  m4_ablations
+12-08 18:57:23 start m4_generalization: scripts/phase2_generalization.py --config config/phase2_v2.yaml
+12-08 19:15:28 done  m4_generalization
+12-08 19:15:28 start m4_taskb: scripts/phase2_taskb.py --config config/phase2_v2.yaml
+12-08 21:18:22 done  m4_taskb
+12-08 21:18:22 queue B finished

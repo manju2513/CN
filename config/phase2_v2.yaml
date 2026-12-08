@@ -1,0 +1,145 @@
+# Phase 2 v2: identical to config/phase2.yaml except data / Task-B source dirs (sim_v2 corrected simulator,
+# command_delivery = bler_curve) and output_dir. Created 2026-12-08.
+# Phase 2: handover failure-type prediction. Every setting lives here (no constants in code).
+seed: 2025
+
+data:
+  # Phase-1 dataset folders (relative to the repo root). Datasets that reuse simulator seeds describe the
+  # same UE paths and shadowing maps; the split groups by simulator seed so such copies never straddle splits.
+  sources:
+    - {name: default, dir: sim_v2/results_v2/dataset}
+    - {name: randomized, dir: sim_v2/results_v2/dataset_randomized}
+    # Phase-2 batches (scripts/generate_dataset.py; each with its own --base-seed)
+    - {name: isd150_default, dir: sim_v2/results_v2/p2_isd150_default}   # seeds 20000+, 30 episodes / mechanism
+    - {name: isd150_rand, dir: sim_v2/results_v2/p2_isd150_rand}         # seeds 30000+, randomised parameters
+    - {name: isd100_default, dir: sim_v2/results_v2/p2_isd100_default}   # seeds 40000+
+    - {name: isd100_rand, dir: sim_v2/results_v2/p2_isd100_rand}         # seeds 41000+
+    - {name: isd200_default, dir: sim_v2/results_v2/p2_isd200_default}   # seeds 50000+
+    - {name: isd200_rand, dir: sim_v2/results_v2/p2_isd200_rand}         # seeds 51000+
+  decision_event: ATTEMPT           # one sample per handover attempt (trigger / first preparation)
+  drop_warmup: true                 # attempts whose 2 s window is not yet full
+  censor_margin_s: 3.0              # drop attempts triggered in the last 3 s of an episode: their outcome is
+                                    # less likely to be resolved, and resolved ones are biased towards failures
+  classes: [SUCCESS, PING_PONG, TOO_LATE, TOO_EARLY, WRONG_CELL]
+  # Phase-1 labels outside the five classes; null = exclude the sample
+  label_map:
+    SUCCESS: SUCCESS
+    PING_PONG: PING_PONG
+    TOO_LATE: TOO_LATE
+    TOO_EARLY: TOO_EARLY
+    WRONG_CELL: WRONG_CELL
+    PREP_RELEASED: null             # CHO/LTM preparation released, no handover executed (excluded: user decision)
+    PREV_HO_FAILURE: null           # RLF attributed to the previous handover (T_store rule)
+    RLF_SOURCE_REEST_SOURCE: null   # RLF re-established in the same cell (not an MRO class)
+    FAILURE_REEST_TARGET: null      # failure re-established in the target (not an MRO class)
+    UNRESOLVED: null                # outcome not known when the episode ended
+  merged_failure_classes: [TOO_LATE, TOO_EARLY, WRONG_CELL]   # 3-class variant: SUCCESS, PING_PONG, FAILURE
+  min_class_count: 500              # below this a class is flagged as too small
+
+features:
+  # Columns that may be used as model inputs (all known at the decision instant).
+  window: [l1_rsrp_dBm, l3_rsrp_dBm, sinr_dB]
+  ue_context: [speed_kmh, heading_rad]
+  mechanism_context: [mechanism, p_*]
+  # Columns that must never be model inputs.
+  forbidden: [sample_id, episode_id, trajectory_id, t_s, ue, attempt_id, row_in_shard, shard, label,
+              attempt_label, rlf_label, in_warmup, window_valid_steps, mobility_model, serving, target, seed,
+              source, env_group]
+
+split:
+  group_by: seed                    # seed (= simulated environment) | episode | trajectory
+  fractions: {train: 0.70, val: 0.15, test: 0.15}
+  stratify_by: [mechanism, isd_m]   # groups are allocated within each stratum
+  generalization:
+    unseen_speed: {train_kmh: [3, 30, 60], test_kmh: [120]}
+    density: {train_isd_m: [150], test_isd_m: [100, 200]}
+    mechanism: {train: [a3], test: [cho, ltm]}
+
+metrics:
+  n_seeds: 5
+  ci_level: 0.95
+  # cost[true][predicted]; missing a failure costs more than a false alarm on a true SUCCESS
+  cost_matrix:
+    SUCCESS:    {SUCCESS: 0, PING_PONG: 1, TOO_LATE: 1, TOO_EARLY: 1, WRONG_CELL: 1}
+    PING_PONG:  {SUCCESS: 2, PING_PONG: 0, TOO_LATE: 1, TOO_EARLY: 1, WRONG_CELL: 1}
+    TOO_LATE:   {SUCCESS: 5, PING_PONG: 5, TOO_LATE: 0, TOO_EARLY: 1, WRONG_CELL: 1}
+    TOO_EARLY:  {SUCCESS: 4, PING_PONG: 4, TOO_LATE: 1, TOO_EARLY: 0, WRONG_CELL: 1}
+    WRONG_CELL: {SUCCESS: 4, PING_PONG: 4, TOO_LATE: 1, TOO_EARLY: 1, WRONG_CELL: 0}
+
+output_dir: results/phase2_v2
+
+history_features:
+  slope_windows_s: [2.0, 0.5]       # least-squares slope over the whole window and over the last 0.5 s
+  ho_count_window_s: 5.0            # number of handover executions of this UE in the last 5 s
+  time_since_ho_cap_s: 10.0         # value used when no handover happened yet (or longer ago)
+
+models:
+  speed_class_edges_kmh: [0, 10, 45, 90, 1000]
+  xgb:
+    n_trials: 20                    # Optuna trials on the validation split (seed 0 partition)
+    max_rounds: 2000
+    early_stopping_rounds: 50       # on validation mlogloss
+    n_jobs: -1
+    search:                         # Optuna ranges
+      max_depth: [3, 10]
+      learning_rate: [0.02, 0.3]    # log scale
+      min_child_weight: [1, 50]     # log scale
+      subsample: [0.6, 1.0]
+      colsample_bytree: [0.4, 1.0]
+      reg_lambda: [0.1, 10.0]       # log scale
+  logreg:
+    C_grid: [0.001, 0.01, 0.1, 1.0, 10.0]
+    max_iter: 2000
+  class_weighting: balanced         # sample weight = N / (n_classes * n_class) for every model in M2
+  inference_timing_samples: 200
+
+ece_bins: 15
+
+reference_sun2025:                  # scripts/reference_sun2025.py (their main/XGB.py recipe)
+  data_path: ../external/HO/HO/data/THA.csv   # cloned from github.com/HQF6800/HO, outside this repo
+  test_size: 0.3
+  smote_random_state: 42
+  xgb_params: {n_estimators: 500, learning_rate: 0.01, max_depth: 25, min_child_weight: 1, gamma: 0.3}
+
+sequence:                           # milestone 3: models on the raw window
+  downsample: 4                     # average-pool 10 ms steps in blocks of 4 -> 40 ms (= L3 / L1-report period)
+  window_s: 2.0                     # ending at the decision instant
+  cell_order: [serving, target, neighbours]   # target moved to slot 1; others keep their L3 rank
+  n_cells: 5
+  batch_size: 512
+  max_epochs: 20
+  patience: 4                       # early stopping on validation macro-F1
+  lr_grid: [0.001, 0.003]           # chosen per architecture on the seed-0 validation split
+  weight_decay: 0.0001
+  threads: 11
+  loss: weighted_ce                 # weighted_ce | focal | ce
+  focal_gamma: 2.0
+  context_hidden: 32
+  head_hidden: 64
+  dropout: 0.1
+  archs:
+    gru: {hidden: 64, layers: 1}
+    lstm: {hidden: 64, layers: 1}
+    tcn: {channels: 32, levels: 4, kernel: 3}
+    transformer: {d_model: 32, heads: 4, layers: 2, ff: 64}
+
+calibration:
+  methods: [temperature, bias_temperature]   # fitted on the validation split by NLL
+  reliability_bins: 15
+
+taskb:                              # milestone 4, secondary task: rolling early warning (LTM)
+  sources:                          # generated with logging.periodic (every 0.1 s, every 2nd UE, 40 ms pooling)
+    taskb_default: sim_v2/results_v2/p2_taskb_default
+    taskb_rand: sim_v2/results_v2/p2_taskb_rand
+  horizons_s: [0.5, 1.0, 2.0]       # positive: the UE's next link failure (RLF or HOF) within H after the snapshot
+  dt_s: 0.04                        # pooled step of the stored windows
+  slope_recent_s: 0.5
+  stratify_by: [source]
+  xgb: {max_depth: 6, learning_rate: 0.1, min_child_weight: 1.0, subsample: 0.8, colsample_bytree: 0.8,
+        reg_lambda: 1.0}
+  gru:
+    train_stride: 2                 # every 2nd snapshot per UE for training (0.2 s; neighbours are near-copies)
+    max_epochs: 12
+    patience: 3
+    lr: 0.001
+  ece_bins: 15

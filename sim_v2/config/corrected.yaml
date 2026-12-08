@@ -1,0 +1,16 @@
+# sim-v2 "corrected" scenario: overlay on config/default.yaml (load with load_config(overrides="config/corrected.yaml")).
+# Everything not listed here is IDENTICAL to the original default.yaml.
+#
+# Only one dynamics change, justified in SIM_V2_CHANGES.md:
+#   handover.command_delivery  per_transmission -> bler_curve
+#   original: a HO command / RRC configuration transmission is decoded only if the instantaneous source
+#             SINR >= -8 dB (Qout), i.e. the 10 %-BLER point is used as a hard 100 % failure cut-off.
+#   corrected: each transmission (every 10 ms, until RLF) is decoded with probability 1 - BLER(SINR),
+#             BLER logistic in dB through the TS 38.133 RLM anchors (Qout, 10 %) and (Qin, 2 %):
+#             -6 dB 2 %, -8 dB 10 %, -10.6 dB 50 %, -12 dB 77 %, -14 dB 95 % BLER.
+#             No HARQ soft combining is modelled (conservative).
+# Not changed on purpose (they are realistic or are reported as sensitivities, not tuned):
+#   cell_load 1.0 (sensitivity 0.5), shadowing inter_site_correlation 0.0 (sensitivity 0.5),
+#   LOS model, fast fading, Qout/Qin, N310/T310, TTT/offsets, speed mix.
+handover:
+  command_delivery: bler_curve

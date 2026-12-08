@@ -75,8 +75,9 @@ def latency_ms(fn, n: int) -> float:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--config", default=None, help="Phase 2 config file (default: config/phase2.yaml)")
     a = ap.parse_args()
-    cfg = load_phase2_config()
+    cfg = load_phase2_config(a.config)
     classes = list(cfg.data.classes)
     k = len(classes)
     out = ROOT / cfg.output_dir / ("m2_quick" if a.quick else "m2")

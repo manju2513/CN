@@ -1,0 +1,13 @@
+,v1_holds,v1,v2_holds,v2
+"History XGB > snapshot XGB (macro-F1, CIs disjoint)",True,0.384 vs 0.355,True,0.391 vs 0.365
+History XGB > snapshot XGB (macro PR-AUC),True,0.405 vs 0.390,True,0.417 vs 0.401
+No sequence model beats history XGB (macro-F1),True,best seq 0.346 vs 0.384,True,best seq 0.358 vs 0.391
+Natural class mix + calibration gives the lowest cost,True,lowest: history_xgb_unweighted 0.449,True,lowest: history_xgb_unweighted 0.547
+Natural class mix gives the best macro PR-AUC,True,best: history_xgb_unweighted 0.421,True,best: history_xgb_unweighted 0.433
+Calibrated ECE <= 0.02 for every model,False,max 0.035,False,max 0.034
+"Window length does not matter (0.2 s within 0.005 of 2 s, XGB)",True,Δ +0.003,True,Δ +0.002
+GRU flat over window length (range <= 0.01),True,range 0.002,True,range 0.002
+Largest ablation drop: without mechanism parameters,True,no_mech_params -0.014,True,no_mech_params -0.017
+A3 → CHO/LTM transfer fails (Δ < −0.05 for every model),True,"gru -0.157, history_xgb -0.105, snapshot_xgb -0.111",True,"gru -0.179, history_xgb -0.095, snapshot_xgb -0.099"
+Density transfer fine (|Δ| <= 0.02 for every model),True,"gru -0.007, history_xgb +0.008, snapshot_xgb -0.005",False,"gru -0.020, history_xgb -0.008, snapshot_xgb -0.011"
+"Task B pre-T310, H = 2 s: history XGB > snapshot XGB (PR-AUC)",True,0.465 vs 0.446,True,0.361 vs 0.337

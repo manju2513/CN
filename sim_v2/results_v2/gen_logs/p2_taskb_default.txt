@@ -1,0 +1,26 @@
+periodic snapshots: 424786
+30 episodes x 50 UEs x 60 s; 89928 samples; shards 775.4 MB; randomize_params=False
+
+Samples per decision event
+event      ATTEMPT  HO_EXEC  LTM_SWITCH   PREP   RLF
+mechanism                                           
+ltm          29329    12799       15776  25646  6378
+
+ATTEMPT labels (one row per handover attempt) by mechanism and speed class
+label                      SUCCESS  TOO_LATE  TOO_EARLY  WRONG_CELL  PING_PONG  FAILURE_REEST_TARGET  PREP_RELEASED  UNRESOLVED
+mechanism speed_class_kmh                                                                                                      
+ltm       0.0-10.0             893         4          2           5         16                     3            706          65
+          10.0-45.0           3197      1011          1         147        361                     8           2969         135
+          45.0-90.0           3261      2091          2         328        523                     6           3190         171
+          90.0-1000.0         2896      3271          3         499        425                    14           2947         179
+
+ATTEMPT label shares per mechanism
+label      SUCCESS  TOO_LATE  TOO_EARLY  WRONG_CELL  PING_PONG  FAILURE_REEST_TARGET  PREP_RELEASED  UNRESOLVED
+mechanism                                                                                                      
+ltm          0.349     0.217        0.0       0.033      0.045                 0.001          0.335       0.019
+
+RLF samples by RLF class
+rlf_label  DURING_ATTEMPT  RLF_SAME_CELL
+mechanism                               
+ltm                  6377              1
+

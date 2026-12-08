@@ -9,6 +9,7 @@ windows and checks that it reproduces the training pipeline's calibrated probabi
 
 from __future__ import annotations
 
+import argparse
 import json
 import time
 
@@ -28,7 +29,12 @@ OUT = ROOT / "models" / "phase2_predictor"
 
 
 def main() -> None:
-    cfg = load_phase2_config()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", default=None, help="Phase 2 config file (default: config/phase2.yaml)")
+    ap.add_argument("--out", default=None, help="output folder (default: models/phase2_predictor)")
+    a = ap.parse_args()
+    out_dir = ROOT / a.out if a.out else OUT
+    cfg = load_phase2_config(a.config)
     classes = list(cfg.data.classes)
     k = len(classes)
     s, _ = select_samples(load_raw(cfg), cfg)
@@ -47,9 +53,9 @@ def main() -> None:
     cost = cost_matrix(cfg, classes)
     ref_test = cal(to_logits(m.predict_proba(as_matrix(X.loc[te, cols]))))
 
-    OUT.mkdir(parents=True, exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
     booster = m.get_booster()
-    booster.save_model(str(OUT / "model.ubj"))
+    booster.save_model(str(out_dir / "model.ubj"))
     hc = cfg.history_features
     spec = {
         "name": "phase2_task_a_history_xgb",
@@ -72,11 +78,11 @@ def main() -> None:
         "test_metrics": {key: float(v) for key, v in evaluate(y[te], ref_test, classes, cost, 15).items()
                          if isinstance(v, (int, float, np.floating))},
     }
-    (OUT / "predictor.json").write_text(json.dumps(spec, indent=2), encoding="utf-8")
+    (out_dir / "predictor.json").write_text(json.dumps(spec, indent=2), encoding="utf-8")
 
     # --- round trip through the stand-alone package on raw windows -------------------------------------
     from predictor import load
-    p = load(OUT)
+    p = load(out_dir)
     idx = np.flatnonzero(te)
     st = s.iloc[idx]
     W, C = load_windows(st, dtype=np.float32)
@@ -94,7 +100,7 @@ def main() -> None:
         lat.append(time.perf_counter() - t)
     spec["roundtrip_max_abs_diff"] = err
     spec["latency_ms_single_end_to_end"] = float(np.median(lat) * 1000)
-    (OUT / "predictor.json").write_text(json.dumps(spec, indent=2), encoding="utf-8")
+    (out_dir / "predictor.json").write_text(json.dumps(spec, indent=2), encoding="utf-8")
     print(f"exported {len(cols)} features; test macro-F1 {spec['test_metrics']['macro_f1']:.4f}; "
           f"round-trip max |diff| {err:.2e}; single {one.round(3)}; latency {spec['latency_ms_single_end_to_end']:.2f} ms")
     assert err < 1e-4, "stand-alone predictor does not reproduce the training pipeline"

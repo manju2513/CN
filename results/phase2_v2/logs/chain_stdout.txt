@@ -1,0 +1,4 @@
+skip m1_inspect (done)
+skip m2_baselines (done)
+skip m2_diagnostics (done)
+12-08 17:44:16 start m3_seq: scripts/phase2_sequence.py --config config/phase2_v2.yaml --archs gru lstm tcn transformer

@@ -1,0 +1,21 @@
+11:58:18 start dataset: ../.venv/Scripts/python.exe -u -W ignore scripts/generate_dataset.py --set handover.command_delivery=bler_curve 
+11:59:31 done dataset
+11:59:31 start dataset_randomized: ../.venv/Scripts/python.exe -u -W ignore scripts/generate_dataset.py --set handover.command_delivery=bler_curve --randomize
+12:00:52 done dataset_randomized
+12:00:52 start p2_isd150_default: ../.venv/Scripts/python.exe -u -W ignore scripts/generate_dataset.py --set handover.command_delivery=bler_curve --episodes 30 --base-seed 20000 --episode-offset 0
+12:07:41 done p2_isd150_default
+12:07:41 start p2_isd150_rand: ../.venv/Scripts/python.exe -u -W ignore scripts/generate_dataset.py --set handover.command_delivery=bler_curve --episodes 30 --randomize --base-seed 30000 --episode-offset 0
+12:13:51 done p2_isd150_rand
+12:13:51 start p2_isd100_default: ../.venv/Scripts/python.exe -u -W ignore scripts/generate_dataset.py --set handover.command_delivery=bler_curve --episodes 5 --base-seed 40000 --set deployment.inter_site_distance_m=100
+12:15:05 done p2_isd100_default
+12:15:05 start p2_isd100_rand: ../.venv/Scripts/python.exe -u -W ignore scripts/generate_dataset.py --set handover.command_delivery=bler_curve --episodes 5 --randomize --base-seed 41000 --set deployment.inter_site_distance_m=100
+12:16:22 done p2_isd100_rand
+12:16:22 start p2_isd200_default: ../.venv/Scripts/python.exe -u -W ignore scripts/generate_dataset.py --set handover.command_delivery=bler_curve --episodes 5 --base-seed 50000 --set deployment.inter_site_distance_m=200
+12:17:43 done p2_isd200_default
+12:17:43 start p2_isd200_rand: ../.venv/Scripts/python.exe -u -W ignore scripts/generate_dataset.py --set handover.command_delivery=bler_curve --episodes 5 --randomize --base-seed 51000 --set deployment.inter_site_distance_m=200
+12:19:02 done p2_isd200_rand
+12:19:02 start p2_taskb_default: ../.venv/Scripts/python.exe -u -W ignore scripts/generate_dataset.py --set handover.command_delivery=bler_curve --episodes 30 --workers 6 --set dataset.mechanisms=[ltm] --set deployment.inter_site_distance_m=150 --set logging.periodic.interval_s=0.1 --set logging.periodic.ue_stride=2 --set logging.periodic.start_s=2.0 --base-seed 60000 --episode-offset 9000
+12:22:35 done p2_taskb_default
+12:22:35 start p2_taskb_rand: ../.venv/Scripts/python.exe -u -W ignore scripts/generate_dataset.py --set handover.command_delivery=bler_curve --episodes 30 --workers 6 --set dataset.mechanisms=[ltm] --set deployment.inter_site_distance_m=150 --set logging.periodic.interval_s=0.1 --set logging.periodic.ue_stride=2 --set logging.periodic.start_s=2.0 --randomize --base-seed 61000 --episode-offset 9100
+12:26:16 done p2_taskb_rand
+ALL DONE

@@ -1,0 +1,6 @@
+# Generated datasets (same rule as v1: data not committed; regenerate with results_v2/gen_logs/run_generation.sh)
+results_v2/dataset/
+results_v2/dataset_randomized/
+results_v2/p2_*/
+results_v2/**/data/
+results_v2/**/*.npz

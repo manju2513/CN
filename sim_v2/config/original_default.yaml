@@ -1,0 +1,217 @@
+# hosim default configuration — DRAFT for review (milestone 1 planning)
+# Every modelling constant lives here. Units are in the key name.
+# Source tags: [TS/TR x §y] = 3GPP reference; [assumption] = our choice;
+# [TODO-VERIFY] = value/source I am not certain of — must be checked before publication.
+
+sim:
+  seed: 12345
+  time_step_ms: 10                # = L1 sample period (user requirement)
+  duration_s: 60.0
+  warmup_s: 2.0                   # filters/windows fill up; KPIs and labels ignored before this [assumption]
+  rng_substreams: true            # one child Generator per component (mobility, shadowing, LOS, fading, ...) spawned
+                                  # from the root SeedSequence, so toggling e.g. shadowing does not change trajectories
+
+deployment:
+  layout: hex                     # hex | ppp | file
+  inter_site_distance_m: 150.0    # user range 100-200 m
+  hex_n_cols: 5
+  hex_n_rows: 6                   # must be even for a hex lattice to tile a torus -> 30 cells
+  ppp_density_per_km2: 50.0       # used only when layout: ppp (n drawn so area matches hex default)
+  layout_file: null               # csv with header x_m,y_m when layout: file
+  layout_file_area_m: null        # [width, height]; null -> bounding box of cells + ISD/2 margin
+  edge_handling: wraparound       # wraparound (torus) | guard_zone
+  guard_zone_m: 200.0             # only for guard_zone: UEs kept this far inside, outer cells interfere only
+  carrier_frequency_GHz: 3.5
+  bandwidth_MHz: 20.0
+  subcarrier_spacing_kHz: 30
+  n_rb: 51                        # [TS 38.101-1 Table 5.3.2-1] 20 MHz @ 30 kHz SCS
+  tx_power_dBm: 30.0              # total per cell, spread over 12*n_rb REs -> RSRP domain per RE
+  bs_height_m: 10.0               # [TR 38.901 Table 7.2-1, UMi]
+  ue_height_m: 1.5
+  bs_antenna_gain_dBi: 5.0        # omni small cell [TR 36.872 small-cell eval assumptions] [TODO-VERIFY]
+  ue_antenna_gain_dBi: 0.0        # [assumption]
+  ue_noise_figure_dB: 9.0
+  thermal_noise_dBm_per_Hz: -174.0
+  cell_load: 1.0                  # fraction of REs occupied in interfering cells; scalar or per-cell list
+
+channel:
+  scenario: UMi_street_canyon     # UMi_street_canyon | UMa [TR 38.901 Table 7.4.1-1, Table 7.4.2-1]
+  min_distance_2d_m: 10.0         # 38.901 UMi formulas valid for d2D >= 10 m; clamp below [assumption]
+  los:
+    mode: spatially_consistent    # spatially_consistent | all_los | all_nlos
+                                  # spatially_consistent: per-BS correlated uniform field thresholded by Pr_LOS(d2D),
+                                  # so the LOS state does not flip every 10 ms
+    correlation_distance_m: 50.0  # [TR 38.901 §7.6.3.3 / Table 7.6.3.1-2] [TODO-VERIFY table no.]
+    map_resolution_m: 5.0         # coarser grid is enough for a 50 m correlation distance [assumption]
+    transition_distance_m: 10.0   # LOS<->NLOS change is blended (in dB) over this distance travelled, instead of a
+                                  # 20-30 dB step in one 10 ms sample (corner effect) [assumption]; TR 38.901 §7.6.3
+                                  # has its own soft-LOS option [TODO-VERIFY whether to switch to it]; 0 = hard switch
+  shadowing:
+    enabled: true
+    per_bs_independent: true      # independent map per BS (fixes reference-code bug #1); false = one common
+                                  # map for all BS, which cancels in A3 — only for the shadowing A/B check
+    inter_site_correlation: 0.0   # optional; TR 36.942 §4.5 uses 0.5 — default 0 per user spec
+    model: gudmundson_exponential
+    std_dB: {UMi_street_canyon: {LOS: 4.0, NLOS: 7.82}, UMa: {LOS: 4.0, NLOS: 6.0}}   # [TR 38.901 Table 7.4.1-1]
+    decorrelation_distance_m: {UMi_street_canyon: {LOS: 10.0, NLOS: 13.0}, UMa: {LOS: 37.0, NLOS: 50.0}}  # [TR 38.901 Table 7.5-6 Part-1]
+    map_resolution_m: 2.0         # FFT-generated periodic field (matches torus), bilinear interpolation [assumption]
+  fast_fading:
+    enabled: true
+    model: ar1_jakes              # complex Gaussian AR(1), rho = J0(2*pi*f_D*dt), clipped at 0 [assumption]
+    rician_k_dB_los: {UMi_street_canyon: 9.0, UMa: 9.0}   # mean K-factor [TR 38.901 Table 7.5-6 Part-1]
+    n_freq_branches: 4            # independent sub-band fades averaged over the SSB/measured BW -> wideband RSRP is
+                                  # less faded than a single flat tap [assumption]
+
+measurement:
+  quantity: ssb_rsrp              # SS-RSRP per RE [TS 38.215 §5.1.1]
+  l1_filter_window_ms: 40         # sliding linear average of 10-ms L1 samples = "L1 measurement" (LTM uses this) [assumption]
+  l3:
+    filter_coefficient_k: 4       # a = 1/2^(k/4) [TS 38.331 §5.5.3.2]
+    reference_period_ms: 200      # k assumes X ms input rate; X = FR1 intra-freq L1 meas period [TS 38.331 §5.5.3.2, TS 38.133 §9.2.5] [TODO-VERIFY]
+    input_period_ms: 40           # L3 filter updated every 40 ms; a adapted as 1-(1-a)^(input/reference) to keep time constant
+  report_interval_ms: 240         # reportInterval for repeated MRs while condition holds [TS 38.331 ReportConfigNR]
+  report_amount: 1
+  history_top_k_neighbours: 4     # used by logger
+
+rlf:
+  sinr_qout_dB: -8.0              # proxy for 10% hypothetical PDCCH BLER [TS 38.133 §8.1]; SINR mapping per TR 36.839 HetNet study [TODO-VERIFY]
+  sinr_qin_dB: -6.0               # proxy for 2% BLER, same sources [TODO-VERIFY]
+  t_evaluate_out_ms: 200          # [TS 38.133 §8.1.2, FR1 no DRX] [TODO-VERIFY table no.]
+  t_evaluate_in_ms: 100
+  indication_period_ms: 10        # min interval between IS/OOS indications [TS 38.133 §8.1]
+  n310: 1                         # TR 36.839 values [TODO-VERIFY]; allowed set n1..n20 [TS 38.331]
+  n311: 1                         # allowed n1..n10
+  t310_ms: 1000                   # allowed {0,50,100,200,500,1000,2000,4000,6000}
+  reestablishment:
+    target: best_l1_rsrp          # cell selection on fresh (L1) measurement [assumption]
+    outage_ms: 300                # T311 search + RACH + RRCReestablishment; [assumption] [TODO-VERIFY]
+
+handover:
+  mechanism: a3                   # a3 | cho | ltm
+  parameter_scope: global         # global | per_cell (RL agent may set per-cell values)
+  hof_sinr_threshold_dB: -8.0     # HOF if mean target SINR < threshold during execution window [TR 36.839-style] [TODO-VERIFY]
+  hof_handling: reestablish       # after HOF UE re-establishes (same outage as RLF) [TS 38.331 T304 expiry -> re-est]
+  command_delivery: per_transmission   # how the source delivers HO commands / RRC configs (retried until RLF):
+                                  #   per_transmission: one (re)transmission every command_retx_period_ms, decoded if
+                                  #     the instantaneous source SINR >= command_decoding_threshold_dB (default)
+                                  #   t310_not_running: only while the link is in sync (strictest)
+                                  #   source_sinr_above_qout: source SINR (RLM 200 ms average) >= Qout
+                                  #   always: ideal delivery          [all: assumption; chosen by user after M2]
+  command_decoding_threshold_dB: -8.0  # = Qout [assumption] [TODO-VERIFY]
+  command_retx_period_ms: 10      # HARQ/RLC retransmission spacing [assumption] [TODO-VERIFY]
+  a3:
+    a3_offset_dB: 2.0             # range -15..15, step 0.5 [TS 38.331]
+    hysteresis_dB: 1.0            # range 0..15, step 0.5
+    time_to_trigger_ms: 160       # must be in ttt_allowed_ms
+    cio_dB: {}                    # {cell_id: dB} cellIndividualOffset (Ocn); empty = 0
+    preparation_delay_ms: 50      # MR -> HO command [TR 36.839] [TODO-VERIFY]
+    interruption_ms: 55           # HO cmd -> RACH complete; also the HOF evaluation window [TODO-VERIFY]
+  cho:
+    prep_offset_dB: 0.0           # A3-like "add" condition (lower than exec) [assumption]
+    prep_hysteresis_dB: 1.0
+    prep_time_to_trigger_ms: 80
+    exec_offset_dB: 2.0           # = legacy a3 offset so CHO vs A3 isolates early command delivery [assumption]
+    exec_hysteresis_dB: 1.0
+    exec_time_to_trigger_ms: 160
+    max_candidates: 4             # spec max maxNrofCondCells = 8 [TS 38.331]
+    release_offset_dB: -3.0       # release candidate when Mn < Mp + this, for release_ttt [assumption]
+    release_time_to_trigger_ms: 320
+    preparation_delay_ms: 50
+    interruption_ms: 45           # [TODO-VERIFY] (RRC config processed in advance)
+    recovery_to_candidate: false  # Rel-16 attemptCondReconfig after RLF/HOF — off by default
+  ltm:
+    candidate_add_offset_dB: 0.0  # L3-based RRC pre-configuration of candidate cells [assumption]
+    candidate_add_hysteresis_dB: 1.0
+    candidate_add_time_to_trigger_ms: 80
+    max_candidates: 4             # Rel-18 max LTM candidate configs = 8 [TS 38.331] [TODO-VERIFY]
+    candidate_release_offset_dB: -3.0
+    candidate_release_time_to_trigger_ms: 320
+    keep_candidates_after_switch: true   # subsequent LTM: configs kept, old serving becomes a candidate [assumption]
+    preparation_delay_ms: 50
+    l1_report_period_ms: 40       # periodic L1-RSRP report [assumption]
+    ltm_offset_dB: 2.0            # switch if L1(cand) > L1(serv) + offset ...
+    ltm_time_to_trigger_ms: 160   # ... for this long (network-side, on received reports) [assumption]
+    switch_command_delay_ms: 5    # MAC CE cell switch command [assumption]
+    early_sync: true              # early DL sync + early TA -> RACH-less switch
+    interruption_ms_rach_less: 10 # [TODO-VERIFY]
+    interruption_ms_with_rach: 25 # [TODO-VERIFY]
+  # allowed TTT values are a spec table, kept in hosim/constants.py (TTT_ALLOWED_MS)
+
+mobility:
+  n_ues: 50
+  model_mix: {straight_line: 0.34, random_waypoint: 0.33, manhattan: 0.33}
+  speed_kmh_choices: [3, 30, 60, 120]
+  speed_kmh_probs: [0.25, 0.25, 0.25, 0.25]   # speed fixed per UE (avoids RWP speed-decay) [assumption]
+  random_waypoint: {pause_s_min: 0.0, pause_s_max: 2.0}
+  manhattan: {block_size_m: 75.0, p_straight: 0.5, p_left: 0.25, p_right: 0.25}  # ETSI TR 101 112 style [assumption]
+                                  # block size is rounded so an integer number of blocks fits the area (needed for wrap-around)
+
+labeling:                         # [TS 38.300 §15.5.2.2 MRO]
+  t_store_s: 1.0                  # too-early / wrong-cell window after HO completion
+  t_pingpong_s: 1.0               # minimum time of stay [TR 36.839]
+
+metrics:
+  speed_class_edges_kmh: [0, 10, 45, 90, 1000]  # -> pedestrian / low / medium / high
+  throughput:                     # attenuated & truncated Shannon [TR 36.942 Annex A]
+    alpha: 0.6
+    sinr_min_dB: -10.0
+    se_max_bps_per_Hz: 5.55       # TR 36.942 uses 4.4 (LTE 64QAM); raised for NR 256QAM [assumption] [TODO-VERIFY]
+
+logging:
+  history_window_s: 2.0
+  top_k_neighbours: 4
+  store_format: npz               # windows in npz shards + csv index (parquet optional if pyarrow installed)
+  record_windows: true            # snapshot history windows at decision events
+  window_dtype: float16           # ~0.06 dB resolution at -128 dBm; halves dataset size [assumption]
+  decision_events: [ATTEMPT, PREP, LTM_SWITCH, HO_EXEC, RLF]
+  periodic:                       # Phase-2 Task B snapshots; off unless interval_s is set
+    interval_s: null              # e.g. 0.1
+    ue_stride: 1                  # record UEs with ue % ue_stride == 0
+    downsample: 4                 # average-pool the window in time (blocks end at the snapshot)
+    start_s: 0.0
+
+# Tunable mechanism parameters: the env action space and the dataset's per-episode randomisation.
+# Ranges are a practical subset of the TS 38.331 IE ranges [assumption]; dB values snap to 0.5 dB
+# (IE granularity), TTT values come from the TS 38.331 TimeToTrigger set.
+tuning:
+  a3:
+    a3_offset_dB: {low: 0.0, high: 8.0}
+    hysteresis_dB: {low: 0.0, high: 4.0}
+    time_to_trigger_ms: {values: [40, 80, 160, 320, 640, 1280]}
+  cho:
+    prep_offset_dB: {low: -4.0, high: 4.0}
+    exec_offset_dB: {low: 0.0, high: 8.0}
+    exec_time_to_trigger_ms: {values: [40, 80, 160, 320, 640, 1280]}
+  ltm:
+    candidate_add_offset_dB: {low: -4.0, high: 4.0}
+    ltm_offset_dB: {low: 0.0, high: 8.0}
+    ltm_time_to_trigger_ms: {values: [0, 40, 80, 160, 320, 640]}   # multiples of the L1 report period
+  offset_step_dB: 0.5
+
+dataset:
+  out_dir: results/dataset        # relative to the repo root; git-ignored
+  mechanisms: [a3, cho, ltm]
+  episodes_per_mechanism: 4
+  duration_s: 60
+  base_seed: 1000                 # episode e uses seed base_seed + e
+  randomize_params: false         # true: each episode draws global params uniformly from `tuning`
+  write_parquet: false            # also write index.parquet (needs pyarrow)
+
+env:
+  decision_interval_s: 1.0
+  action_type: discrete           # discrete: per parameter {-1, 0, +1} step; continuous: Box [-1, 1] -> range
+  discrete_steps: {offset_dB: 0.5, ttt_index: 1}
+  episode_duration_s: 60
+  observation_per_ue_features: false
+  per_ue_features: [serving_l3_rsrp_dBm, best_neighbour_margin_dB, serving_sinr_dB, speed_kmh]
+  observation_kpis: [ho_rate, too_late, too_early, wrong_cell, ping_pong, hof, rlf, interruption, mean_sinr_dB]
+  reward:                         # reward = -sum(w * count per UE-s in the interval) + w_sinr * mean SINR
+    w_too_late: 1.0
+    w_too_early: 1.0
+    w_wrong_cell: 1.0
+    w_ping_pong: 0.5
+    w_hof: 1.0
+    w_rlf: 1.0
+    w_ho: 0.1                     # per executed handover (signalling cost)
+    w_interruption_per_s: 1.0     # per second of interruption + outage
+    w_sinr_per_dB: 0.0
