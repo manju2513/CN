@@ -45,6 +45,8 @@ def load_runs(cfg):
         z = np.load(p, allow_pickle=False)
         meta = json.loads(str(z["meta"]))
         tag = p.name.split("_")[0]
+        if tag not in ("wce", "focal"):                    # M4 ablation / generalisation runs
+            continue
         name = meta["arch"] if tag == "wce" else f"{meta['arch']}__{tag}"
         runs.append({"model": name, "seed": meta["seed"], "zv": z["val_logits"], "zt": z["test_logits"],
                      "iv": z["val_idx"], "it": z["test_idx"], "meta": meta})

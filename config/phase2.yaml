@@ -124,3 +124,20 @@ sequence:                           # milestone 3: models on the raw window
 calibration:
   methods: [temperature, bias_temperature]   # fitted on the validation split by NLL
   reliability_bins: 15
+
+taskb:                              # milestone 4, secondary task: rolling early warning (LTM)
+  sources:                          # generated with logging.periodic (every 0.1 s, every 2nd UE, 40 ms pooling)
+    taskb_default: results/p2_taskb_default
+    taskb_rand: results/p2_taskb_rand
+  horizons_s: [0.5, 1.0, 2.0]       # positive: the UE's next link failure (RLF or HOF) within H after the snapshot
+  dt_s: 0.04                        # pooled step of the stored windows
+  slope_recent_s: 0.5
+  stratify_by: [source]
+  xgb: {max_depth: 6, learning_rate: 0.1, min_child_weight: 1.0, subsample: 0.8, colsample_bytree: 0.8,
+        reg_lambda: 1.0}
+  gru:
+    train_stride: 2                 # every 2nd snapshot per UE for training (0.2 s; neighbours are near-copies)
+    max_epochs: 12
+    patience: 3
+    lr: 0.001
+  ece_bins: 15

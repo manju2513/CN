@@ -2,6 +2,8 @@
 
   python scripts/phase2_sequence.py --archs gru lstm tcn transformer          # class-weighted CE
   python scripts/phase2_sequence.py --archs gru --loss focal --tag focal       # imbalance comparison
+  python scripts/phase2_sequence.py --archs gru --window 0.5 --lr 0.001 --tag w0.5          # ablation (M4)
+  python scripts/phase2_sequence.py --archs gru --gen density --lr 0.001 --tag gen_density  # generalisation
 
 Seed 0 trains one model per learning rate in `sequence.lr_grid` and keeps the best on validation
 macro-F1; seeds 1..4 reuse that learning rate. Every run is saved to results/phase2/cache/seq_runs/
@@ -23,7 +25,7 @@ from hosim.config import Cfg, deep_merge
 from phase2.data import ROOT, load_phase2_config, load_raw, load_windows, select_samples
 from phase2.seq import (Normalizer, build_model, context_frame, n_params, pool, predict_logits, reorder_cells,
                         train)
-from phase2.splits import main_split
+from phase2.splits import generalization_splits, main_split
 
 
 def prepare(cfg):
@@ -42,9 +44,15 @@ def main() -> None:
     ap.add_argument("--loss", default=None)
     ap.add_argument("--tag", default="wce")
     ap.add_argument("--seeds", type=int, default=None)
+    ap.add_argument("--window", type=float, default=None, help="window length in s (default sequence.window_s)")
+    ap.add_argument("--lr", type=float, default=None, help="fixed learning rate (skips the lr search)")
+    ap.add_argument("--gen", default=None, help="generalisation split name instead of the main split")
     ap.add_argument("--smoke", action="store_true", help="1 epoch on 5 %% of the training rows")
     a = ap.parse_args()
-    cfg = load_phase2_config(overrides={"sequence": {"max_epochs": 1, "lr_grid": [0.002]}} if a.smoke else None)
+    ov = {"sequence": {"max_epochs": 1, "lr_grid": [0.002]}} if a.smoke else {}
+    if a.window is not None:
+        ov = deep_merge(ov, {"sequence": {"window_s": a.window}})
+    cfg = load_phase2_config(overrides=ov or None)
     sc = cfg.sequence
     loss = a.loss or sc.loss
     torch.set_num_threads(int(sc.threads))
@@ -65,13 +73,16 @@ def main() -> None:
             if out.exists():
                 print(f"skip {out.name}")
                 continue
-            sp = main_split(s, cfg, seed).to_numpy()
+            sp = main_split(s, cfg, seed)
+            sp = (generalization_splits(s, cfg, sp)[a.gen] if a.gen else sp).to_numpy()
             tr, va, te = sp == "train", sp == "val", sp == "test"
             if a.smoke:
                 tr = tr & (np.random.default_rng(seed).random(len(tr)) < 0.05)
             nm = Normalizer.fit(X[tr], ctx[tr])
             Xs, Cs = nm.seq(X, present), nm.ctx(ctx)
-            if seed == seeds[0] and not lr_file.exists():
+            if a.lr is not None:
+                lrs = [a.lr]
+            elif seed == seeds[0] and not lr_file.exists():
                 lrs = [float(v) for v in sc.lr_grid]
             else:
                 lrs = [json.loads(lr_file.read_text())["lr"]]
@@ -103,7 +114,8 @@ def main() -> None:
                                 history=hist.to_numpy(), history_cols=np.array(hist.columns),
                                 meta=json.dumps({"arch": arch, "seed": seed, "lr": lr, "loss": loss,
                                                  "val_macro_f1": f1, "train_s": train_s, "params": n_params(model),
-                                                 "latency_ms_single": float(np.median(lat) * 1000)}))
+                                                 "latency_ms_single": float(np.median(lat) * 1000),
+                                                 "window_s": float(sc.window_s), "split": a.gen or "main"}))
             torch.save({"state_dict": model.state_dict(), "normalizer": nm.to_dict(), "arch": arch,
                         "d_in": Xs.shape[2], "d_ctx": Cs.shape[1]}, runs_dir / f"{a.tag}_{arch}_s{seed}.pt")
             print(f"  -> val macro-F1 {f1:.4f}, {train_s:.0f} s ({time.time() - t0:.0f} s total)")

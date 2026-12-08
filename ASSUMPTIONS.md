@@ -227,3 +227,22 @@ After a completed handover RLM restarts, so the earliest RLF is at T310 = 1.0 s 
 | Calibration | Per run on its validation outputs: temperature, and bias + temperature (per-class bias, undoes the prior shift from class weighting), both by NLL. Bias + temperature chosen (ECE ≤ 0.014 for every model) | assumption, measured |
 | Decision | Classification metrics use argmax of the uncalibrated model (macro-F1 is the primary metric); "cost (Bayes)" uses argmin over classes of calibrated p · cost matrix | assumption |
 | Best model | Highest mean validation macro-F1 among snapshot XGB, history XGB, GRU, LSTM, TCN, Transformer: history-feature XGBoost (class-weighted) | user spec (select on val) |
+
+## Ablations, generalisation, predictor (milestone 4)
+| Item | Value | Source |
+|---|---|---|
+| Final Task-A model | History-feature XGBoost with speed/heading added (the M2/M3 history model lacked them; it is kept as the "without speed/heading" ablation). Class weights, M2-tuned hyper-parameters, bias + temperature calibration | measured (val), assumption |
+| Ablation protocol | One change at a time to the final model, 5 seeds, same splits. Window ablation recomputes the window statistics over the last w s (slope windows clipped to w); handover history (time since / count of earlier executions) is event-based and kept in every variant. K ablation: only the strongest K neighbours are reported; target features missing when the target is not among them. L1/L3 ablation drops every RSRP feature of the other layer; SINR kept | assumption |
+| GRU window ablation | Same GRU and learning rate (1e-3, chosen in M3) on the last 0.2 / 0.5 / 1 / 2 s, pooled to 40 ms | assumption |
+| Generalisation scoring | Held-out models scored on the main-split test environments of the held-out condition, side by side with the main (all-condition) model on the same rows; also on every held-out environment | assumption |
+| Lead time | Decision → failure event: TOO_LATE = next RLF of the UE; TOO_EARLY / WRONG_CELL = RLF within T_store after the attempt's handover execution, else the execution itself (handover failure; lower bound, HOF events are not in the index); PING_PONG = the UE's next handover execution after this attempt's execution | assumption |
+| Predictor package | `predictor/` needs numpy + xgboost only; re-implements the window statistics (tested equal to the training features); inputs: raw window (serving + top-4, 10 ms, ≥ 2 s) + context dict (mechanism, target column, speed, heading, parameters, optional handover history; missing optional values → "no recent handover"). Model: models/phase2_predictor (seed-0 training split, early-stopped round count stored and used) | assumption |
+
+## Task B: rolling early warning (milestone 4)
+| Item | Value | Source |
+|---|---|---|
+| Data | Generator option `logging.periodic` (off by default; decision samples unchanged, tested): every 0.1 s, every 2nd UE, connected UEs only, 2 s window average-pooled to 40 ms. 60 LTM episodes at ISD 150 m (30 default parameters, seeds 60000+; 30 randomised, 61000+), 841 k snapshots, 1.65 GB | user decision (2026-12-08); sizes measured |
+| Label | Positive if the UE's next link failure (RLF or HOF) starts within H ∈ {0.5, 1, 2} s after the snapshot (strictly after); ping-pong excluded. Snapshots whose horizon passes the end of the episode with no failure seen are censored | user decision (2026-12-08) |
+| T310 subset | With T310 = 1 s, ~98 % of positives at H ≤ 1 s already have T310 running at the snapshot (the failure is under way). Results are reported on all snapshots and on "pre-T310" snapshots; `t310_running` is recorded for this split only, never an input | measured |
+| Models | Snapshot XGBoost (last 40 ms step), history XGBoost (window statistics, dt 40 ms), one binary model per H; GRU with one sigmoid output per H (masked BCE, sqrt positive weighting, every 2nd snapshot for training). Context: LTM parameters, speed, heading. Calibration bias + temperature (Platt) on val; alarm threshold maximises val F1 | assumption |
+| Splits | By simulator seed, 70/15/15 stratified by source (default / randomised), test fixed by `seed`, 5 re-partitions | user spec |

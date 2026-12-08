@@ -164,6 +164,11 @@ logging:
   record_windows: true            # snapshot history windows at decision events
   window_dtype: float16           # ~0.06 dB resolution at -128 dBm; halves dataset size [assumption]
   decision_events: [ATTEMPT, PREP, LTM_SWITCH, HO_EXEC, RLF]
+  periodic:                       # Phase-2 Task B snapshots; off unless interval_s is set
+    interval_s: null              # e.g. 0.1
+    ue_stride: 1                  # record UEs with ue % ue_stride == 0
+    downsample: 4                 # average-pool the window in time (blocks end at the snapshot)
+    start_s: 0.0
 
 # Tunable mechanism parameters: the env action space and the dataset's per-episode randomisation.
 # Ranges are a practical subset of the TS 38.331 IE ranges [assumption]; dB values snap to 0.5 dB

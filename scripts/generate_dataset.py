@@ -89,6 +89,13 @@ def main() -> None:
     if bool(cfg.dataset.write_parquet):
         index.to_parquet(out / "index.parquet", index=False)
 
+    per = sorted((out / "shards").glob("*_periodic.csv"))
+    if per:
+        pidx = pd.concat([pd.read_csv(f) for f in per], ignore_index=True)
+        pidx.to_csv(out / "periodic_index.csv", index=False)
+        for f in per:
+            f.unlink()
+        print(f"periodic snapshots: {len(pidx)}")
     tab, txt = class_balance(index, [float(x) for x in cfg.metrics.speed_class_edges_kmh])
     tab.to_csv(out / "class_balance.csv", index=False)
     size_mb = sum(f.stat().st_size for f in (out / "shards").glob("*.npz")) / 1e6
