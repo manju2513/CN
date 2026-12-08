@@ -57,13 +57,16 @@ def tune_logreg(Xtr, ytr, Xva, yva, k: int, grid: list[float], max_iter: int, se
     return {"C": float(best), "val_macro_f1": scores[best], "grid": {str(c): s for c, s in scores.items()}}
 
 
-def fit_xgb(Xtr, ytr, Xva, yva, k: int, params: dict[str, Any], xcfg, seed: int) -> XGBClassifier:
-    """Class-weighted XGBoost; the number of rounds is chosen by early stopping on validation log-loss."""
+def fit_xgb(Xtr, ytr, Xva, yva, k: int, params: dict[str, Any], xcfg, seed: int,
+            train_weighting: str = "balanced", val_weighting: str = "balanced") -> XGBClassifier:
+    """XGBoost; the number of rounds is chosen by early stopping on validation log-loss.
+    train_weighting / val_weighting: "balanced" (class weights) or "none"."""
     m = XGBClassifier(objective="multi:softprob", num_class=k, n_estimators=int(xcfg.max_rounds),
                       early_stopping_rounds=int(xcfg.early_stopping_rounds), eval_metric="mlogloss",
                       tree_method="hist", n_jobs=int(xcfg.n_jobs), random_state=seed, **params)
-    m.fit(Xtr, ytr, sample_weight=balanced_weights(ytr, k), eval_set=[(Xva, yva)],
-          sample_weight_eval_set=[balanced_weights(yva, k)], verbose=False)
+    wtr = balanced_weights(ytr, k) if train_weighting == "balanced" else None
+    wva = [balanced_weights(yva, k)] if val_weighting == "balanced" else None
+    m.fit(Xtr, ytr, sample_weight=wtr, eval_set=[(Xva, yva)], sample_weight_eval_set=wva, verbose=False)
     return m
 
 

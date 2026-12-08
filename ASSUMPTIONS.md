@@ -215,3 +215,15 @@ After a completed handover RLM restarts, so the earliest RLF is at T310 = 1.0 s 
 | History features | Per cell (serving, 4 neighbours, target) and per series (L1, L3, SINR): last, mean, min, max, std, slope over 2 s and over the last 0.5 s; target−serving and best-neighbour margin series; time since the UE's last handover execution (cap 10 s) and executions in the last 5 s, strictly before the decision | user spec; window lengths assumption |
 | LR preprocessing | Median imputation and standard scaling fitted on the training split only | user spec |
 | Reference check | Their recipe unchanged (scaler on all rows, SMOTE on train, XGB 500 trees depth 25) with fixed seeds; extra contiguous-row split because THA.csv has no trajectory id. Their repository is cloned outside this repo and only read, never executed | user spec |
+
+## Sequence models, imbalance, calibration (milestone 3)
+| Item | Value | Source |
+|---|---|---|
+| Sequence input | Last 2 s of the window, cells reordered to [serving, target, 3 others by L3], average-pooled 4× to 40 ms (50 steps × 15 channels) + a target-in-window flag; target missing from the window (0.2 %) → zeros after normalisation. Normaliser (per channel and context column) fitted on the training split | assumption |
+| Context | Mechanism one-hot, all p_* parameters, speed, sin/cos heading (25 dims) through a small MLP, concatenated with the sequence embedding | user spec; encoding assumption |
+| Architectures | GRU/LSTM 64 hidden, 1 layer (last state); causal TCN 32 ch, 4 levels, kernel 3; Transformer d=32, 4 heads, 2 layers (mean + last token). 20–40 k parameters, sized for CPU | assumption |
+| Training | AdamW, weight decay 1e-4, batch 512, ≤ 20 epochs, early stopping on val macro-F1 (patience 4); lr from {1e-3, 3e-3} chosen on seed 0 validation, reused for seeds 1–4 | assumption |
+| Imbalance | Compared: class weights (default), focal γ=2 without weights (GRU), SMOTE on train only and no re-balancing (XGB). Weights/SMOTE help argmax macro-F1, natural distribution gives better PR-AUC/NLL and lower calibrated cost | measured |
+| Calibration | Per run on its validation outputs: temperature, and bias + temperature (per-class bias, undoes the prior shift from class weighting), both by NLL. Bias + temperature chosen (ECE ≤ 0.014 for every model) | assumption, measured |
+| Decision | Classification metrics use argmax of the uncalibrated model (macro-F1 is the primary metric); "cost (Bayes)" uses argmin over classes of calibrated p · cost matrix | assumption |
+| Best model | Highest mean validation macro-F1 among snapshot XGB, history XGB, GRU, LSTM, TCN, Transformer: history-feature XGBoost (class-weighted) | user spec (select on val) |

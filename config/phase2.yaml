@@ -98,3 +98,29 @@ reference_sun2025:                  # scripts/reference_sun2025.py (their main/X
   test_size: 0.3
   smote_random_state: 42
   xgb_params: {n_estimators: 500, learning_rate: 0.01, max_depth: 25, min_child_weight: 1, gamma: 0.3}
+
+sequence:                           # milestone 3: models on the raw window
+  downsample: 4                     # average-pool 10 ms steps in blocks of 4 -> 40 ms (= L3 / L1-report period)
+  window_s: 2.0                     # ending at the decision instant
+  cell_order: [serving, target, neighbours]   # target moved to slot 1; others keep their L3 rank
+  n_cells: 5
+  batch_size: 512
+  max_epochs: 20
+  patience: 4                       # early stopping on validation macro-F1
+  lr_grid: [0.001, 0.003]           # chosen per architecture on the seed-0 validation split
+  weight_decay: 0.0001
+  threads: 11
+  loss: weighted_ce                 # weighted_ce | focal | ce
+  focal_gamma: 2.0
+  context_hidden: 32
+  head_hidden: 64
+  dropout: 0.1
+  archs:
+    gru: {hidden: 64, layers: 1}
+    lstm: {hidden: 64, layers: 1}
+    tcn: {channels: 32, levels: 4, kernel: 3}
+    transformer: {d_model: 32, heads: 4, layers: 2, ff: 64}
+
+calibration:
+  methods: [temperature, bias_temperature]   # fitted on the validation split by NLL
+  reliability_bins: 15
