@@ -27,7 +27,7 @@ Phase 2 samples rise from 139,567 to 148,098.
 - Attempts opened automatically after an LTM switch (`ltm_kept_candidates`) are 9 % of the test rows. They are harder to predict (history XGB macro-F1 0.206 vs 0.309 on trigger-opened LTM attempts). Removing them changes overall macro-F1 by at most +0.004, so they do not drive the main results.
 - Every TOO_LATE in v2 is classed AVOIDABLE (100 % in every mechanism; no MARGINAL or UNAVOIDABLE). On these dense grids (ISD 100–200 m) a usable cell is always present. The three-way split therefore carries no information here. This is reported as observed, not tuned.
 
-**Display-label note.** The row "Majority class (TOO_LATE)" is a fixed name in `scripts/phase2_m4_report.py`. In v2 the majority-class baseline actually predicts SUCCESS (its F1 is 0.716 on SUCCESS). The name was left unchanged because the original scripts must not be modified.
+**Display-label note.** The row "Majority class (TOO_LATE)" below is the name the report script used when these tables were made. In v2 the majority-class baseline actually predicts SUCCESS (its F1 is 0.716 on SUCCESS). Fixed in the Phase 2 revision (2026-12-09): `comparison_table.md` now names the class the baseline predicts and adds the lowest-cost constant (always TOO_LATE, cost 0.687 in v2), which is the fair cost reference.
 
 
 ## a) Task-A class balance (attempts used by Phase 2)

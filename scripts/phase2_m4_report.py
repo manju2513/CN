@@ -208,14 +208,19 @@ def main() -> None:
         (base / "generalization_table.md").write_text("\n".join(gen_md) + "\n", encoding="utf-8")
 
     # ================================================================ final comparison (top level)
-    cand = {"majority": None, "snapshot_xgb": (xr, "snapshot_xgb_weighted_s{}.npz", "xgb"),
+    # Constant baselines, from the training-split class mix: the majority class (named after the class it
+    # actually predicts), and the single class with the lowest expected cost under the cost matrix.
+    prior0 = np.bincount(y[main_split(s, cfg, 0).to_numpy() == "train"], minlength=k)
+    cand = {"majority": None, "best_constant": None, "snapshot_xgb": (xr, "snapshot_xgb_weighted_s{}.npz", "xgb"),
             "history_xgb_m2": (xr, "history_xgb_weighted_s{}.npz", "xgb"),
             "history_xgb": (cache / "ablation_runs", "full_s{}.npz", "xgb"),
             "history_xgb_unweighted": (xr, "history_xgb_none_s{}.npz", "xgb"),
             "history_xgb_smote": (xr, "history_xgb_smote_s{}.npz", "xgb"),
             **{a: (cache / "seq_runs", f"wce_{a}_s{{}}.npz", "seq") for a in ("gru", "lstm", "tcn", "transformer")},
             "gru_focal": (cache / "seq_runs", "focal_gru_s{}.npz", "seq")}
-    names = {"majority": "Majority class (TOO_LATE)", "snapshot_xgb": "Snapshot XGBoost (Sun et al. replica)",
+    names = {"majority": f"Majority class (always {classes[prior0.argmax()]})",
+             "best_constant": f"Lowest-cost constant (always {classes[(prior0 @ cost).argmin()]})",
+             "snapshot_xgb": "Snapshot XGBoost (Sun et al. replica)",
              "history_xgb_m2": "History-feature XGBoost, M2 (no speed/heading)",
              "history_xgb": "History-feature XGBoost (final)", "history_xgb_unweighted": "History-feature XGBoost, no re-balancing",
              "history_xgb_smote": "History-feature XGBoost, SMOTE", "gru": "GRU", "lstm": "LSTM", "tcn": "TCN",
@@ -227,7 +232,8 @@ def main() -> None:
                 sp = main_split(s, cfg, seed).to_numpy()
                 it = np.flatnonzero(sp == "test")
                 pr = np.zeros((len(it), k))
-                pr[:, np.bincount(y[sp == "train"], minlength=k).argmax()] = 1
+                prior = np.bincount(y[sp == "train"], minlength=k)
+                pr[:, prior.argmax() if model == "majority" else (prior @ cost).argmin()] = 1
                 m = evaluate(y[it], pr, classes, cost, nb, merge)
                 m.update(ece_cal=m["ece"], nll_cal=m["nll"], cost_bayes=m["cost_per_sample"])
                 rows.append({"model": model, "seed": seed, **m})

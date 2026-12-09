@@ -16,7 +16,7 @@ import time
 import numpy as np
 import pandas as pd
 
-from phase2.calibration import fit, to_logits
+from phase2.calibration import bayes_decision, fit, to_logits
 from phase2.data import ROOT, load_phase2_config, load_raw, load_windows, select_samples
 from phase2.features import DT_S, drop_constant, target_position
 from phase2.metrics import cost_matrix, evaluate
@@ -51,7 +51,10 @@ def main() -> None:
     m = fit_xgb(as_matrix(X.loc[tr, cols]), y[tr], as_matrix(X.loc[va, cols]), y[va], k, params, cfg.models.xgb, 0)
     cal = fit("bias_temperature", to_logits(m.predict_proba(as_matrix(X.loc[va, cols]))), y[va])
     cost = cost_matrix(cfg, classes)
-    ref_test = cal(to_logits(m.predict_proba(as_matrix(X.loc[te, cols]))))
+    raw_test = m.predict_proba(as_matrix(X.loc[te, cols]))
+    ref_test = cal(to_logits(raw_test))
+    num = lambda d: {key: float(v) for key, v in d.items() if isinstance(v, (int, float, np.floating))}
+    decide_test = bayes_decision(ref_test, cost)
 
     out_dir.mkdir(parents=True, exist_ok=True)
     booster = m.get_booster()
@@ -73,10 +76,22 @@ def main() -> None:
         "model_file": "model.ubj",
         "xgb_params": params, "best_iteration": int(m.best_iteration),
         "training": {"split_seed": int(cfg.seed), "partition_seed": 0, "n_train": int(tr.sum()),
-                     "n_val": int(va.sum()), "class_weighting": "balanced", "data_sources": list(cfg.data.sources.keys())
-                     if hasattr(cfg.data.sources, "keys") else None},
-        "test_metrics": {key: float(v) for key, v in evaluate(y[te], ref_test, classes, cost, 15).items()
-                         if isinstance(v, (int, float, np.floating))},
+                     "n_val": int(va.sum()), "class_weighting": "balanced",
+                     "config": a.config or "config/phase2.yaml",
+                     "data_sources": [{"name": str(d["name"]), "dir": str(d["dir"])} for d in cfg.data.sources]},
+        # How to read the three metric blocks (all on the seed-0 test split):
+        "test_metrics_note": (
+            "test_metrics: argmax of the CALIBRATED probabilities (predict_proba). Bias calibration restores the "
+            "natural class prior, so this argmax rarely picks rare classes. test_metrics_uncalibrated_argmax: "
+            "argmax of the class-weighted booster before calibration, the definition used for macro-F1 in "
+            "comparison_table.md. test_cost_decide: mean cost of decide(predict_proba(...)), the cost-optimal "
+            "decision, which is the cost reported in comparison_table.md. Consumers should use the probabilities "
+            "or decide(), not argmax."),
+        "test_metrics": num(evaluate(y[te], ref_test, classes, cost, 15)),
+        "test_metrics_uncalibrated_argmax": num(evaluate(y[te], raw_test, classes, cost, 15)),
+        "test_cost_decide": float(cost[y[te], decide_test].mean()),
+        "test_decide_share_flagged_success_as_failure": float(
+            (decide_test[y[te] == classes.index("SUCCESS")] != classes.index("SUCCESS")).mean()),
     }
     (out_dir / "predictor.json").write_text(json.dumps(spec, indent=2), encoding="utf-8")
 
@@ -101,7 +116,9 @@ def main() -> None:
     spec["roundtrip_max_abs_diff"] = err
     spec["latency_ms_single_end_to_end"] = float(np.median(lat) * 1000)
     (out_dir / "predictor.json").write_text(json.dumps(spec, indent=2), encoding="utf-8")
-    print(f"exported {len(cols)} features; test macro-F1 {spec['test_metrics']['macro_f1']:.4f}; "
+    print(f"exported {len(cols)} features; test macro-F1 calibrated argmax {spec['test_metrics']['macro_f1']:.4f}, "
+          f"uncalibrated argmax {spec['test_metrics_uncalibrated_argmax']['macro_f1']:.4f}; "
+          f"cost decide() {spec['test_cost_decide']:.4f}; "
           f"round-trip max |diff| {err:.2e}; single {one.round(3)}; latency {spec['latency_ms_single_end_to_end']:.2f} ms")
     assert err < 1e-4, "stand-alone predictor does not reproduce the training pipeline"
 

@@ -183,7 +183,7 @@ def main() -> None:
         seq = ct.loc[[m for m in ("gru", "lstm", "tcn", "transformer") if m in ct.index]]
         r["No sequence model beats history XGB (macro-F1)"] = (seq.macro_f1.max() < h.macro_f1,
                                                               f"best seq {seq.macro_f1.max():.3f} vs {h.macro_f1:.3f}")
-        cand = ct.drop(index=[m for m in ("majority",) if m in ct.index])
+        cand = ct.drop(index=[m for m in ("majority", "best_constant") if m in ct.index])
         r["Natural class mix + calibration gives the lowest cost"] = (
             cand.cost_bayes.idxmin() in ("history_xgb_unweighted", "gru_focal"),
             f"lowest: {cand.cost_bayes.idxmin()} {cand.cost_bayes.min():.3f}")

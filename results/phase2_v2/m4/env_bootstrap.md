@@ -1,0 +1,34 @@
+# Task A: confidence intervals over test environments (cluster bootstrap)
+
+Test split: 26125 attempts from 42 environments (simulator seeds). 2000 resamples of the environments with replacement; in each, every model's metric is averaged over its 5 training seeds. Interval = 95 % percentile interval. 'Seed CI' is the ± half-width of the existing table (training repetitions on the fixed test set), shown for comparison. Macro-F1 and PR-AUC: uncalibrated outputs; cost: cost-optimal decision on calibrated probabilities (as in comparison_table.md).
+
+| Model | macro-F1 | env interval | seed CI | macro PR-AUC | env interval | seed CI | cost | env interval | seed CI |
+|---|---|---|---|---|---|---|---|---|---|
+| Snapshot XGBoost (Sun et al. replica) | 0.365 | 0.343–0.387 | ± 0.002 | 0.401 | 0.378–0.426 | ± 0.003 | 0.555 | 0.518–0.589 | ± 0.002 |
+| History-feature XGBoost (final) | 0.391 | 0.368–0.414 | ± 0.003 | 0.417 | 0.392–0.440 | ± 0.004 | 0.548 | 0.511–0.583 | ± 0.002 |
+| History-feature XGBoost, no re-balancing | 0.344 | 0.315–0.368 | ± 0.009 | 0.433 | 0.405–0.458 | ± 0.003 | 0.547 | 0.509–0.583 | ± 0.003 |
+| History-feature XGBoost, SMOTE | 0.390 | 0.368–0.408 | ± 0.003 | 0.402 | 0.380–0.421 | ± 0.002 | 0.561 | 0.521–0.598 | ± 0.002 |
+| GRU | 0.357 | 0.335–0.374 | ± 0.005 | 0.411 | 0.384–0.435 | ± 0.008 | 0.549 | 0.514–0.583 | ± 0.005 |
+| LSTM | 0.357 | 0.335–0.374 | ± 0.005 | 0.408 | 0.381–0.431 | ± 0.007 | 0.549 | 0.514–0.581 | ± 0.005 |
+| TCN | 0.358 | 0.337–0.375 | ± 0.005 | 0.407 | 0.381–0.430 | ± 0.006 | 0.548 | 0.512–0.582 | ± 0.004 |
+| Transformer | 0.357 | 0.336–0.375 | ± 0.005 | 0.410 | 0.383–0.433 | ± 0.008 | 0.551 | 0.514–0.585 | ± 0.007 |
+| GRU, focal loss | 0.364 | 0.327–0.393 | ± 0.010 | 0.430 | 0.401–0.457 | ± 0.004 | 0.548 | 0.512–0.582 | ± 0.002 |
+
+## Paired differences (same resampled environments)
+
+Δ = model a − model b. For cost, a negative Δ means a is cheaper. 'a better' = share of resamples in which a is better.
+
+| a | b | metric | Δ | interval | a better |
+|---|---|---|---|---|---|
+| history_xgb | snapshot_xgb | macro_f1 | +0.0260 | +0.0201 to +0.0316 | 100.0 % |
+| history_xgb | snapshot_xgb | macro_pr_auc | +0.0161 | +0.0075 to +0.0238 | 100.0 % |
+| history_xgb | snapshot_xgb | cost_bayes | -0.0067 | -0.0120 to -0.0011 | 99.0 % |
+| history_xgb | gru | macro_f1 | +0.0346 | +0.0261 to +0.0461 | 100.0 % |
+| history_xgb | gru | macro_pr_auc | +0.0063 | -0.0015 to +0.0147 | 94.7 % |
+| history_xgb | gru | cost_bayes | -0.0015 | -0.0069 to +0.0042 | 70.2 % |
+| history_xgb_unweighted | history_xgb | macro_f1 | -0.0468 | -0.0628 to -0.0322 | 0.0 % |
+| history_xgb_unweighted | history_xgb | macro_pr_auc | +0.0160 | +0.0111 to +0.0202 | 100.0 % |
+| history_xgb_unweighted | history_xgb | cost_bayes | -0.0012 | -0.0050 to +0.0028 | 73.3 % |
+| gru | snapshot_xgb | macro_f1 | -0.0086 | -0.0174 to -0.0027 | 0.1 % |
+| gru | snapshot_xgb | macro_pr_auc | +0.0097 | -0.0014 to +0.0191 | 95.5 % |
+| gru | snapshot_xgb | cost_bayes | -0.0052 | -0.0111 to -0.0001 | 97.7 % |

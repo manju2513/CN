@@ -207,13 +207,13 @@
   "normalization": "none (tree model; features are used in physical units)",
   "calibration": {
     "method": "bias_temperature",
-    "T": 0.8542333738455249,
+    "T": 0.8120569849658459,
     "b": [
-      1.190342959201062,
-      -0.4618375705786546,
-      1.3470831073347058,
-      -1.4827929095574428,
-      -0.59279558639967
+      1.5239268549526506,
+      -0.36911413284822225,
+      0.9431151447006184,
+      -1.7302987666732221,
+      -0.3676291001318247
     ]
   },
   "cost_matrix": [
@@ -256,50 +256,116 @@
   "model_file": "model.ubj",
   "xgb_params": {
     "max_depth": 10,
-    "learning_rate": 0.050860316927797855,
-    "min_child_weight": 8.99338932980207,
-    "subsample": 0.8279570276437241,
-    "colsample_bytree": 0.4742988089609859,
-    "reg_lambda": 1.8752444941630924
+    "learning_rate": 0.04782069154592401,
+    "min_child_weight": 9.788792371796827,
+    "subsample": 0.9193057558800992,
+    "colsample_bytree": 0.47499601580433215,
+    "reg_lambda": 2.728011258630739
   },
-  "best_iteration": 70,
+  "best_iteration": 71,
   "training": {
     "split_seed": 2025,
     "partition_seed": 0,
-    "n_train": 92900,
-    "n_val": 21989,
+    "n_train": 98594,
+    "n_val": 23379,
     "class_weighting": "balanced",
-    "data_sources": null
+    "config": "config/phase2_v2.yaml",
+    "data_sources": [
+      {
+        "name": "default",
+        "dir": "sim_v2/results_v2/dataset"
+      },
+      {
+        "name": "randomized",
+        "dir": "sim_v2/results_v2/dataset_randomized"
+      },
+      {
+        "name": "isd150_default",
+        "dir": "sim_v2/results_v2/p2_isd150_default"
+      },
+      {
+        "name": "isd150_rand",
+        "dir": "sim_v2/results_v2/p2_isd150_rand"
+      },
+      {
+        "name": "isd100_default",
+        "dir": "sim_v2/results_v2/p2_isd100_default"
+      },
+      {
+        "name": "isd100_rand",
+        "dir": "sim_v2/results_v2/p2_isd100_rand"
+      },
+      {
+        "name": "isd200_default",
+        "dir": "sim_v2/results_v2/p2_isd200_default"
+      },
+      {
+        "name": "isd200_rand",
+        "dir": "sim_v2/results_v2/p2_isd200_rand"
+      }
+    ]
   },
+  "test_metrics_note": "test_metrics: argmax of the CALIBRATED probabilities (predict_proba). Bias calibration restores the natural class prior, so this argmax rarely picks rare classes. test_metrics_uncalibrated_argmax: argmax of the class-weighted booster before calibration, the definition used for macro-F1 in comparison_table.md. test_cost_decide: mean cost of decide(predict_proba(...)), the cost-optimal decision, which is the cost reported in comparison_table.md. Consumers should use the probabilities or decide(), not argmax.",
   "test_metrics": {
-    "macro_f1": 0.3329200995617131,
-    "balanced_acc": 0.3269932871998701,
-    "accuracy": 0.6846178782721453,
-    "ece": 0.011221790139100163,
-    "cost_per_sample": 0.7891239160385769,
-    "nll": 0.7925650140242407,
-    "precision_SUCCESS": 0.660917966967789,
-    "recall_SUCCESS": 0.7023174633957141,
-    "f1_SUCCESS": 0.6809890936442271,
-    "pr_auc_SUCCESS": 0.7541121298822334,
-    "precision_PING_PONG": 0.3684210526315789,
-    "recall_PING_PONG": 0.005982905982905983,
-    "f1_PING_PONG": 0.011774600504625737,
-    "pr_auc_PING_PONG": 0.191434460815279,
-    "precision_TOO_LATE": 0.7076001774360491,
-    "recall_TOO_LATE": 0.8035429434976072,
-    "f1_TOO_LATE": 0.7525258481739199,
-    "pr_auc_TOO_LATE": 0.8049217002285343,
-    "precision_TOO_EARLY": 0.625,
-    "recall_TOO_EARLY": 0.06756756756756757,
-    "f1_TOO_EARLY": 0.12195121951219512,
-    "pr_auc_TOO_EARLY": 0.15851444949241408,
-    "precision_WRONG_CELL": 0.3933333333333333,
-    "recall_WRONG_CELL": 0.05555555555555555,
-    "f1_WRONG_CELL": 0.09735973597359736,
-    "pr_auc_WRONG_CELL": 0.17019091556523464,
-    "macro_pr_auc": 0.4158347311967391
+    "macro_f1": 0.34333631763240235,
+    "balanced_acc": 0.3351494648334047,
+    "accuracy": 0.6799617224880383,
+    "ece": 0.014024423551040223,
+    "cost_per_sample": 0.9134928229665071,
+    "nll": 0.812304538193922,
+    "precision_SUCCESS": 0.7011757958130198,
+    "recall_SUCCESS": 0.8388225607245781,
+    "f1_SUCCESS": 0.7638476678434191,
+    "pr_auc_SUCCESS": 0.8213422042506086,
+    "precision_PING_PONG": 0.4375,
+    "recall_PING_PONG": 0.004416403785488959,
+    "f1_PING_PONG": 0.008744534665833853,
+    "pr_auc_PING_PONG": 0.20035990029976422,
+    "precision_TOO_LATE": 0.6489865274912003,
+    "recall_TOO_LATE": 0.6535875809803202,
+    "f1_TOO_LATE": 0.651278928136419,
+    "pr_auc_TOO_LATE": 0.7020855830904219,
+    "precision_TOO_EARLY": 0.39285714285714285,
+    "recall_TOO_EARLY": 0.07236842105263158,
+    "f1_TOO_EARLY": 0.12222222222222222,
+    "pr_auc_TOO_EARLY": 0.1854239609774234,
+    "precision_WRONG_CELL": 0.4275184275184275,
+    "recall_WRONG_CELL": 0.1065523576240049,
+    "f1_WRONG_CELL": 0.17058823529411765,
+    "pr_auc_WRONG_CELL": 0.2207733435145462,
+    "macro_pr_auc": 0.42599699842655286
   },
+  "test_metrics_uncalibrated_argmax": {
+    "macro_f1": 0.3907850774560922,
+    "balanced_acc": 0.5025853021534235,
+    "accuracy": 0.5501244019138756,
+    "ece": 0.059682822567424125,
+    "cost_per_sample": 0.7539904306220095,
+    "nll": 1.0842597484588623,
+    "precision_SUCCESS": 0.8082644628099174,
+    "recall_SUCCESS": 0.5032935364347468,
+    "f1_SUCCESS": 0.6203222123557022,
+    "pr_auc_SUCCESS": 0.8116476619478523,
+    "precision_PING_PONG": 0.1890927624872579,
+    "recall_PING_PONG": 0.46813880126182966,
+    "f1_PING_PONG": 0.26937738246505716,
+    "pr_auc_PING_PONG": 0.19789390704210885,
+    "precision_TOO_LATE": 0.6195930167908373,
+    "recall_TOO_LATE": 0.6810903312553478,
+    "f1_TOO_LATE": 0.6488878537323861,
+    "pr_auc_TOO_LATE": 0.6873774720639649,
+    "precision_TOO_EARLY": 0.09308510638297872,
+    "recall_TOO_EARLY": 0.4605263157894737,
+    "f1_TOO_EARLY": 0.15486725663716813,
+    "pr_auc_TOO_EARLY": 0.18796036464350252,
+    "precision_WRONG_CELL": 0.19313812481514345,
+    "recall_WRONG_CELL": 0.3998775260257195,
+    "f1_WRONG_CELL": 0.26047068209014757,
+    "pr_auc_WRONG_CELL": 0.21157351229816962,
+    "macro_pr_auc": 0.4192905835991197
+  },
+  "test_cost_decide": 0.5484019138755981,
+  "test_decide_share_flagged_success_as_failure": 0.5776725675861123,
   "roundtrip_max_abs_diff": 1.1102230246251565e-16,
-  "latency_ms_single_end_to_end": 17.595249999430962
+  "latency_ms_single_end_to_end": 5.101400000057765
 }
