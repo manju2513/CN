@@ -23,8 +23,8 @@ a second interval over the test environments is given below.
 | Majority class (always SUCCESS) | 0.143 | 0.200 | 0.239 | 1.960 |
 | Lowest-cost constant (always TOO_LATE) | 0.095 | 0.200 | 0.184 | 0.687 |
 | Snapshot XGBoost (Sun et al. replica) | 0.365 ± 0.002 | 0.401 ± 0.003 | 0.475 | 0.555 |
-| **History-feature XGBoost (final, shipped)** | **0.391 ± 0.003** | 0.417 ± 0.004 | 0.499 | 0.548 |
-| History XGBoost, no re-balancing | 0.344 ± 0.009 | **0.433 ± 0.003** | 0.484 | **0.547** |
+| History-feature XGBoost, class weights (M4 final) | **0.391 ± 0.003** | 0.417 ± 0.004 | 0.499 | 0.548 |
+| **History-feature XGBoost, no re-balancing (shipped)** | 0.344 ± 0.004 | **0.435 ± 0.002** | 0.485 | **0.539** |
 | GRU / LSTM / TCN / Transformer (raw window) | 0.357–0.358 | 0.407–0.411 | 0.48–0.49 | 0.548–0.551 |
 
 \* Spec cost matrix, using the expected-cost decision on calibrated probabilities. Macro-F1 and PR-AUC use the
@@ -32,6 +32,14 @@ uncalibrated outputs. Full table: `results/phase2_v2/comparison_table.md`.
 
 In v2 the most common outcome is SUCCESS (56 % of test attempts), not TOO_LATE as in v1. "Always SUCCESS" is
 therefore a poor cost baseline (it misses every failure); the fair constant is "always TOO_LATE" at 0.687.
+
+**Which model is shipped.** Two history-feature XGBoost models share the same features (history, speed/heading,
+mechanism context) and differ only in class weighting:
+* The **class-weighted** one (M4 final) has the best macro-F1. It answers the research question like-for-like
+  against the (also class-weighted) snapshot model, so the comparisons below use it.
+* The **unweighted** one, trained on the natural class mix, has the best probabilities and the lowest cost.
+  Phase 3 consumes probabilities, so it is the model in `models/phase2_predictor` (Phase 2 revision,
+  2026-12-09).
 
 * **History wins, but only by a little:** +0.026 macro-F1 and +0.016 PR-AUC over the snapshot, with
   non-overlapping CIs. The gain comes from seeing **more cells** and the **context**, not from **time**:
@@ -44,8 +52,9 @@ therefore a poor cost baseline (it misses every failure); the fair constant is "
   within 1–3 epochs. We did not tune them further to make them win.
 * **Calibration works.** Bias + temperature scaling on validation brings ECE to ≤ 0.017 for every model except
   the focal-loss GRU (0.034).
-* **Cost.** The best models are 20 % cheaper than always answering TOO_LATE (0.548 vs 0.687). To get there the
-  cost-optimal decision flags 59 % of true SUCCESS attempts as failures (49 % for argmax).
+* **Cost.** The shipped model is 22 % cheaper than always answering TOO_LATE (0.539 vs 0.687; class-weighted
+  0.548). To get there the cost-optimal decision flags 57–59 % of true SUCCESS attempts as failures (49 % for
+  the class-weighted argmax).
 * **Generalization.**
   * Unseen speed (120 km/h): the tree models hold up (history XGB 0.356 vs 0.348 in-distribution); the GRU
     drops −0.08.
@@ -71,11 +80,15 @@ Comparisons stay meaningful when made **paired**, on the same resampled environm
 |---|---|---|---|
 | History XGB − snapshot XGB | +0.026 (+0.020 to +0.032) | +0.016 (+0.008 to +0.024) | −0.007 (−0.012 to −0.001) |
 | History XGB − GRU | +0.035 (+0.026 to +0.046) | +0.006 (−0.002 to +0.015) | −0.002 (−0.007 to +0.004) |
-| Unweighted − weighted history XGB | −0.047 (−0.063 to −0.032) | +0.016 (+0.011 to +0.020) | −0.001 (−0.005 to +0.003) |
+| Shipped (unweighted) − class-weighted history XGB | −0.048 (−0.064 to −0.033) | +0.018 (+0.012 to +0.023) | −0.009 (−0.013 to −0.006) |
+| Shipped − snapshot XGB | −0.022 (−0.040 to −0.006) | +0.034 (+0.023 to +0.044) | −0.016 (−0.021 to −0.010) |
 
-* History beats the snapshot on all three metrics in ≥ 99 % of resamples.
+* History (class-weighted) beats the snapshot on all three metrics in ≥ 99 % of resamples.
 * History XGB beats the GRU clearly on macro-F1 only; on PR-AUC and cost they are not distinguishable.
-* The weighted and unweighted XGBoost have the same cost; the unweighted one has the better probabilities.
+* The shipped unweighted model is cheaper and better calibrated than the class-weighted one in 100 % of
+  resamples. Its lower macro-F1 only reflects that argmax on the natural class mix rarely picks a rare class.
+* Adding speed/heading to the unweighted model lowers its cost by 0.008 (100 % of resamples); the M3
+  unweighted model without them had the same cost as the class-weighted one.
 
 **Task B, LTM early warning** (snapshots every 0.1 s; positive = the next RLF or HOF within H).
 Full tables: `results/phase2_v2/taskb/tables.md`.
@@ -102,8 +115,9 @@ Full tables: `results/phase2_v2/taskb/tables.md`.
 3. **Class weighting helps macro-F1 but hurts probability quality.**
    * The unweighted model has the best PR-AUC, NLL and calibrated cost.
    * SMOTE ≈ class weights.
-   * Calibration's per-class bias restores the natural class prior, so after calibration the weighted and
-     unweighted models make similar decisions (see "For Phase 3").
+   * Calibration's per-class bias restores the natural class prior, so after calibration the class-weighted
+     model behaves much like an unweighted one, only with worse probabilities. Hence the shipped model is the
+     unweighted one.
 4. **Attempts opened automatically after an LTM switch are hard.** They are 9 % of test rows; history XGB scores
    macro-F1 0.206 on them vs 0.309 on trigger-opened LTM attempts. Leaving them out changes the overall score by
    at most +0.004. Their origin is not yet a model input.
@@ -123,11 +137,13 @@ Full tables: `results/phase2_v2/taskb/tables.md`.
 
 ## For Phase 3
 
-* Use `predictor.load("models/phase2_predictor")`. It is the v2 calibrated history-feature XGBoost
-  (`models/phase2_predictor_v1` is the v1 model, kept for reference).
+* Use `predictor.load("models/phase2_predictor")`. It is the v2 calibrated history-feature XGBoost trained on
+  the natural class mix (`models/phase2_predictor_v1` is the v1 class-weighted model, kept for reference).
 * Feed its **probabilities** to the controller, or use `decide()` for a cost-optimal label. **Do not take the
-  argmax of `predict_proba`**: calibration restores the natural prior, so that argmax rarely picks a rare class
-  (test macro-F1 0.343, cost 0.913, against 0.548 for `decide()`). `predictor.json` records all three numbers.
+  argmax of `predict_proba`** as a decision: it rarely picks a rare class (seed-0 test macro-F1 0.355), while
+  `decide()` gives cost 0.539. `predictor.json` records these numbers.
+* To re-export the class-weighted model instead: `scripts/phase2_export_predictor.py --config
+  config/phase2_v2.yaml --weighting balanced`.
 * A useful warning horizon is beyond T310 (≈ 1–2 s). The gain from history is real but small. Most of the
   signal is in the current multi-cell picture and the mechanism parameters.
 

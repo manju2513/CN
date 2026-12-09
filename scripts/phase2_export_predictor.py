@@ -1,7 +1,8 @@
 """Phase 2, milestone 4: export the selected Task-A model as a stand-alone predictor (predictor/ package).
 
 Model: history-feature XGBoost on the ablation "full" feature set (history + handover history + speed/heading +
-mechanism context), class weights, M2-tuned hyper-parameters, trained on the seed-0 training split with early
+mechanism context), no class weights by default (--weighting; class weights were the M4 choice, the natural mix
+replaced them in the Phase 2 revision), M2-tuned hyper-parameters, trained on the seed-0 training split with early
 stopping on validation; calibrated by bias + temperature scaling on validation. Writes
 models/phase2_predictor/{model.ubj, predictor.json}, then reloads it through predictor.load() on the raw test
 windows and checks that it reproduces the training pipeline's calibrated probabilities.
@@ -32,6 +33,9 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default=None, help="Phase 2 config file (default: config/phase2.yaml)")
     ap.add_argument("--out", default=None, help="output folder (default: models/phase2_predictor)")
+    ap.add_argument("--weighting", choices=["balanced", "none"], default="none",
+                    help="class weighting for training and early stopping (default: none, the natural class mix; "
+                         "chosen in the Phase 2 revision for better probabilities at equal cost)")
     a = ap.parse_args()
     out_dir = ROOT / a.out if a.out else OUT
     cfg = load_phase2_config(a.config)
@@ -48,7 +52,8 @@ def main() -> None:
     sp = main_split(s, cfg, 0).to_numpy()
     tr, va, te = sp == "train", sp == "val", sp == "test"
     cols = drop_constant(X.loc[tr])
-    m = fit_xgb(as_matrix(X.loc[tr, cols]), y[tr], as_matrix(X.loc[va, cols]), y[va], k, params, cfg.models.xgb, 0)
+    m = fit_xgb(as_matrix(X.loc[tr, cols]), y[tr], as_matrix(X.loc[va, cols]), y[va], k, params, cfg.models.xgb, 0,
+                a.weighting, a.weighting)
     cal = fit("bias_temperature", to_logits(m.predict_proba(as_matrix(X.loc[va, cols]))), y[va])
     cost = cost_matrix(cfg, classes)
     raw_test = m.predict_proba(as_matrix(X.loc[te, cols]))
@@ -76,7 +81,7 @@ def main() -> None:
         "model_file": "model.ubj",
         "xgb_params": params, "best_iteration": int(m.best_iteration),
         "training": {"split_seed": int(cfg.seed), "partition_seed": 0, "n_train": int(tr.sum()),
-                     "n_val": int(va.sum()), "class_weighting": "balanced",
+                     "n_val": int(va.sum()), "class_weighting": a.weighting,
                      "config": a.config or "config/phase2.yaml",
                      "data_sources": [{"name": str(d["name"]), "dir": str(d["dir"])} for d in cfg.data.sources]},
         # How to read the three metric blocks (all on the seed-0 test split):

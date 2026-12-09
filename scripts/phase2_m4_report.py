@@ -215,6 +215,7 @@ def main() -> None:
             "history_xgb_m2": (xr, "history_xgb_weighted_s{}.npz", "xgb"),
             "history_xgb": (cache / "ablation_runs", "full_s{}.npz", "xgb"),
             "history_xgb_unweighted": (xr, "history_xgb_none_s{}.npz", "xgb"),
+            "history_xgb_full_unweighted": (xr, "history_xgb_full_none_s{}.npz", "xgb"),
             "history_xgb_smote": (xr, "history_xgb_smote_s{}.npz", "xgb"),
             **{a: (cache / "seq_runs", f"wce_{a}_s{{}}.npz", "seq") for a in ("gru", "lstm", "tcn", "transformer")},
             "gru_focal": (cache / "seq_runs", "focal_gru_s{}.npz", "seq")}
@@ -222,7 +223,9 @@ def main() -> None:
              "best_constant": f"Lowest-cost constant (always {classes[(prior0 @ cost).argmin()]})",
              "snapshot_xgb": "Snapshot XGBoost (Sun et al. replica)",
              "history_xgb_m2": "History-feature XGBoost, M2 (no speed/heading)",
-             "history_xgb": "History-feature XGBoost (final)", "history_xgb_unweighted": "History-feature XGBoost, no re-balancing",
+             "history_xgb": "History-feature XGBoost, class weights (M4 final)",
+             "history_xgb_unweighted": "History-feature XGBoost, no re-balancing (M2 features)",
+             "history_xgb_full_unweighted": "History-feature XGBoost, no re-balancing (shipped)",
              "history_xgb_smote": "History-feature XGBoost, SMOTE", "gru": "GRU", "lstm": "LSTM", "tcn": "TCN",
              "transformer": "Transformer", "gru_focal": "GRU, focal loss"}
     rows, store = [], {}
