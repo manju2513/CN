@@ -267,6 +267,9 @@ class EventDecisionEnv:
                 (an RLF within T_store of a completed handover into the cell is that handover's outcome and
                 is reported through its attempt label, so it is not repeated here)
       actions   {agent: {param: value}}; values must be valid (the controller clips them)
+    label_poll_s: how often pending attempts are labelled; <= 0 = only at the end of the episode. Non-UNRESOLVED
+    labels are final, so the labels (and the rewards built from them) are the same either way; polling only
+    makes them available earlier, at a large cost (labelling is pandas-based).
     Decisions are asked for in [warm-up, warm-up + duration_s); then the simulation runs `tail_s` more
     without decisions so that labels resolve, and done = True. agent_acc() gives cumulative cost counters.
     """
@@ -290,9 +293,20 @@ class EventDecisionEnv:
         self.sim: Simulator | None = None
 
     # ------------------------------------------------------------------ episode
-    def reset(self, seed: int):
+    def reset(self, seed: int, params: dict | None = None):
+        """params: optional global parameter values set before warm-up (e.g. a static baseline);
+        max_candidates (CHO / LTM) is applied to every UE."""
         from hosim.logger import HistoryBuffer
         self.sim = sim = Simulator(self.cfg, seed=int(seed), mechanism=self.mech_name)
+        self.final_results = None
+        if params:
+            params = dict(params)
+            mc = params.pop("max_candidates", None)
+            if params:
+                sim.mechanism.set_params(**params)
+            if mc is not None:
+                for ue in range(sim.n_ues):
+                    sim.mechanism.set_ue_max_candidates(ue, int(mc))
         self.dt = sim.dt_s
         U, B = sim.n_ues, sim.n_cells
         self.n_agents = U if self.mode == "per_ue_event" else B
@@ -402,9 +416,17 @@ class EventDecisionEnv:
                 elif not post_ho:
                     lab = "TOO_LATE_NO_HO" if int(r["reest_cell"]) != int(r["source"]) else "RLF_SAME_CELL"
                     out.append({"type": "rlf_no_attempt", "ue": ue, "t_s": r["t_s"], "label": lab, "agent": agent})
-        if self._pending and (final or sim.t_s >= self._next_poll - 1e-9):
+        if final:
+            # one labelling pass at the end: sim.results() labels every attempt with all events (labels are
+            # final once assigned, so they equal the polled ones); cached for the caller's KPIs
+            self.final_results = sim.results()
+        if self._pending and (final or (self.poll_s > 0 and sim.t_s >= self._next_poll - 1e-9)):
             self._next_poll = sim.t_s + self.poll_s
-            lab = label_attempts(sim.log.to_frame(), self.t_store, self.t_pp, sim.t_s, attempt_ids=self._pending)
+            if final:
+                att = self.final_results[1]
+                lab = att[att.attempt_id.isin(list(self._pending))]
+            else:
+                lab = label_attempts(sim.log.to_frame(), self.t_store, self.t_pp, sim.t_s, attempt_ids=self._pending)
             for a in lab.itertuples():
                 if a.label != "UNRESOLVED" or final:
                     out.append({"type": "label", "attempt_id": int(a.attempt_id), "label": a.label})

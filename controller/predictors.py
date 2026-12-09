@@ -40,6 +40,8 @@ class XgbPredictor:
 
     def __init__(self, path: str | pathlib.Path):
         import predictor
+        from controller import fastfeat
+        fastfeat.install()                       # bit-identical, faster feature computation (tests_phase3)
         self.p = predictor.load(ROOT / path)
         assert list(self.p.classes) == CLASSES, self.p.classes
 

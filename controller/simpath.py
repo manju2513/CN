@@ -15,8 +15,11 @@ SIM_DIR = ROOT / "sim_v2"
 
 if "hosim" in sys.modules and SIM_DIR not in pathlib.Path(sys.modules["hosim"].__file__).resolve().parents:
     raise ImportError("hosim (v1) was imported before controller; import controller first so Phase 3 uses sim_v2")
-if str(SIM_DIR) not in sys.path:
-    sys.path.insert(0, str(SIM_DIR))
+# always first: a spawned worker inherits sys.path and may then put the repository root (which holds the v1
+# package directory) in front of it
+while str(SIM_DIR) in sys.path:
+    sys.path.remove(str(SIM_DIR))
+sys.path.insert(0, str(SIM_DIR))
 
 import hosim  # noqa: E402
 

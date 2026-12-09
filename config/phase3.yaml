@@ -24,7 +24,9 @@ control:
     duration_s: 60.0                # decisions are taken in [warm-up, warm-up + duration)
     tail_s: 1.5                     # then the simulation runs on without decisions so that labels resolve
                                     #   (>= max(T_store, T_pp) = 1 s, + margin for a pending command)
-    label_poll_s: 0.1               # how often pending attempts are labelled (labels may reach the agent this late)
+    label_poll_s: 0.0               # how often pending attempts are labelled; 0 = once at the end of the episode.
+                                    #   Labels are final when assigned, so rewards are identical; polling every
+                                    #   0.1 s took ~70 % of the episode time (profiled, milestone 2)
 
 # ------------------------------------------------------------------ actions (bounded, 3GPP-valid after clipping)
 actions:
@@ -100,9 +102,88 @@ seeds:                              # disjoint from all Phase 1 / 2 dataset seed
   train_base: 100000                # training episode e uses train_base + e
   eval_base: 200000                 # evaluation episodes: never used in training
   normalizer_base: 300000           # episodes used only to fit state normalisation
+  validation_base: 400000           # greedy validation during training (learning curves)
   n_training_seeds: 5               # controller training repetitions
+
+# ------------------------------------------------------------------ evaluation harness (milestone 2)
+evaluation:
+  episodes_per_scenario: 5          # evaluation seeds per scenario (seeds.eval_base + 1000 * scenario + e)
+  agent_episodes_per_scenario: 2    # per TRAINED SEED of a learned controller (first seeds of the same list):
+                                    #   5 training seeds x 2 = 10 episodes per scenario, CI over seeds x episodes
+  ci_level: 0.95
+  # every controller and baseline is evaluated on the same scenarios and the same evaluation seeds
+tuning_episodes_per_scenario: 2     # training seeds per scenario used to TUNE baselines (grid, BO, MRO steps,
+                                    #   rule step): seeds.train_base + 1000 * scenario + e; never evaluation seeds
+
+# ------------------------------------------------------------------ baselines (milestone 2)
+baselines:
+  static_grid:                      # oracle static: best fixed setting per scenario, chosen on tuning seeds
+    a3: {a3_offset_dB: [0, 1, 2, 3, 4, 5, 6, 7, 8], time_to_trigger_ms: [40, 80, 160, 320, 640, 1280]}
+    ltm: {ltm_offset_dB: [0, 1, 2, 3, 4, 5, 6, 7, 8], ltm_time_to_trigger_ms: [0, 40, 80, 160, 320, 640]}
+    cho: {exec_offset_dB: [0, 1, 2, 3, 4, 6, 8], prep_offset_dB: [-2, 0, 2], max_candidates: [1, 2, 4]}
+  bayes_opt:                        # GP (Matern 2.5 + noise) with expected improvement, per scenario
+    a3: {a3_offset_dB: {low: 0.0, high: 8.0, step: 0.5},
+         time_to_trigger_ms: [40, 64, 80, 100, 128, 160, 256, 320, 480, 512, 640, 1024, 1280]}
+    ltm: {ltm_offset_dB: {low: 0.0, high: 8.0, step: 0.5},
+          ltm_time_to_trigger_ms: [0, 40, 80, 120, 160, 240, 320, 480, 640]}
+    cho: {exec_offset_dB: {low: 0.0, high: 8.0, step: 0.5}, prep_offset_dB: {low: -4.0, high: 4.0, step: 1.0},
+          max_candidates: [1, 2, 3, 4]}
+    n_init: 6                       # random initial settings (seeded)
+    n_iter: 14                      # further EI-chosen settings (20 evaluations in total, each on the tuning seeds)
+    seed: 0
+  mro:                              # counter-based rule, per cell, every period (per_cell_periodic mode)
+    # late = TOO_LATE + TOO_LATE_NO_HO; early = TOO_EARLY + PING_PONG; WRONG_CELL is a neighbour-specific (CIO)
+    # problem, which this rule does not control, so it is not counted
+    tune:                           # step sizes tuned on the tuning seeds (one setting for all scenarios)
+      period_s: [1.0, 5.0]
+      offset_step_dB: [0.5, 1.0, 2.0]
+      ttt_steps: [0, 1]
+    min_events: 1                   # act when |early - late| >= min_events in the period
+  predictor_rule:                   # predicted class (cost-optimal decide()) -> fixed change, per UE decision
+    # corrected base-paper idea, MRO directions: TOO_LATE -> earlier (offset -d, TTT one step down);
+    # TOO_EARLY / PING_PONG -> later (offset +d, TTT one step up); WRONG_CELL -> offset +d; SUCCESS -> keep
+    tune: {offset_step_dB: [1.0, 2.0], ttt_steps: [0, 1]}
+  huang:                            # Huang et al. 2023-style CHO: GRU P(TOO_LATE) >= threshold -> exec offset - step
+    tune: {threshold: [0.3, 0.5, 0.7], step_dB: [1.0, 2.0]}
+  base_paper:                       # Sun et al. DQN on A3 (HOM, TTT), bugs 1-8 fixed (see ASSUMPTIONS.md)
+    hom_dB: {low: 0.0, high: 8.0, step: 0.5}           # absolute HOM actions (their 0..10 dB, clipped to our range)
+    ttt_ms: [40, 80, 160, 320, 640, 1280]              # TTT is learned (it never was in their code)
+    hidden: [64]                    # one hidden layer as theirs (10 units there; 64 here for 102 actions)
+
+# ------------------------------------------------------------------ DQN training (base-paper baseline; M3 agents)
+dqn:
+  lr: 1.0e-3
+  batch_size: 64
+  replay_capacity: 200000
+  target_update_steps: 1000         # hard target-network copy
+  updates_per_transition: 0.25      # gradient steps per new transition (applied after each round of episodes)
+  learning_starts: 2000             # transitions before the first update
+  huber_delta: 1.0
+  grad_clip: 10.0
+  eps_start: 1.0
+  eps_end: 0.05
+  eps_decay_rounds: 8               # linear decay over this many rounds
+training:
+  rounds: 12                        # one round = `episodes_per_round` episodes in parallel with one policy snapshot
+  episodes_per_round: 10            # each on a training scenario drawn at random (seeded)
+  checkpoint_every_round: true      # checkpoint (agent, optimiser, replay, curve, RNG) after every round; resume
+  validation_episodes: 4            # greedy evaluation on validation seeds after every `validate_every` rounds
+  validate_every: 2
 
 compute:
   torch_threads: 1                  # per worker process (episodes run in parallel processes; avoids oversubscription)
+  job_cache: true                   # cache finished episode results (<output_dir>/job_cache) -> resume mid-stage
+  learner_device: cpu               # cpu | cuda | auto: where DQN gradient steps run (rollouts are always CPU)
+
+# ------------------------------------------------------------------ milestone 3 work units
+m3:
+  mechanisms: [a3, ltm, cho]
+  agents:                           # each trained with seeds.n_training_seeds seeds on every mechanism
+    dqn_pred:   {algo: dqn, state: main, actions: main, use_predictor: true,  double: true, dueling: true, hidden: [128, 128]}
+    dqn_nopred: {algo: dqn, state: main, actions: main, use_predictor: false, double: true, dueling: true, hidden: [128, 128]}
+    # contextual bandit, neural epsilon-greedy: one-step reward model (gamma = 0), same network and exploration
+    bandit_pred:   {algo: bandit, state: main, actions: main, use_predictor: true,  hidden: [128, 128]}
+    bandit_nopred: {algo: bandit, state: main, actions: main, use_predictor: false, hidden: [128, 128]}
+
 
 output_dir: results/phase3

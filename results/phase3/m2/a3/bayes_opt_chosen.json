@@ -1,0 +1,34 @@
+{
+ "v3_isd150": {
+  "a3_offset_dB": 1.5,
+  "time_to_trigger_ms": 128.0
+ },
+ "v30_isd150": {
+  "a3_offset_dB": 0.0,
+  "time_to_trigger_ms": 40.0
+ },
+ "v60_isd150": {
+  "a3_offset_dB": 2.5,
+  "time_to_trigger_ms": 40.0
+ },
+ "v120_isd150": {
+  "a3_offset_dB": 4.5,
+  "time_to_trigger_ms": 40.0
+ },
+ "v3_isd100": {
+  "a3_offset_dB": 1.0,
+  "time_to_trigger_ms": 160.0
+ },
+ "v30_isd100": {
+  "a3_offset_dB": 1.0,
+  "time_to_trigger_ms": 40.0
+ },
+ "v60_isd100": {
+  "a3_offset_dB": 1.0,
+  "time_to_trigger_ms": 40.0
+ },
+ "v120_isd100": {
+  "a3_offset_dB": 0.5,
+  "time_to_trigger_ms": 40.0
+ }
+}

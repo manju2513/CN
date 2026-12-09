@@ -74,11 +74,12 @@ def _slope(y: np.ndarray, dt: float) -> float:
 
 
 class StateBuilder:
-    def __init__(self, p3, actions: ActionSpace, predictor=None, dt_s: float = 0.01):
+    def __init__(self, p3, actions: ActionSpace, predictor=None, dt_s: float = 0.01, shape_only: bool = False):
+        """shape_only: names / dim only (no predictor loaded); building states then fails."""
         st = p3.state
         self.use_predictor = bool(st.use_predictor)
         self.predictor = predictor if self.use_predictor else None
-        if self.use_predictor and predictor is None:
+        if self.use_predictor and predictor is None and not shape_only:
             raise ValueError("use_predictor is true but no predictor was given")
         self.actions = actions
         self.n_trend = max(2, int(round(float(st.trend_window_s) / dt_s)))

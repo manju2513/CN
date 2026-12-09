@@ -1,0 +1,72 @@
+[2026-12-09 12:37:07] stages ['grid', 'bo', 'mro', 'prule', 'base_paper', 'evaluate'], mech a3, smoke False, episodes {'grid': 864, 'bo': 320, 'mro': 192, 'prule': 64, 'base_paper': 728, 'evaluate': 400}
+[2026-12-09 13:33:26] grid done in 56.3 min
+[2026-12-09 14:05:00] bo done in 31.6 min
+[2026-12-09 14:05:00] mro: 12 settings, 192 episodes
+[2026-12-09 14:24:26] mro done in 19.4 min
+[2026-12-09 14:24:26] predictor_rule: 4 settings, 64 episodes
+[2026-12-09 14:30:45] prule done in 6.3 min
+[2026-12-09 14:33:14] seed0 round 0: round 0, eps 1, transitions 10132, grad_steps 2533, train_cost 18.4, train_reward_per_decision -0.757, loss 0.669, val_cost nan, wall_s 76.4
+[2026-12-09 14:35:43] seed0 round 1: round 1, eps 0.881, transitions 24454, grad_steps 6113, train_cost 37.4, train_reward_per_decision -1.31, loss 0.865, val_cost 25.2, wall_s 149
+[2026-12-09 14:37:06] seed0 round 2: round 2, eps 0.762, transitions 34350, grad_steps 8587, train_cost 20.6, train_reward_per_decision -0.742, loss 0.877, val_cost nan, wall_s 83.1
+[2026-12-09 14:39:30] seed0 round 3: round 3, eps 0.644, transitions 45984, grad_steps 11495, train_cost 27.2, train_reward_per_decision -1.04, loss 0.9, val_cost 26.4, wall_s 144
+[2026-12-09 14:40:55] seed0 round 4: round 4, eps 0.525, transitions 58437, grad_steps 14608, train_cost 31.2, train_reward_per_decision -1.09, loss 0.944, val_cost nan, wall_s 85.2
+[2026-12-09 14:43:13] seed0 round 5: round 5, eps 0.406, transitions 69425, grad_steps 17355, train_cost 20, train_reward_per_decision -0.785, loss 0.934, val_cost 24.6, wall_s 137
+[2026-12-09 14:44:43] seed0 round 6: round 6, eps 0.288, transitions 81095, grad_steps 20273, train_cost 26.7, train_reward_per_decision -1.08, loss 0.949, val_cost nan, wall_s 89.3
+[2026-12-09 14:47:00] seed0 round 7: round 7, eps 0.169, transitions 91674, grad_steps 22918, train_cost 18.1, train_reward_per_decision -0.705, loss 0.946, val_cost 26.1, wall_s 138
+[2026-12-09 14:48:23] seed0 round 8: round 8, eps 0.05, transitions 102006, grad_steps 25501, train_cost 18.9, train_reward_per_decision -0.701, loss 0.925, val_cost nan, wall_s 82.5
+[2026-12-09 14:50:52] seed0 round 9: round 9, eps 0.05, transitions 113325, grad_steps 28331, train_cost 20.4, train_reward_per_decision -0.761, loss 0.918, val_cost 25.4, wall_s 148
+[2026-12-09 14:52:26] seed0 round 10: round 10, eps 0.05, transitions 123832, grad_steps 30958, train_cost 20.7, train_reward_per_decision -0.817, loss 0.919, val_cost nan, wall_s 93.8
+[2026-12-09 14:54:51] seed0 round 11: round 11, eps 0.05, transitions 135559, grad_steps 33890, train_cost 23.1, train_reward_per_decision -0.871, loss 0.933, val_cost 26, wall_s 144
+[2026-12-09 14:56:19] seed1 round 0: round 0, eps 1, transitions 10603, grad_steps 2651, train_cost 21.1, train_reward_per_decision -0.846, loss 0.715, val_cost nan, wall_s 87.2
+[2026-12-09 14:58:30] seed1 round 1: round 1, eps 0.881, transitions 21653, grad_steps 5413, train_cost 25.3, train_reward_per_decision -0.936, loss 0.752, val_cost 26.9, wall_s 131
+[2026-12-09 14:59:50] seed1 round 2: round 2, eps 0.762, transitions 32260, grad_steps 8065, train_cost 22.3, train_reward_per_decision -0.815, loss 0.81, val_cost nan, wall_s 80.4
+[2026-12-09 15:01:58] seed1 round 3: round 3, eps 0.644, transitions 45582, grad_steps 11395, train_cost 34.2, train_reward_per_decision -1.26, loss 0.888, val_cost 25.8, wall_s 128
+[2026-12-09 15:03:15] seed1 round 4: round 4, eps 0.525, transitions 55588, grad_steps 13897, train_cost 17.5, train_reward_per_decision -0.731, loss 0.874, val_cost nan, wall_s 76.5
+[2026-12-09 15:05:23] seed1 round 5: round 5, eps 0.406, transitions 67113, grad_steps 16778, train_cost 22.8, train_reward_per_decision -0.829, loss 0.88, val_cost 26.1, wall_s 128
+[2026-12-09 15:06:36] seed1 round 6: round 6, eps 0.288, transitions 80025, grad_steps 20006, train_cost 26.9, train_reward_per_decision -0.894, loss 0.895, val_cost nan, wall_s 72.5
+[2026-12-09 15:08:53] seed1 round 7: round 7, eps 0.169, transitions 91848, grad_steps 22962, train_cost 23.3, train_reward_per_decision -0.831, loss 0.903, val_cost 26.1, wall_s 137
+[2026-12-09 15:10:20] seed1 round 8: round 8, eps 0.05, transitions 103928, grad_steps 25982, train_cost 24, train_reward_per_decision -0.928, loss 0.902, val_cost nan, wall_s 87
+[2026-12-09 15:12:48] seed1 round 9: round 9, eps 0.05, transitions 116948, grad_steps 29237, train_cost 30.8, train_reward_per_decision -1.05, loss 0.917, val_cost 26.3, wall_s 147
+[2026-12-09 15:14:08] seed1 round 10: round 10, eps 0.05, transitions 128983, grad_steps 32246, train_cost 24.6, train_reward_per_decision -0.832, loss 0.914, val_cost nan, wall_s 79.3
+[2026-12-09 15:17:26] seed1 round 11: round 11, eps 0.05, transitions 142860, grad_steps 35715, train_cost 35.1, train_reward_per_decision -1.16, loss 0.932, val_cost 25.7, wall_s 197
+[2026-12-09 15:19:30] seed2 round 0: round 0, eps 1, transitions 13533, grad_steps 3383, train_cost 33, train_reward_per_decision -1.16, loss 0.865, val_cost nan, wall_s 122
+[2026-12-09 15:23:04] seed2 round 1: round 1, eps 0.881, transitions 26608, grad_steps 6652, train_cost 30, train_reward_per_decision -1.08, loss 0.871, val_cost 26.4, wall_s 214
+[2026-12-09 15:25:12] seed2 round 2: round 2, eps 0.762, transitions 39652, grad_steps 9913, train_cost 29.8, train_reward_per_decision -1.05, loss 0.92, val_cost nan, wall_s 128
+[2026-12-09 15:28:18] seed2 round 3: round 3, eps 0.644, transitions 49389, grad_steps 12347, train_cost 19.1, train_reward_per_decision -0.804, loss 0.914, val_cost 25.1, wall_s 185
+[2026-12-09 15:30:18] seed2 round 4: round 4, eps 0.525, transitions 62545, grad_steps 15636, train_cost 33.2, train_reward_per_decision -1.16, loss 0.953, val_cost nan, wall_s 120
+[2026-12-09 19:28:45] stages ['grid', 'bo', 'mro', 'prule', 'huang', 'base_paper', 'evaluate'], mech a3, smoke False, episodes {'grid': 864, 'bo': 320, 'mro': 192, 'prule': 64, 'huang': 0, 'base_paper': 728, 'evaluate': 400}
+[2026-12-09 19:29:03] resumed a3/base_paper/seed2 at round 5
+[2026-12-09 19:35:49] a3/base_paper/seed2 round 6/12 (ETA 41 min): round 5, eps 0.406, transitions 75386, grad_steps 18846, train_cost 28.7, train_reward_per_decision -1.01, loss 0.972, val_cost 25.5, wall_s 405
+[2026-12-09 19:35:49] a3/base_paper/seed3 round 1/12 (ETA 74 min): round 0, eps 1, transitions 13354, grad_steps 3338, train_cost 30.7, train_reward_per_decision -1.17, loss 0.849, val_cost nan, wall_s 406
+[2026-12-09 19:35:49] a3/base_paper/seed4 round 1/12 (ETA 74 min): round 0, eps 1, transitions 11344, grad_steps 2836, train_cost 21.1, train_reward_per_decision -0.848, loss 0.698, val_cost nan, wall_s 406
+[2026-12-09 19:40:41] a3/base_paper/seed2 round 7/12 (ETA 29 min): round 6, eps 0.288, transitions 88779, grad_steps 22194, train_cost 30.2, train_reward_per_decision -1.09, loss 0.965, val_cost nan, wall_s 292
+[2026-12-09 19:40:42] a3/base_paper/seed3 round 2/12 (ETA 58 min): round 1, eps 0.881, transitions 26150, grad_steps 6537, train_cost 28.5, train_reward_per_decision -1.11, loss 0.867, val_cost 26.5, wall_s 292
+[2026-12-09 19:40:42] a3/base_paper/seed4 round 2/12 (ETA 58 min): round 1, eps 0.881, transitions 24952, grad_steps 6238, train_cost 31.9, train_reward_per_decision -1.16, loss 0.783, val_cost 25, wall_s 292
+[2026-12-09 19:43:57] a3/base_paper/seed2 round 8/12 (ETA 20 min): round 7, eps 0.169, transitions 102046, grad_steps 25511, train_cost 29.8, train_reward_per_decision -1.19, loss 0.98, val_cost 25.4, wall_s 195
+[2026-12-09 19:43:58] a3/base_paper/seed3 round 3/12 (ETA 45 min): round 2, eps 0.762, transitions 40229, grad_steps 10057, train_cost 37.6, train_reward_per_decision -1.23, loss 0.948, val_cost nan, wall_s 196
+[2026-12-09 19:43:58] a3/base_paper/seed4 round 3/12 (ETA 45 min): round 2, eps 0.762, transitions 36094, grad_steps 9024, train_cost 23.1, train_reward_per_decision -0.917, loss 0.859, val_cost nan, wall_s 196
+[2026-12-09 19:47:08] a3/base_paper/seed2 round 9/12 (ETA 14 min): round 8, eps 0.05, transitions 111614, grad_steps 27903, train_cost 16.6, train_reward_per_decision -0.576, loss 0.97, val_cost nan, wall_s 191
+[2026-12-09 19:47:09] a3/base_paper/seed3 round 4/12 (ETA 36 min): round 3, eps 0.644, transitions 51518, grad_steps 12879, train_cost 24.7, train_reward_per_decision -0.968, loss 0.948, val_cost 26.5, wall_s 191
+[2026-12-09 19:47:09] a3/base_paper/seed4 round 4/12 (ETA 36 min): round 3, eps 0.644, transitions 49405, grad_steps 12352, train_cost 29.6, train_reward_per_decision -1.19, loss 0.881, val_cost 25.9, wall_s 191
+[2026-12-09 19:50:06] a3/base_paper/seed2 round 10/12 (ETA 8 min): round 9, eps 0.05, transitions 122328, grad_steps 30581, train_cost 20.3, train_reward_per_decision -0.862, loss 0.951, val_cost 26.4, wall_s 177
+[2026-12-09 19:50:06] a3/base_paper/seed3 round 5/12 (ETA 29 min): round 4, eps 0.525, transitions 65110, grad_steps 16277, train_cost 33.3, train_reward_per_decision -1.16, loss 0.984, val_cost nan, wall_s 177
+[2026-12-09 19:50:06] a3/base_paper/seed4 round 5/12 (ETA 29 min): round 4, eps 0.525, transitions 59937, grad_steps 14985, train_cost 20.2, train_reward_per_decision -0.799, loss 0.878, val_cost nan, wall_s 177
+[2026-12-09 19:53:28] a3/base_paper/seed2 round 11/12 (ETA 4 min): round 10, eps 0.05, transitions 135535, grad_steps 33883, train_cost 29.7, train_reward_per_decision -1.06, loss 0.959, val_cost nan, wall_s 202
+[2026-12-09 19:53:29] a3/base_paper/seed3 round 6/12 (ETA 24 min): round 5, eps 0.406, transitions 76434, grad_steps 19108, train_cost 23.5, train_reward_per_decision -0.935, loss 0.968, val_cost 26.4, wall_s 202
+[2026-12-09 19:53:29] a3/base_paper/seed4 round 6/12 (ETA 24 min): round 5, eps 0.406, transitions 73116, grad_steps 18280, train_cost 33.1, train_reward_per_decision -1.08, loss 0.915, val_cost 25.1, wall_s 203
+[2026-12-09 19:56:30] a3/base_paper/seed2 round 12/12 (ETA 0 min): round 11, eps 0.05, transitions 146512, grad_steps 36627, train_cost 21.8, train_reward_per_decision -0.831, loss 0.937, val_cost 25.4, wall_s 181
+[2026-12-09 19:56:30] a3/base_paper/seed3 round 7/12 (ETA 20 min): round 6, eps 0.288, transitions 89309, grad_steps 22327, train_cost 26.9, train_reward_per_decision -0.973, loss 0.966, val_cost nan, wall_s 181
+[2026-12-09 19:56:31] a3/base_paper/seed4 round 7/12 (ETA 20 min): round 6, eps 0.288, transitions 84670, grad_steps 21168, train_cost 25.2, train_reward_per_decision -0.974, loss 0.899, val_cost nan, wall_s 181
+[2026-12-09 19:59:05] a3/base_paper/seed3 round 8/12 (ETA 15 min): round 7, eps 0.169, transitions 104638, grad_steps 26159, train_cost 38.8, train_reward_per_decision -1.28, loss 0.987, val_cost 26.3, wall_s 154
+[2026-12-09 19:59:05] a3/base_paper/seed4 round 8/12 (ETA 15 min): round 7, eps 0.169, transitions 95574, grad_steps 23894, train_cost 19.6, train_reward_per_decision -0.743, loss 0.897, val_cost 25.1, wall_s 154
+[2026-12-09 20:00:45] a3/base_paper/seed3 round 9/12 (ETA 11 min): round 8, eps 0.05, transitions 117353, grad_steps 29338, train_cost 27.3, train_reward_per_decision -0.934, loss 0.98, val_cost nan, wall_s 99.6
+[2026-12-09 20:00:45] a3/base_paper/seed4 round 9/12 (ETA 11 min): round 8, eps 0.05, transitions 105912, grad_steps 26478, train_cost 17.9, train_reward_per_decision -0.742, loss 0.902, val_cost nan, wall_s 100
+[2026-12-09 20:03:26] a3/base_paper/seed3 round 10/12 (ETA 7 min): round 9, eps 0.05, transitions 130209, grad_steps 32552, train_cost 28.5, train_reward_per_decision -0.959, loss 0.999, val_cost 26.3, wall_s 160
+[2026-12-09 20:03:26] a3/base_paper/seed4 round 10/12 (ETA 7 min): round 9, eps 0.05, transitions 117892, grad_steps 29473, train_cost 25.9, train_reward_per_decision -1.04, loss 0.916, val_cost 25.9, wall_s 161
+[2026-12-09 20:05:27] a3/base_paper/seed3 round 11/12 (ETA 3 min): round 10, eps 0.05, transitions 143932, grad_steps 35983, train_cost 32.5, train_reward_per_decision -1.14, loss 1.01, val_cost nan, wall_s 120
+[2026-12-09 20:05:27] a3/base_paper/seed4 round 11/12 (ETA 3 min): round 10, eps 0.05, transitions 131586, grad_steps 32897, train_cost 31.1, train_reward_per_decision -1, loss 0.918, val_cost nan, wall_s 121
+[2026-12-09 20:08:15] a3/base_paper/seed3 round 12/12 (ETA 0 min): round 11, eps 0.05, transitions 156237, grad_steps 39059, train_cost 26.4, train_reward_per_decision -0.935, loss 1.01, val_cost 26.9, wall_s 167
+[2026-12-09 20:08:15] a3/base_paper/seed4 round 12/12 (ETA 0 min): round 11, eps 0.05, transitions 145196, grad_steps 36299, train_cost 26.4, train_reward_per_decision -0.865, loss 0.909, val_cost 26.8, wall_s 167
+[2026-12-09 20:08:16] base_paper done in 39.5 min
+[2026-12-09 20:08:16] evaluate: ['default', 'oracle_static', 'bayes_opt', 'mro', 'predictor_rule', 'base_paper_seed0', 'base_paper_seed1', 'base_paper_seed2', 'base_paper_seed3', 'base_paper_seed4']
+[2026-12-09 20:36:23] evaluate done in 28.1 min
