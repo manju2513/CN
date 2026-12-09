@@ -216,6 +216,8 @@ def main() -> None:
             "history_xgb": (cache / "ablation_runs", "full_s{}.npz", "xgb"),
             "history_xgb_unweighted": (xr, "history_xgb_none_s{}.npz", "xgb"),
             "history_xgb_full_unweighted": (xr, "history_xgb_full_none_s{}.npz", "xgb"),
+            "history_xgb_origin": (xr, "history_xgb_full_origin_balanced_s{}.npz", "xgb"),
+            "history_xgb_origin_unweighted": (xr, "history_xgb_full_origin_none_s{}.npz", "xgb"),
             "history_xgb_smote": (xr, "history_xgb_smote_s{}.npz", "xgb"),
             **{a: (cache / "seq_runs", f"wce_{a}_s{{}}.npz", "seq") for a in ("gru", "lstm", "tcn", "transformer")},
             "gru_focal": (cache / "seq_runs", "focal_gru_s{}.npz", "seq")}
@@ -226,6 +228,8 @@ def main() -> None:
              "history_xgb": "History-feature XGBoost, class weights (M4 final)",
              "history_xgb_unweighted": "History-feature XGBoost, no re-balancing (M2 features)",
              "history_xgb_full_unweighted": "History-feature XGBoost, no re-balancing (shipped)",
+             "history_xgb_origin": "History-feature XGBoost, class weights + LTM attempt origin",
+             "history_xgb_origin_unweighted": "History-feature XGBoost, no re-balancing + LTM attempt origin",
              "history_xgb_smote": "History-feature XGBoost, SMOTE", "gru": "GRU", "lstm": "LSTM", "tcn": "TCN",
              "transformer": "Transformer", "gru_focal": "GRU, focal loss"}
     rows, store = [], {}

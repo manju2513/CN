@@ -185,7 +185,8 @@ def main() -> None:
                                                               f"best seq {seq.macro_f1.max():.3f} vs {h.macro_f1:.3f}")
         cand = ct.drop(index=[m for m in ("majority", "best_constant") if m in ct.index])
         r["Natural class mix + calibration gives the lowest cost"] = (
-            cand.cost_bayes.idxmin() in ("history_xgb_unweighted", "gru_focal"),
+            cand.cost_bayes.idxmin() in ("history_xgb_unweighted", "history_xgb_full_unweighted",
+                                         "history_xgb_origin_unweighted", "gru_focal"),
             f"lowest: {cand.cost_bayes.idxmin()} {cand.cost_bayes.min():.3f}")
         r["Natural class mix gives the best macro PR-AUC"] = (
             cand.macro_pr_auc.idxmax() in ("history_xgb_unweighted", "gru_focal"),

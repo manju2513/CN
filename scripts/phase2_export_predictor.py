@@ -24,7 +24,7 @@ from phase2.metrics import cost_matrix, evaluate
 from phase2.splits import main_split
 from phase2.tabular import as_matrix, fit_xgb
 
-from phase2_ablations import speed_heading
+from phase2_origin_feature import full_features
 
 OUT = ROOT / "models" / "phase2_predictor"
 
@@ -36,6 +36,8 @@ def main() -> None:
     ap.add_argument("--weighting", choices=["balanced", "none"], default="none",
                     help="class weighting for training and early stopping (default: none, the natural class mix; "
                          "chosen in the Phase 2 revision for better probabilities at equal cost)")
+    ap.add_argument("--origin-feature", action="store_true",
+                    help="add the ctx__ltm_kept input (attempt opened automatically after an LTM switch)")
     a = ap.parse_args()
     out_dir = ROOT / a.out if a.out else OUT
     cfg = load_phase2_config(a.config)
@@ -46,8 +48,7 @@ def main() -> None:
     assert (f.index == s.sample_key).all()
     tuned = json.loads((ROOT / cfg.output_dir / "m2" / "tuned_hyperparameters.json").read_text())
     params = tuned["history_xgb"]["params"]
-    X = pd.concat([f[[c for c in f.columns if c.startswith("hist__")]], speed_heading(s),
-                   f[[c for c in f.columns if c.startswith("ctx__")]]], axis=1)
+    X = full_features(s, f, with_origin=a.origin_feature)
     y = s.y.to_numpy()
     sp = main_split(s, cfg, 0).to_numpy()
     tr, va, te = sp == "train", sp == "val", sp == "test"
@@ -110,6 +111,7 @@ def main() -> None:
     ctx["target_col"] = target_position(C, st.target.to_numpy())
     ctx["time_since_ho_s"] = f.loc[st.sample_key, "hist__time_since_ho_s"].to_numpy()
     ctx["n_ho_last_T"] = f.loc[st.sample_key, "hist__n_ho_last_T"].to_numpy()
+    ctx["attempt_origin"] = st.attempt_origin.fillna("trigger").to_numpy() if "attempt_origin" in st else "trigger"
     got = p.predict_proba(W, ctx)
     err = float(np.abs(got - ref_test).max())
     one = p.predict_proba(W[0], ctx.iloc[0].to_dict())

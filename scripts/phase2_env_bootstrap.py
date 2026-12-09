@@ -32,6 +32,8 @@ MODELS = {  # name in the comparison table -> (cache folder, file pattern, kind)
     "history_xgb": ("ablation_runs", "full_s{}.npz", "xgb"),
     "history_xgb_unweighted": ("xgb_runs", "history_xgb_none_s{}.npz", "xgb"),
     "history_xgb_full_unweighted": ("xgb_runs", "history_xgb_full_none_s{}.npz", "xgb"),
+    "history_xgb_origin": ("xgb_runs", "history_xgb_full_origin_balanced_s{}.npz", "xgb"),
+    "history_xgb_origin_unweighted": ("xgb_runs", "history_xgb_full_origin_none_s{}.npz", "xgb"),
     "history_xgb_smote": ("xgb_runs", "history_xgb_smote_s{}.npz", "xgb"),
     "gru": ("seq_runs", "wce_gru_s{}.npz", "seq"),
     "lstm": ("seq_runs", "wce_lstm_s{}.npz", "seq"),
@@ -42,7 +44,8 @@ MODELS = {  # name in the comparison table -> (cache folder, file pattern, kind)
 # (a, b): report a - b. Higher is better for macro-F1 / PR-AUC, lower is better for cost.
 PAIRS = [("history_xgb", "snapshot_xgb"), ("history_xgb", "gru"), ("history_xgb_unweighted", "history_xgb"),
          ("gru", "snapshot_xgb"), ("history_xgb_full_unweighted", "history_xgb"),
-         ("history_xgb_full_unweighted", "history_xgb_unweighted"), ("history_xgb_full_unweighted", "snapshot_xgb")]
+         ("history_xgb_full_unweighted", "history_xgb_unweighted"), ("history_xgb_full_unweighted", "snapshot_xgb"),
+         ("history_xgb_origin", "history_xgb"), ("history_xgb_origin_unweighted", "history_xgb_full_unweighted")]
 METRICS = ["macro_f1", "macro_pr_auc", "cost_bayes"]
 
 

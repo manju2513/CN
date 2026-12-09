@@ -99,8 +99,25 @@ Full tables: `results/phase2_v2/taskb/tables.md`.
   * PR-AUC 0.361 (history XGB) vs 0.337 (snapshot), against a chance level of 0.081 (4.5×).
   * At the validation-chosen threshold, recall is 0.36 at precision 0.42.
   * Recall drops from 0.51 for failures 0.5–1 s ahead to 0.21 for failures 1.5–2 s ahead.
-* Pre-T310 at H ≤ 1 s the alarm almost never fires (recall ≤ 0.02), because the threshold is tuned on all
-  snapshots, where T310 dominates.
+* **Threshold for warning before T310** (Phase 2 revision; `results/phase2_v2/taskb/pre_t310.md`). With the
+  threshold tuned on all snapshots, where T310 dominates, the alarm almost never fired before T310 at H ≤ 1 s
+  (recall ≤ 0.02). Tuning it on pre-T310 validation snapshots instead fixes that. One threshold applies to every
+  snapshot, so no T310 state is needed at run time. History XGB, pre-T310 test snapshots:
+
+  | H | threshold tuned on | precision | recall | F1 | alarms (share of all snapshots) |
+  |---|---|---|---|---|---|
+  | 2 s | all snapshots | 0.42 | 0.36 | 0.386 | – |
+  | 2 s | **pre-T310 snapshots** | 0.34 | **0.58** | **0.426** | 25 % |
+  | 1 s | all snapshots | 0.07 | 0.02 | 0.030 | – |
+  | 1 s | **pre-T310 snapshots** | 0.06 | **0.29** | **0.091** | 15 % |
+
+  * At H = 2 s the alarm now catches 0.69 of failures 1–1.5 s ahead and 0.41 of those 1.5–2 s ahead.
+  * At H ≤ 1 s precision stays at 4–8 %: only 0.1–0.5 % of pre-T310 snapshots fail that soon, and PR-AUC is
+    0.03–0.06. Near-term failures that have not yet started are barely predictable from these measurements.
+  * On all snapshots the lower threshold raises recall (H = 2 s: 0.70 → 0.81) and lowers precision
+    (0.62 → 0.52).
+  * Models trained only on pre-T310 snapshots add nothing worth having: pre-T310 PR-AUC 0.365 vs 0.361 at
+    H = 2 s, and much worse once T310 runs (PR-AUC 0.30 vs 0.90 at H = 0.5 s). The fix is the threshold.
 
 ## Surprises
 
@@ -120,7 +137,16 @@ Full tables: `results/phase2_v2/taskb/tables.md`.
      unweighted one.
 4. **Attempts opened automatically after an LTM switch are hard.** They are 9 % of test rows; history XGB scores
    macro-F1 0.206 on them vs 0.309 on trigger-opened LTM attempts. Leaving them out changes the overall score by
-   at most +0.004. Their origin is not yet a model input.
+   at most +0.004.
+   * Adding their origin as an input (`ctx__ltm_kept`, Phase 2 revision; `results/phase2_v2/m4/origin_feature.md`)
+     changes nothing: every metric on every subset stays within the CI (shipped model on these attempts: cost
+     0.775 → 0.772 ± 0.019). Paired over resampled test environments, the shipped model's overall cost changes
+     by +0.0006 (−0.0009 to +0.0020); the class-weighted model gains a consistent but negligible −0.0017
+     (−0.0032 to −0.0001, 0.3 %).
+   * The model already knows the origin: every such attempt has "time since last handover" = 0.01 s, and no
+     trigger-opened LTM attempt is below 0.2 s. They are hard because the UE has just switched cell (little
+     post-switch history, 16 % PING_PONG), not because the model cannot tell them apart. The input is not
+     shipped.
 
 ## Limitations
 
@@ -129,7 +155,8 @@ Full tables: `results/phase2_v2/taskb/tables.md`.
   handover failures because T_store = 1 s and T310 = 1 s.
 * **Hyper-parameters were tuned once on seed 0.** Neither CI covers that choice.
 * **No transfer to unseen mechanisms.** The model does not extrapolate to a mechanism it has not seen.
-* **Task B coverage.** Task B is LTM only at ISD 150 m, and its alarm threshold is tuned on all snapshots.
+* **Task B coverage.** Task B is LTM only at ISD 150 m. Its main tables (`taskb/tables.md`) use the threshold
+  tuned on all snapshots; the pre-T310 operating point is in `taskb/pre_t310.md`.
 * **TOO_LATE coverage split is not informative.** Every v2 TOO_LATE is classed AVOIDABLE, because the rule
   (`sim_v2/hosim/labeling.py`) takes the best of all cells against Qout, which a dense grid always meets.
 * **Spec values to verify.** `ASSUMPTIONS.md` and `config/default.yaml` still carry TODO-VERIFY items,
@@ -152,7 +179,8 @@ Deliverables are in `results/phase2_v2/`:
 * `per_class.png`, `confusion_matrices.png`, `reliability.png`, `window_ablation.png`
 * `generalization_table.{csv,md}`
 * `m4/env_bootstrap.{csv,md}`, `m4/env_bootstrap_deltas.csv`
-* `taskb/`
+* `m4/origin_feature.{csv,md}` (LTM attempt origin as an input)
+* `taskb/` (`pre_t310.{csv,md}`: threshold and models for warning before T310)
 * `V1_VS_V2.md`
 * the per-milestone folders `m1`–`m4`
 

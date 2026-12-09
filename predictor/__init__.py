@@ -20,6 +20,8 @@ context: a dict (one sample) or a list of dicts / a pandas DataFrame (batch) wit
                      parameters of other mechanisms may be omitted (treated as 0, as in training)
   time_since_ho_s    optional: time since the UE's last handover execution (default: cap = no recent handover)
   n_ho_last_T        optional: handover executions in the last T s (default 0)
+  attempt_origin     optional: "trigger" (default; opened by a measurement event) or "ltm_kept_candidates"
+                     (opened automatically after an LTM switch); used only by models with the ctx__ltm_kept input
 Requires numpy and xgboost only.
 """
 
@@ -150,6 +152,8 @@ class Predictor:
             elif name.startswith("ctx__p_"):
                 key = name[len("ctx__"):]
                 X[:, j] = [_num(c.get(key)) for c in ctx]
+            elif name == "ctx__ltm_kept":
+                X[:, j] = [float(c.get("attempt_origin") == "ltm_kept_candidates") for c in ctx]
             else:
                 raise KeyError(f"no input for feature {name}")
         return X

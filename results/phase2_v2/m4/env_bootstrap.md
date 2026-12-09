@@ -8,6 +8,8 @@ Test split: 26125 attempts from 42 environments (simulator seeds). 2000 resample
 | History-feature XGBoost, class weights (M4 final) | 0.391 | 0.368–0.414 | ± 0.003 | 0.417 | 0.392–0.440 | ± 0.004 | 0.548 | 0.511–0.583 | ± 0.002 |
 | History-feature XGBoost, no re-balancing (M2 features) | 0.344 | 0.315–0.368 | ± 0.009 | 0.433 | 0.405–0.458 | ± 0.003 | 0.547 | 0.509–0.583 | ± 0.003 |
 | History-feature XGBoost, no re-balancing (shipped) | 0.344 | 0.314–0.368 | ± 0.004 | 0.435 | 0.406–0.460 | ± 0.002 | 0.539 | 0.502–0.573 | ± 0.002 |
+| History-feature XGBoost, class weights + LTM attempt origin | 0.391 | 0.367–0.414 | ± 0.003 | 0.417 | 0.392–0.439 | ± 0.003 | 0.546 | 0.509–0.581 | ± 0.003 |
+| History-feature XGBoost, no re-balancing + LTM attempt origin | 0.344 | 0.314–0.370 | ± 0.004 | 0.436 | 0.406–0.461 | ± 0.003 | 0.539 | 0.503–0.574 | ± 0.002 |
 | History-feature XGBoost, SMOTE | 0.390 | 0.368–0.408 | ± 0.003 | 0.402 | 0.380–0.421 | ± 0.002 | 0.561 | 0.521–0.598 | ± 0.002 |
 | GRU | 0.357 | 0.335–0.374 | ± 0.005 | 0.411 | 0.384–0.435 | ± 0.008 | 0.549 | 0.514–0.583 | ± 0.005 |
 | LSTM | 0.357 | 0.335–0.374 | ± 0.005 | 0.408 | 0.381–0.431 | ± 0.007 | 0.549 | 0.514–0.581 | ± 0.005 |
@@ -42,3 +44,9 @@ Test split: 26125 attempts from 42 environments (simulator seeds). 2000 resample
 | history_xgb_full_unweighted | snapshot_xgb | macro_f1 | -0.0216 | -0.0402 to -0.0056 | 0.1 % |
 | history_xgb_full_unweighted | snapshot_xgb | macro_pr_auc | +0.0337 | +0.0229 to +0.0438 | 100.0 % |
 | history_xgb_full_unweighted | snapshot_xgb | cost_bayes | -0.0159 | -0.0214 to -0.0104 | 100.0 % |
+| history_xgb_origin | history_xgb | macro_f1 | -0.0004 | -0.0018 to +0.0010 | 28.9 % |
+| history_xgb_origin | history_xgb | macro_pr_auc | -0.0003 | -0.0013 to +0.0007 | 29.5 % |
+| history_xgb_origin | history_xgb | cost_bayes | -0.0017 | -0.0032 to -0.0001 | 98.1 % |
+| history_xgb_origin_unweighted | history_xgb_full_unweighted | macro_f1 | +0.0005 | -0.0024 to +0.0034 | 64.1 % |
+| history_xgb_origin_unweighted | history_xgb_full_unweighted | macro_pr_auc | +0.0006 | -0.0008 to +0.0016 | 79.7 % |
+| history_xgb_origin_unweighted | history_xgb_full_unweighted | cost_bayes | +0.0006 | -0.0009 to +0.0020 | 20.5 % |
