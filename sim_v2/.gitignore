@@ -4,3 +4,7 @@ results_v2/dataset_randomized/
 results_v2/p2_*/
 results_v2/**/data/
 results_v2/**/*.npz
+# fix-5 relabel replay: per-dataset tables are reproducible (scripts/relabel_avoidability.py); summaries are committed
+results_v2/avoidability/*_attempts.csv
+results_v2/avoidability/p2_*_rlfs.csv
+results_v2/avoidability/dataset*_rlfs.csv

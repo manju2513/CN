@@ -157,8 +157,13 @@ Full tables: `results/phase2_v2/taskb/tables.md`.
 * **No transfer to unseen mechanisms.** The model does not extrapolate to a mechanism it has not seen.
 * **Task B coverage.** Task B is LTM only at ISD 150 m. Its main tables (`taskb/tables.md`) use the threshold
   tuned on all snapshots; the pre-T310 operating point is in `taskb/pre_t310.md`.
-* **TOO_LATE coverage split is not informative.** Every v2 TOO_LATE is classed AVOIDABLE, because the rule
-  (`sim_v2/hosim/labeling.py`) takes the best of all cells against Qout, which a dense grid always meets.
+* **Almost every TOO_LATE is avoidable, even under a strict rule.** The original coverage rule classed all of
+  them AVOIDABLE because it took the best of all cells against Qout. Fix 5 (2026-12-09) re-checked this with
+  other cells only, Qin, and a deadline at T310 start − preparation (relabel-only replay of every Phase 2
+  episode; all 180k attempt labels reproduced exactly). 96–97 % stay AVOIDABLE, ~3 % are LATE_ONSET, none are
+  coverage holes. The target had been usable for the configured TTT + preparation before T310 start in 59 % (A3),
+  40 % (CHO) and 68 % (LTM) of the avoidable cases; the rest needed a faster trigger. For Phase 3 this means the
+  failures are a decision-timing problem, not a coverage problem (`sim_v2/results_v2/avoidability/summary.md`).
 * **Spec values to verify.** `ASSUMPTIONS.md` and `config/default.yaml` still carry TODO-VERIFY items,
   including Qout/Qin, T310 and the HOF threshold, which set the labels.
 

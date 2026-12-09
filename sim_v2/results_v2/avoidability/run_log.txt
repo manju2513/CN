@@ -1,0 +1,15 @@
+dataset_randomized: 12 episodes, 9836 attempts checked, missing 0, label mismatch 0, old-coverage mismatch 0 (91 s)
+p2_isd150_default: 90 episodes, 71164 attempts checked, missing 0, label mismatch 0, old-coverage mismatch 0 (509 s)
+p2_isd150_rand: 90 episodes, 61628 attempts checked, missing 0, label mismatch 0, old-coverage mismatch 0 (836 s)
+p2_isd100_default: 15 episodes, 12372 attempts checked, missing 0, label mismatch 0, old-coverage mismatch 0 (899 s)
+p2_isd100_rand: 15 episodes, 11693 attempts checked, missing 0, label mismatch 0, old-coverage mismatch 0 (961 s)
+p2_isd200_default: 15 episodes, 12545 attempts checked, missing 0, label mismatch 0, old-coverage mismatch 0 (1028 s)
+p2_isd200_rand: 15 episodes, 10932 attempts checked, missing 0, label mismatch 0, old-coverage mismatch 0 (1093 s)
+           dataset  episodes  attempts_in_index  missing_in_replay  label_mismatch  old_coverage_mismatch  rlfs
+dataset_randomized        12               9836                  0               0                      0  2502
+ p2_isd150_default        90              71164                  0               0                      0 16212
+    p2_isd150_rand        90              61628                  0               0                      0 23060
+ p2_isd100_default        15              12372                  0               0                      0  3169
+    p2_isd100_rand        15              11693                  0               0                      0  3910
+ p2_isd200_default        15              12545                  0               0                      0  2601
+    p2_isd200_rand        15              10932                  0               0                      0  3241

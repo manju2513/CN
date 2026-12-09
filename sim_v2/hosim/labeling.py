@@ -39,6 +39,10 @@ RLF table (every RLF event):
     AVOIDABLE    the best cell's average over the window was >= Qout: a timely handover to it
                  would have kept the UE in sync
     MARGINAL     in between (a usable cell existed only part of the time)
+  NOTE [sim-v2b]: on dense grids this rule classes every TOO_LATE as AVOIDABLE (the best of all cells, serving
+  included, against Qout, averaged in linear units), so it carries no information. avoidability() below is the
+  stricter rule: other cells only, Qin, and a deadline set by when the source can still deliver a command.
+  Both are kept; coverage_class only for comparison with earlier results.
   trigger_lateness_s on TOO_LATE attempts: attempt trigger time - T310 start. > 0 means the
   handover was triggered only after the source link had already gone out of sync.
   label_mro_failures(): failure events (RLF and HOF) classed per TS 38.300 §15.5.2.2 MRO,
@@ -80,13 +84,80 @@ def coverage_class(best_max_dB: float, best_mean_dB: float, qout_dB: float) -> s
     return "MARGINAL"
 
 
+AVOIDABILITY_CLASSES = ["AVOIDABLE", "LATE_ONSET", "MARGINAL", "UNAVOIDABLE", "UNKNOWN"]
+
+
+def avoidability(sinr_dB: np.ndarray, t_rel_s: np.ndarray, serving: int, t310_s: float, prep_s: float,
+                 exec_s: float, usable_dB: float, qout_dB: float) -> dict:
+    """[sim-v2b] Could a timely handover have prevented this RLF?
+
+    sinr_dB: (T, cells) RLM-style averaged SINR of every cell as if it were serving, oldest first, the last row
+    at the RLF; t_rel_s: (T,) time of each row relative to the RLF (<= 0). The failing serving cell is excluded.
+    Times: T310 start t0 = -t310_s. A handover command needs the source in sync, so the latest decision is
+    t0 - prep_s, and the handover ends at t0 + exec_s.
+
+      AVOIDABLE    some other cell stays >= usable_dB over the whole window [t0 - prep_s, t0 + exec_s]
+      LATE_ONSET   not AVOIDABLE, but some other cell is >= usable_dB for exec_s without a break inside
+                   (t0 - prep_s, RLF]: a target appeared only after the source could no longer deliver a command
+      MARGINAL     neither, but some other cell reached qout_dB inside [t0 - prep_s, RLF]
+      UNAVOIDABLE  no other cell reached qout_dB inside [t0 - prep_s, RLF]
+
+    Also returns avail_s: for AVOIDABLE, how long before t0 the chosen cell had been usable without a break
+    (so a handover could have been triggered that much earlier; compare with TTT + preparation), capped by
+    the history length; the chosen cell is the one usable for longest. NaN otherwise."""
+    S = np.asarray(sinr_dB, float)
+    t = np.asarray(t_rel_s, float)
+    out = {"avoidability": "UNKNOWN", "avail_s": np.nan, "avoid_cell": -1}
+    if S.ndim != 2 or len(t) != len(S) or not len(t):
+        return out
+    S = S.copy()
+    if 0 <= serving < S.shape[1]:
+        S[:, serving] = -np.inf
+    eps = 1e-9
+    t0 = -float(t310_s)
+    dec = t0 - float(prep_s)
+    if t[0] > dec + eps:                                   # history does not reach back to the decision deadline
+        return out
+    usable = np.isfinite(S) & (S >= usable_dB)
+    win = (t >= dec - eps) & (t <= t0 + float(exec_s) + eps)
+    ok = usable[win].all(axis=0)
+    if ok.any():
+        # run of usable steps ending at the deadline, counted back from the window start
+        before = t < dec - eps
+        best, best_cell = 0.0, -1
+        for c in np.flatnonzero(ok):
+            u = usable[before, c][::-1]
+            run = int(np.argmin(u)) if not u.all() else len(u)
+            span = (dec - t[before][::-1][run - 1]) if run else 0.0
+            if span > best or best_cell < 0:
+                best, best_cell = span, int(c)
+        out.update(avoidability="AVOIDABLE", avail_s=float(best + float(prep_s)), avoid_cell=best_cell)
+        return out
+    after = t > dec + eps
+    need = max(1, int(round(float(exec_s) / max(np.median(np.diff(t)) if len(t) > 1 else 1.0, 1e-9))))
+    ua = usable[after]
+    for c in range(S.shape[1]):
+        run = 0
+        for v in ua[:, c]:
+            run = run + 1 if v else 0
+            if run >= need:
+                out.update(avoidability="LATE_ONSET", avoid_cell=int(c))
+                return out
+    span = t >= dec - eps
+    reach = np.isfinite(S[span]) & (S[span] >= qout_dB)
+    out["avoidability"] = "MARGINAL" if reach.any() else "UNAVOIDABLE"
+    return out
+
+
 def _rlf_extra(r, qout_dB: float) -> dict:
     def f(k):
         v = r.get(k, np.nan) if hasattr(r, "get") else np.nan
         return float(v) if v is not None else np.nan
     bm, be, ts = f("best_sinr_max_dB"), f("best_sinr_mean_dB"), f("t310_start_s")
+    av = r.get("avoidability", "") if hasattr(r, "get") else ""
     return dict(best_sinr_max_dB=bm, best_sinr_mean_dB=be, t310_start_s=ts,
-                coverage=coverage_class(bm, be, qout_dB))
+                coverage=coverage_class(bm, be, qout_dB),
+                avoidability=av if isinstance(av, str) else "", avail_s=f("avail_s"))
 
 
 def label_attempts(events: pd.DataFrame, t_store_s: float, t_pp_s: float, t_end_s: float,
@@ -94,7 +165,8 @@ def label_attempts(events: pd.DataFrame, t_store_s: float, t_pp_s: float, t_end_
     """Label every attempt in `events` (or only `attempt_ids`) with the events known up to t_end_s.
     Any label other than UNRESOLVED is final: later events cannot change it."""
     cols = ["attempt_id", "ue", "t_trigger_s", "source", "target", "mechanism", "label", "t_end_s",
-            "executed", "hof", "reest_cell", "rlf_coverage_class", "trigger_lateness_s", "origin"]
+            "executed", "hof", "reest_cell", "rlf_coverage_class", "trigger_lateness_s", "origin",
+            "rlf_avoidability", "rlf_avail_s"]
     if events.empty or not (events.event == "ATTEMPT").any():
         return pd.DataFrame(columns=cols)
     ev = events.reset_index(drop=True)
@@ -109,7 +181,7 @@ def label_attempts(events: pd.DataFrame, t_store_s: float, t_pp_s: float, t_end_
         mine = g[g.attempt_id == aid]
         rec = dict(attempt_id=aid, ue=ue, t_trigger_s=a.t_s, source=src, target=tgt, mechanism=a.mechanism,
                    label="UNRESOLVED", t_end_s=np.nan, executed=False, hof=False, reest_cell=-1,
-                   rlf_coverage_class="", trigger_lateness_s=np.nan,
+                   rlf_coverage_class="", trigger_lateness_s=np.nan, rlf_avoidability="", rlf_avail_s=np.nan,
                    origin=(a.get("origin", "trigger") if isinstance(a.get("origin", "trigger"), str) else "trigger"))
         rlf = mine[mine.event == "RLF"]
         hof = mine[mine.event == "HOF"]
@@ -130,6 +202,7 @@ def label_attempts(events: pd.DataFrame, t_store_s: float, t_pp_s: float, t_end_
             rec.update(t_end_s=r.t_s, reest_cell=int(r.reest_cell))
             x = _rlf_extra(r, qout_dB)
             rec["rlf_coverage_class"] = x["coverage"]
+            rec["rlf_avoidability"], rec["rlf_avail_s"] = x["avoidability"], x["avail_s"]
             rec["trigger_lateness_s"] = float(a.t_s) - x["t310_start_s"]
             if post_ho:
                 rec["label"] = "PREV_HO_FAILURE"
@@ -163,7 +236,7 @@ def label_attempts(events: pd.DataFrame, t_store_s: float, t_pp_s: float, t_end_
 
 def label_rlfs(events: pd.DataFrame, t_store_s: float, qout_dB: float = -8.0) -> pd.DataFrame:
     cols = ["ue", "t_s", "cell", "reest_cell", "attempt_id", "label", "attributed_attempt",
-            "coverage_class", "best_sinr_max_dB", "best_sinr_mean_dB"]
+            "coverage_class", "best_sinr_max_dB", "best_sinr_mean_dB", "avoidability", "avail_s"]
     if events.empty or not (events.event == "RLF").any():
         return pd.DataFrame(columns=cols)
     out = []
@@ -176,7 +249,7 @@ def label_rlfs(events: pd.DataFrame, t_store_s: float, qout_dB: float = -8.0) ->
                    attempt_id=int(r.attempt_id), attributed_attempt=-1)
         x = _rlf_extra(r, qout_dB)
         rec.update(coverage_class=x["coverage"], best_sinr_max_dB=x["best_sinr_max_dB"],
-                   best_sinr_mean_dB=x["best_sinr_mean_dB"])
+                   best_sinr_mean_dB=x["best_sinr_mean_dB"], avoidability=x["avoidability"], avail_s=x["avail_s"])
         if (last is not None and last.event == "HO_COMPLETE" and int(last.target) == int(r.source)
                 and r.t_s - last.t_s <= t_store_s + 1e-9):
             rec.update(label="POST_HO", attributed_attempt=int(last.attempt_id))

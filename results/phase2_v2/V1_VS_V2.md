@@ -25,7 +25,7 @@ Phase 2 samples rise from 139,567 to 148,098.
 
 **v2-only findings.**
 - Attempts opened automatically after an LTM switch (`ltm_kept_candidates`) are 9 % of the test rows. They are harder to predict (history XGB macro-F1 0.206 vs 0.309 on trigger-opened LTM attempts). Removing them changes overall macro-F1 by at most +0.004, so they do not drive the main results.
-- Every TOO_LATE in v2 is classed AVOIDABLE (100 % in every mechanism; no MARGINAL or UNAVOIDABLE). On these dense grids (ISD 100–200 m) a usable cell is always present. The three-way split therefore carries no information here. This is reported as observed, not tuned.
+- Every TOO_LATE in v2 is classed AVOIDABLE by the original rule (100 % in every mechanism). That rule takes the best of all cells, serving included, against Qout, which a dense grid always meets, so it carries no information. **Fix 5 (2026-12-09)** replaced it for analysis with a stricter rule (other cells only, Qin, deadline = T310 start − preparation; `sim_v2/results_v2/avoidability/summary.md`). The result stands: 96–97 % of TOO_LATE are still AVOIDABLE, 3 % LATE_ONSET (the target appeared only after the source was out of sync), no MARGINAL or UNAVOIDABLE. What the stricter rule adds is timing: the target had been usable for the episode's TTT + preparation before T310 start in 59 % (A3), 40 % (CHO) and 68 % (LTM) of AVOIDABLE TOO_LATE; the rest needed a faster trigger. This is reported as observed, not tuned.
 
 **Display-label note.** The row "Majority class (TOO_LATE)" below is the name the report script used when these tables were made. In v2 the majority-class baseline actually predicts SUCCESS (its F1 is 0.716 on SUCCESS). Fixed in the Phase 2 revision (2026-12-09): `comparison_table.md` now names the class the baseline predicts and adds the lowest-cost constant (always TOO_LATE, cost 0.687 in v2), which is the fair cost reference.
 
@@ -264,3 +264,5 @@ AVOIDABLE: the best cell's 200 ms-averaged SINR stayed >= Qout over [T310 start 
 | a3 | 14,938 | 14,938 (100.0 %) | 0 (0.0 %) | 0 (0.0 %) | 0 | 3.70 | 3.70 |
 | cho | 15,540 | 15,540 (100.0 %) | 0 (0.0 %) | 0 (0.0 %) | 0 | 3.85 | 3.85 |
 | ltm | 17,660 | 17,660 (100.0 %) | 0 (0.0 %) | 0 (0.0 %) | 0 | 4.38 | 4.38 |
+
+Stricter rule (fix 5, sim-v2b): `sim_v2/results_v2/avoidability/summary.md`. Counts there are slightly lower (47,321 TOO_LATE) because they exclude the `dataset` / `dataset_randomized` folders.

@@ -107,6 +107,9 @@ like radio link monitoring (200 ms, linear). Take the best cell at each instant.
 * MARGINAL: in between.
 
 Result: **avoidable 100 %** in all 342 runs (marginal 0.02 per UE-minute in one variant, unavoidable 0).
+Update (sim-v2b, 2026-12-09): this rule is too lenient on dense grids (best of all cells, serving included,
+against Qout). A stricter rule (`hosim/labeling.py: avoidability`; other cells, Qin, decision deadline) on the
+Phase 2 datasets gives 96–97 % AVOIDABLE, ~3 % LATE_ONSET, 0 UNAVOIDABLE: `results_v2/avoidability/summary.md`.
 Caveat: "avoidable" means avoidable by an ideal (oracle) decision; it does not mean any realistic A3 setting
 achieves it. The median trigger lateness of too-late attempts (0.06-0.37 s after T310 start, depending on
 mechanism and setting) shows how much earlier a decision would have to come; that is the opportunity a

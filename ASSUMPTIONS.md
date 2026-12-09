@@ -131,6 +131,7 @@ means a spec table in `hosim/constants.py`.
 | Precedence | Failure > ping-pong > success | assumption |
 | CHO/LTM target | The candidate actually executed | assumption |
 | RLF table | Every RLF event: POST_HO / DURING_ATTEMPT / TOO_LATE_NO_HO / RLF_SAME_CELL | TS 38.300 §15.5.2.2 (too-late without a handover) |
+| RLF avoidability (sim-v2b) | Phase 2 revision (2026-12-09, user-approved fix 5), analysis only (never a model input or label). For each RLF, using the RLM-style 200 ms averaged SINR of every cell other than the failing serving cell: AVOIDABLE if some cell stays >= Qin (-6 dB) from T310 start - preparation delay until T310 start + execution time; LATE_ONSET if not, but a cell is >= Qin for one execution time after that deadline; MARGINAL if some cell reached Qout (-8 dB) after the deadline; else UNAVOIDABLE. The deadline assumes a command needs the source in sync. `avail_s` = how long the target was usable before T310 start (history 2 s, `labeling.avoidability.lookback_s`). Usable level `qin` vs `qout` is a config choice. The SINR criterion is not the RSRP condition the mechanisms evaluate | assumption; Qin/Qout per TS 38.133 §8.1 (SINR mapping TODO-VERIFY) |
 
 ## KPIs
 | Item | Value | Source |

@@ -1,0 +1,7 @@
+params,mechanism,n,AVOIDABLE,LATE_ONSET,MARGINAL,UNKNOWN
+default,a3,7254,96.1,3.9,0.0,0.0
+default,cho,5643,96.0,4.0,0.0,0.0
+default,ltm,8764,97.2,2.7,0.0,0.0
+randomized,a3,7321,97.3,2.7,0.0,0.0
+randomized,cho,9917,96.9,3.1,0.0,0.0
+randomized,ltm,8422,97.1,2.8,0.0,0.1

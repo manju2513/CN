@@ -38,9 +38,10 @@ CHO 310/310, LTM 389/389 attempts with the same time, cells and label; seeds 3 a
 | 5 | `hosim/metrics.py` (docstring L23-29, L84-106) | Per-UE-minute rates for every label, attempts per UE-minute, RLF by coverage class, TOO_LATE by coverage class, median trigger lateness, MRO classes per UE-minute, LTM auto-attempt share. Ratios kept. | reporting |
 | 6 | `hosim/logger.py` (`attach_labels`, L212-244) | Dataset index gains `attempt_coverage`, `attempt_origin`, `rlf_coverage` (existing columns unchanged). | dataset |
 | 7 | `scripts/validate_v2.py`, `scripts/report_v2.py`, `scripts/shadowing_check_v2.py` (new) | Validation runs and tables; outputs go to `results_v2/`. | validation |
+| 8 | `hosim/labeling.py` (`avoidability`, `AVOIDABILITY_CLASSES`), `hosim/simulator.py` (`_av_hist`, `_avoidability`), `config/default.yaml` (`labeling.avoidability`), `tests/test_avoidability.py`, `scripts/relabel_avoidability.py`, `scripts/avoidability_report.py` (all new in sim-v2b, 2026-12-09) | Stricter avoidability class of every RLF, logged next to the old `coverage_class` (kept for comparison; on dense grids it classes every TOO_LATE as AVOIDABLE). Other cells only (failing serving excluded), usable = RLM-averaged SINR >= Qin, deadline = T310 start - preparation: AVOIDABLE / LATE_ONSET / MARGINAL / UNAVOIDABLE, plus `avail_s` (how long the target was usable before T310 start). Read-only: no random numbers, no feedback; a replay reproduced every stored attempt label. Attempt table gains `rlf_avoidability`, `rlf_avail_s`; RLF table gains `avoidability`, `avail_s`. | label (analysis) |
 
 Files **byte-identical** to the original: `channel.py`, `rlf.py`, `measurement.py`, `mobility.py`, `deployment.py`,
-`radio.py`, `procedures/a3.py`, `procedures/cho.py`, `procedures/candidates.py`, `dataset.py`, `env.py`, and all tests.
+`radio.py`, `procedures/a3.py`, `procedures/cho.py`, `procedures/candidates.py`, `dataset.py`, `env.py`, and all original tests (sim-v2b adds `tests/test_avoidability.py`).
 
 ## Deliberately NOT changed (and why)
 

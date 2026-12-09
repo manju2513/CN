@@ -81,6 +81,19 @@ class Simulator:
         self._best_hist = np.full((self._best_len, self.n_ues), np.nan)
         self._best_cell_hist = np.full((self._best_len, self.n_ues), -1)
         self._cov_step = 0
+        # [sim-v2b] per-cell history of the same averaged SINR, kept for lookback + T310, for the avoidability
+        # class of every RLF (labeling.avoidability). Read-only, like the tracker above.
+        av = cfg.labeling.avoidability
+        self._av_usable_dB = float(r[f"sinr_{av.usable_level}_dB"])
+        self._av_len = int(round((float(av.lookback_s) + float(r.t310_ms) / 1000) / self.dt_s)) + 1
+        self._av_hist = np.full((self._av_len, self.n_ues, self.n_cells), np.nan, np.float32)
+        mech_cfg = cfg.handover[mechanism or ho.mechanism]
+        self._av_prep_s = float(mech_cfg.preparation_delay_ms) / 1000
+        if "interruption_ms" in mech_cfg:
+            self._av_exec_s = float(mech_cfg.interruption_ms) / 1000
+        else:                                               # LTM
+            self._av_exec_s = float(mech_cfg.interruption_ms_rach_less if bool(mech_cfg.early_sync)
+                                    else mech_cfg.interruption_ms_with_rach) / 1000
 
         U = self.n_ues
         self.state = np.full(U, CONNECTED)
@@ -177,9 +190,11 @@ class Simulator:
             aid = self.mechanism.on_link_failure(ue)
             cell = self._start_reestablishment(ue, t)
             best_max, best_mean, best_cell = self._coverage_during_failure(ue)
+            av = self._avoidability(ue, src)
             self.log.add(t, ue, "RLF", source=src, attempt_id=aid, reest_cell=cell,
                          t310_start_s=t - float(self.cfg.rlf.t310_ms) / 1000,
-                         best_sinr_max_dB=best_max, best_sinr_mean_dB=best_mean, best_cell=best_cell)
+                         best_sinr_max_dB=best_max, best_sinr_mean_dB=best_mean, best_cell=best_cell,
+                         avoidability=av["avoidability"], avail_s=av["avail_s"], avoid_cell=av["avoid_cell"])
 
         # 5. handover mechanism
         conn = self.connected
@@ -213,7 +228,18 @@ class Simulator:
         k = self._cov_step % self._best_len
         self._best_hist[k] = avg.max(axis=1)
         self._best_cell_hist[k] = avg.argmax(axis=1)
+        self._av_hist[self._cov_step % self._av_len] = avg
         self._cov_step += 1
+
+    def _avoidability(self, ue: int, serving: int) -> dict:
+        """[sim-v2b] Avoidability class of an RLF happening now (see labeling.avoidability)."""
+        from hosim.labeling import avoidability
+        n = min(self._cov_step, self._av_len)
+        rows = (self._cov_step - n + np.arange(n)) % self._av_len
+        t_rel = (np.arange(n) - (n - 1)) * self.dt_s
+        return avoidability(self._av_hist[rows, ue, :], t_rel, serving, float(self.cfg.rlf.t310_ms) / 1000,
+                            self._av_prep_s, self._av_exec_s, self._av_usable_dB,
+                            float(self.cfg.rlf.sinr_qout_dB))
 
     def _coverage_during_failure(self, ue: int) -> tuple[float, float, int]:
         """Max / mean of the best-cell SINR over [T310 start - t_evaluate_out, now], and the cell that

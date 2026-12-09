@@ -152,6 +152,12 @@ mobility:
 labeling:                         # [TS 38.300 §15.5.2.2 MRO]
   t_store_s: 1.0                  # too-early / wrong-cell window after HO completion
   t_pingpong_s: 1.0               # minimum time of stay [TR 36.839]
+  avoidability:                   # [sim-v2b] class of every RLF: could a timely handover have kept the link?
+                                  # Analysis only: never an input to a mechanism or a model. [assumption]
+    usable_level: qin             # a neighbour is usable if its RLM-averaged SINR >= rlf.sinr_<level>_dB
+                                  #   (qin: the UE would be in sync after the handover; qout: only not out of sync)
+    lookback_s: 2.0               # per-cell SINR history kept before T310 start (measures how long a target was
+                                  #   usable before the source went out of sync; >= the largest TTT + preparation)
 
 metrics:
   speed_class_edges_kmh: [0, 10, 45, 90, 1000]  # -> pedestrian / low / medium / high
