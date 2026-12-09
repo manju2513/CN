@@ -62,13 +62,13 @@ class LTMHandover(CandidateMechanism):
             return
         kept[target] = False
         kept[source] = True
-        if kept.sum() > self.max_candidates:            # drop arbitrary extras (old source is kept)
+        if kept.sum() > self.max_candidates_of(ue):            # drop arbitrary extras (old source is kept)
             extra = np.flatnonzero(kept & (np.arange(self.n_cells) != source))
-            kept[extra[: kept.sum() - self.max_candidates]] = False
+            kept[extra[: kept.sum() - self.max_candidates_of(ue)]] = False
         self.prepared[ue] = kept
         if kept.any():
             cands = [int(c) for c in np.flatnonzero(kept)]
-            self.attempt[ue] = self.ctx.new_attempt(t_s, ue, target, cands[0], self.name, self.get_params(target),
+            self.attempt[ue] = self.ctx.new_attempt(t_s, ue, target, cands[0], self.name, self.effective_params(ue, target),
                                                     candidates=cands, origin="ltm_kept_candidates")
 
     def step(self, inp: StepInput) -> list[HoCommand]:
@@ -86,9 +86,9 @@ class LTMHandover(CandidateMechanism):
                 self.ctx.count("l1_reports", int(ue))
             P = self.params
             cond = (self.prepared & conn[:, None]
-                    & (rep > rep[U, serv][:, None] + P["ltm_offset_dB"][serv][:, None]))
+                    & (rep > rep[U, serv][:, None] + self.pv("ltm_offset_dB", serv)[:, None]))
             self.cond_start = np.where(cond, np.where(np.isnan(self.cond_start), inp.t_s, self.cond_start), np.nan)
-            held = cond & (inp.t_s - self.cond_start >= P["ltm_time_to_trigger_ms"][serv][:, None] / 1000 - 1e-9)
+            held = cond & (inp.t_s - self.cond_start >= self.pv("ltm_time_to_trigger_ms", serv)[:, None] / 1000 - 1e-9)
             for ue in np.flatnonzero(held.any(axis=1) & (self.switch_target < 0) & ~self.executing):
                 cand = np.flatnonzero(held[ue])
                 tgt = int(cand[np.argmax(rep[ue, cand])])

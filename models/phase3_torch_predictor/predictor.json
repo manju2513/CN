@@ -1,0 +1,21 @@
+{
+  "source_run": "results/phase2_v2/cache/seq_runs/wce_gru_s0.pt",
+  "arch": "gru",
+  "calibration": {
+    "method": "bias_temperature",
+    "T": 1.0329228348447002,
+    "b": [
+      1.6196273817501587,
+      -0.588993200016109,
+      1.3148318557721608,
+      -2.0751495195500635,
+      -0.27031651795614653
+    ]
+  },
+  "phase2_seed": 0,
+  "val_macro_f1_uncalibrated": 0.3690709865948098,
+  "test_cost_decide": 0.5468325358851674,
+  "roundtrip_max_abs_logit_diff": 0.0,
+  "roundtrip_samples": 2000,
+  "n_params": 23109
+}

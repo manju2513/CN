@@ -42,7 +42,7 @@ from hosim.config import Cfg, load_config
 from hosim.deployment import build_deployment
 from hosim.rng import RngStreams
 from hosim.labeling import label_attempts, label_rlfs
-from hosim.simulator import Simulator
+from hosim.simulator import CONNECTED, Simulator
 from hosim.tuning import ParamSpec, param_specs, snap
 
 KPI_EVENTS = {"too_late": "TOO_LATE", "too_early": "TOO_EARLY", "wrong_cell": "WRONG_CELL",
@@ -232,3 +232,253 @@ class HandoverEnv(gym.Env):
 
 
 gym.register(id="hosim/Handover-v0", entry_point="hosim.env:HandoverEnv")
+
+
+# ======================================================================================================
+# [phase-3] Event-driven decision wrapper: per-UE event-triggered or per-cell periodic decisions.
+# Agent-free like HandoverEnv: it finds decision points, applies the parameters it is given (per-UE
+# overrides or per-cell values, via the mechanism's public setters) and reports what happened. Rewards
+# and credit assignment live in the controller. The simulator's physics and labels are untouched.
+# ======================================================================================================
+
+WATCH_PARAMS = {"a3": ("a3_offset_dB", "hysteresis_dB"), "cho": ("prep_offset_dB", "prep_hysteresis_dB"),
+                "ltm": ("ltm_offset_dB", None)}
+ACC_KEYS = ("interruption_s", "throughput_bit", "measurement_reports", "preparations", "rrc_reconfigurations",
+            "l1_reports", "reserved_cell_s")
+
+
+class EventDecisionEnv:
+    """Run one simulator episode and pause at decision points.
+
+    mode "per_ue_event": a UE needs a decision when its mechanism's entering condition holds with the most
+      permissive offset the controller may choose (`watch_offset_dB`; A3: L3 entering condition with the UE's
+      hysteresis; CHO: the preparation condition; LTM: the L1 switch condition at L1 report instants), on
+      the rising edge and again every `redecide_period_s` while it keeps holding. Only UEs that are connected
+      and have no command / switch in flight are asked. Agent = UE id.
+    mode "per_cell_periodic": every `period_s` every cell gets a decision. Agent = cell id.
+
+    reset(seed) / step(actions) return (requests, events, done):
+      requests  list of dicts, one per agent that must decide now (raw inputs; see _ue_request)
+      events    outcome events since the last call, each with the agent it belongs to:
+                {"type": "defining", "attempt_id", "ue", "agent", "t_s", "kind": "HO_EXEC" | "RLF"}
+                    the event that fixes an attempt's outcome under the parameters then in force
+                {"type": "label", "attempt_id", "label"}            final MRO label of an attempt
+                {"type": "rlf_no_attempt", "ue", "agent", "t_s", "label": "TOO_LATE_NO_HO" | "RLF_SAME_CELL"}
+                (an RLF within T_store of a completed handover into the cell is that handover's outcome and
+                is reported through its attempt label, so it is not repeated here)
+      actions   {agent: {param: value}}; values must be valid (the controller clips them)
+    Decisions are asked for in [warm-up, warm-up + duration_s); then the simulation runs `tail_s` more
+    without decisions so that labels resolve, and done = True. agent_acc() gives cumulative cost counters.
+    """
+
+    def __init__(self, cfg: Cfg, mechanism: str, mode: str, watch_offset_dB: float, duration_s: float,
+                 tail_s: float, redecide_period_s: float = 0.5, period_s: float = 1.0, label_poll_s: float = 0.1,
+                 ho_count_window_s: float = 5.0, time_since_ho_cap_s: float = 10.0,
+                 reset_params_on_handover: bool = False):
+        if mode not in ("per_ue_event", "per_cell_periodic"):
+            raise ValueError(mode)
+        if mode == "per_cell_periodic" and cfg.deployment.layout == "ppp":
+            raise ValueError("per_cell_periodic needs a fixed cell count")
+        self.cfg, self.mech_name, self.mode = cfg, mechanism, mode
+        self.watch_offset_dB = float(watch_offset_dB)
+        self.duration_s, self.tail_s = float(duration_s), float(tail_s)
+        self.redecide_s, self.period_s, self.poll_s = float(redecide_period_s), float(period_s), float(label_poll_s)
+        self.ho_win_s, self.tsh_cap_s = float(ho_count_window_s), float(time_since_ho_cap_s)
+        self.reset_on_ho = bool(reset_params_on_handover)
+        self.t_store, self.t_pp = float(cfg.labeling.t_store_s), float(cfg.labeling.t_pingpong_s)
+        self.k = int(cfg.logging.top_k_neighbours)
+        self.sim: Simulator | None = None
+
+    # ------------------------------------------------------------------ episode
+    def reset(self, seed: int):
+        from hosim.logger import HistoryBuffer
+        self.sim = sim = Simulator(self.cfg, seed=int(seed), mechanism=self.mech_name)
+        self.dt = sim.dt_s
+        U, B = sim.n_ues, sim.n_cells
+        self.n_agents = U if self.mode == "per_ue_event" else B
+        self.hist = HistoryBuffer(int(round(float(self.cfg.logging.history_window_s) / self.dt)), U, B)
+        self._push()
+        self._seen = len(sim.log.rows)
+        self._pending: set[int] = set()
+        self._ho_times: list[list[float]] = [[] for _ in range(U)]
+        self._last_complete = np.full((U, 2), np.nan)        # (t, target) of the last HO_COMPLETE
+        self._prev_cond = np.zeros(U, bool)
+        self._last_dec = np.full(U, -np.inf)
+        self._next_period = float(self.cfg.sim.warmup_s)
+        self._next_poll = 0.0
+        self._acc_prev = self._ue_acc_now()
+        self._cell_acc = np.zeros((B, len(ACC_KEYS)))
+        self.t_dec_end = float(self.cfg.sim.warmup_s) + self.duration_s
+        self.t_end = self.t_dec_end + self.tail_s
+        self.done = False
+        while sim.t_s < float(self.cfg.sim.warmup_s) - 1e-9:     # warm-up: no decisions; events are dropped
+            self._advance()                                      # (HO history is still tracked; labels of
+            self._collect_events()                               #  warm-up attempts belong to no decision)
+        return self._run_until_decision()
+
+    def step(self, actions: dict[int, dict[str, float]]):
+        assert self.sim is not None and not self.done
+        mech = self.sim.mechanism
+        for agent, params in actions.items():
+            if not params:
+                continue
+            if self.mode == "per_ue_event":
+                mech.set_ue_params(int(agent), **params)
+            else:
+                mech.set_params(cells=int(agent), **{k: v for k, v in params.items() if k != "max_candidates"})
+                if "max_candidates" in params:                   # per-cell: applies to the cell's current UEs
+                    for ue in np.flatnonzero(self.sim.serving == int(agent)):
+                        mech.set_ue_max_candidates(int(ue), int(params["max_candidates"]))
+        return self._run_until_decision()
+
+    # ------------------------------------------------------------------ internals
+    def _push(self) -> None:
+        m = self.sim.scene.meas
+        self.hist.push(m.l1_dBm, m.l3_dBm, self.sim.sample.sinr_dB)
+
+    def _advance(self) -> None:
+        self.sim.step()
+        self._push()
+        now = self._ue_acc_now()
+        if self.mode == "per_cell_periodic":
+            np.add.at(self._cell_acc, self.sim.serving, now - self._acc_prev)
+        self._acc_prev = now
+
+    def _ue_acc_now(self) -> np.ndarray:
+        sim = self.sim
+        a, c = sim.acc, sim.ctx.counters
+        z = np.zeros(sim.n_ues)
+        cols = [a.interruption_s + a.outage_s, a.throughput_bit, c.get("measurement_reports", z),
+                c.get("preparations", z), c.get("rrc_reconfigurations", z), c.get("l1_reports", z),
+                sim.mechanism.reserved_cell_s()]
+        return np.stack([np.asarray(x, float) for x in cols], axis=1)
+
+    def agent_acc(self) -> np.ndarray:
+        """(n_agents, len(ACC_KEYS)) cumulative cost counters of every agent."""
+        return self._acc_prev.copy() if self.mode == "per_ue_event" else self._cell_acc.copy()
+
+    def _run_until_decision(self):
+        sim = self.sim
+        events: list[dict] = []
+        while True:
+            if sim.t_s >= self.t_end - 1e-9:
+                events += self._collect_events(final=True)
+                self.done = True
+                return [], events, True
+            self._advance()
+            events += self._collect_events()
+            if sim.t_s < self.t_dec_end - 1e-9:
+                req = self._requests()
+                if req:
+                    return req, events, False
+
+    def _collect_events(self, final: bool = False) -> list[dict]:
+        sim = self.sim
+        rows = sim.log.rows[self._seen:]
+        self._seen = len(sim.log.rows)
+        out = []
+        per_ue = self.mode == "per_ue_event"
+        for r in rows:
+            ue, ev = int(r["ue"]), r["event"]
+            if ev == "ATTEMPT":
+                self._pending.add(int(r["attempt_id"]))
+            elif ev == "HO_EXEC":
+                self._ho_times[ue].append(float(r["t_s"]))
+                out.append({"type": "defining", "attempt_id": int(r["attempt_id"]), "ue": ue, "t_s": r["t_s"],
+                            "kind": "HO_EXEC", "agent": ue if per_ue else int(r["source"])})
+            elif ev == "HO_COMPLETE":
+                self._last_complete[ue] = (r["t_s"], r["target"])
+                if per_ue and self.reset_on_ho:
+                    sim.mechanism.clear_ue_params(ue)
+            elif ev == "REEST":
+                self._last_complete[ue] = (np.nan, np.nan)
+            elif ev == "RLF":
+                agent = ue if per_ue else int(r["source"])
+                tc, tgt = self._last_complete[ue]
+                post_ho = np.isfinite(tc) and int(tgt) == int(r["source"]) and r["t_s"] - tc <= self.t_store + 1e-9
+                if int(r["attempt_id"]) >= 0:
+                    out.append({"type": "defining", "attempt_id": int(r["attempt_id"]), "ue": ue, "t_s": r["t_s"],
+                                "kind": "RLF", "agent": agent})
+                elif not post_ho:
+                    lab = "TOO_LATE_NO_HO" if int(r["reest_cell"]) != int(r["source"]) else "RLF_SAME_CELL"
+                    out.append({"type": "rlf_no_attempt", "ue": ue, "t_s": r["t_s"], "label": lab, "agent": agent})
+        if self._pending and (final or sim.t_s >= self._next_poll - 1e-9):
+            self._next_poll = sim.t_s + self.poll_s
+            lab = label_attempts(sim.log.to_frame(), self.t_store, self.t_pp, sim.t_s, attempt_ids=self._pending)
+            for a in lab.itertuples():
+                if a.label != "UNRESOLVED" or final:
+                    out.append({"type": "label", "attempt_id": int(a.attempt_id), "label": a.label})
+                    self._pending.discard(int(a.attempt_id))
+        return out
+
+    def _watch(self) -> np.ndarray:
+        """(U,) entering condition with the most permissive offset (per_ue_event mode)."""
+        sim, mech = self.sim, self.sim.mechanism
+        U = np.arange(sim.n_ues)
+        serv = sim.serving
+        if self.mech_name == "ltm":
+            k = sim.t_s / mech.report_period_s
+            if abs(k - round(k)) > 1e-6:                         # L1 reports only at report instants
+                return self._prev_cond
+            m = sim.scene.meas.l1_dBm
+            hys = 0.0
+        else:
+            m = sim.scene.meas.l3_dBm
+            hys = mech.pv(WATCH_PARAMS[self.mech_name][1], serv)[:, None]
+        nb = m.copy()
+        nb[U, serv] = -np.inf
+        return (nb - hys > m[U, serv][:, None] + self.watch_offset_dB).any(axis=1)
+
+    def _eligible(self) -> np.ndarray:
+        sim, mech = self.sim, self.sim.mechanism
+        ok = sim.state == CONNECTED
+        if self.mech_name == "a3":
+            ok &= mech.pending_attempt < 0
+        elif self.mech_name == "ltm":
+            ok &= (mech.switch_target < 0) & ~mech.executing
+        else:
+            ok &= ~mech.executing
+        return ok
+
+    def _requests(self) -> list[dict]:
+        sim = self.sim
+        t = sim.t_s
+        if self.mode == "per_cell_periodic":
+            if t < self._next_period - 1e-9:
+                return []
+            self._next_period = round(t + self.period_s, 9)
+            conn = sim.state == CONNECTED
+            out = []
+            for c in range(sim.n_cells):
+                ues = np.flatnonzero(conn & (sim.serving == c))
+                out.append({"agent": c, "cell": c, "t_s": t, "mechanism": self.mech_name,
+                            "params": sim.mechanism.get_params(c), "n_ues_cell": int(len(ues)),
+                            "n_ues": int(sim.n_ues), "ues": [self._ue_request(int(u)) for u in ues]})
+            return out
+        cond = self._watch() & self._eligible()
+        trig = cond & (~self._prev_cond | (t - self._last_dec >= self.redecide_s - 1e-9))
+        self._prev_cond = cond
+        self._last_dec[trig] = t
+        return [self._ue_request(int(u)) for u in np.flatnonzero(trig)]
+
+    def _ue_request(self, ue: int) -> dict:
+        """Raw decision inputs of one UE: the Phase 2 window format plus context."""
+        sim = self.sim
+        serving = int(sim.serving[ue])
+        l3 = sim.scene.meas.l3_dBm[ue]
+        order = np.argsort(-l3)
+        cells = np.concatenate([[serving], order[order != serving][: self.k]]).astype(int)
+        hts = self._ho_times[ue]
+        t = sim.t_s
+        mob = sim.scene.mobility
+        return {"agent": ue if self.mode == "per_ue_event" else serving, "ue": ue, "t_s": t,
+                "mechanism": self.mech_name, "serving": serving, "cells": cells,
+                "window": self.hist.window(ue, cells), "speed_kmh": float(mob.speed_kmh[ue]),
+                "heading_rad": float(mob.heading[ue]),
+                "time_since_ho_s": float(min(t - hts[-1], self.tsh_cap_s)) if hts else self.tsh_cap_s,
+                "n_ho_window": int(sum(t - h <= self.ho_win_s + 1e-9 for h in hts)),
+                "params": sim.mechanism.effective_params(ue, serving),
+                "max_candidates": (sim.mechanism.max_candidates_of(ue) if hasattr(sim.mechanism, "max_candidates")
+                                   else 0),
+                "n_ues_cell": int(np.sum((sim.serving == serving) & (sim.state == CONNECTED))),
+                "n_ues": int(sim.n_ues)}

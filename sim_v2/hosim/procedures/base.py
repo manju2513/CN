@@ -161,6 +161,61 @@ class HandoverMechanism(ABC):
             return {k: v.copy() for k, v in self.params.items()}
         return {k: float(v[cell]) for k, v in self.params.items()}
 
+    # ---------------------------------------------------------------- [phase-3] per-UE overrides
+    # Optional per-UE parameter values that take precedence over the serving cell's value (NaN = use the
+    # cell value), plus a per-UE max_candidates for CHO / LTM (-1 = mechanism default). Empty by default,
+    # so the behaviour is unchanged unless a controller sets them. Physics and labels are untouched.
+    def pv(self, name: str, serving: np.ndarray) -> np.ndarray:
+        """(U,) value of parameter `name` for every UE: the serving cell's value unless overridden."""
+        v = self.params[name][serving]
+        o = getattr(self, "_ue_override", {}).get(name)
+        return v if o is None else np.where(np.isnan(o), v, o)
+
+    def set_ue_params(self, ue: int, **values: float) -> None:
+        if not hasattr(self, "_ue_override"):
+            self._ue_override: dict[str, np.ndarray] = {}
+        for name, v in values.items():
+            if name == "max_candidates":
+                self.set_ue_max_candidates(ue, int(v))
+                continue
+            if name not in self.params:
+                raise KeyError(f"{self.name}: unknown parameter '{name}' (have {list(self.params)})")
+            if self.PARAM_KINDS.get(name) == "ttt" and float(v) not in TTT_ALLOWED_MS:
+                raise ValueError(f"{name} must be one of {TTT_ALLOWED_MS}")
+            arr = self._ue_override.setdefault(name, np.full(self.n_ues, np.nan))
+            arr[ue] = float(v)
+
+    def clear_ue_params(self, ue: int | None = None) -> None:
+        for arr in getattr(self, "_ue_override", {}).values():
+            if ue is None:
+                arr[:] = np.nan
+            else:
+                arr[ue] = np.nan
+        if hasattr(self, "_ue_max_cand"):
+            if ue is None:
+                self._ue_max_cand[:] = -1
+            else:
+                self._ue_max_cand[ue] = -1
+
+    def set_ue_max_candidates(self, ue: int, n: int) -> None:
+        if not hasattr(self, "max_candidates"):
+            raise KeyError(f"{self.name}: no max_candidates")
+        if not hasattr(self, "_ue_max_cand"):
+            self._ue_max_cand = np.full(self.n_ues, -1, int)
+        self._ue_max_cand[ue] = int(n)
+
+    def max_candidates_of(self, ue: int) -> int:
+        m = getattr(self, "_ue_max_cand", None)
+        return int(m[ue]) if m is not None and m[ue] >= 0 else int(self.max_candidates)
+
+    def effective_params(self, ue: int, cell: int) -> dict[str, float]:
+        """Parameters in force for this UE in `cell` (logged with an attempt)."""
+        p = self.get_params(cell)
+        for name, arr in getattr(self, "_ue_override", {}).items():
+            if not np.isnan(arr[ue]):
+                p[name] = float(arr[ue])
+        return p
+
     # ---------------------------------------------------------------- behaviour
     @abstractmethod
     def step(self, inp: StepInput) -> list[HoCommand]:

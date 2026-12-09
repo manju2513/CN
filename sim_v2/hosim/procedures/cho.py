@@ -47,9 +47,9 @@ class ConditionalHandover(CandidateMechanism):
         mp = l3[U, serv][:, None]
         P = self.params
         cond = (self.prepared & inp.connected[:, None] & ~self.executing[:, None]
-                & (l3 - P["exec_hysteresis_dB"][serv][:, None] > mp + P["exec_offset_dB"][serv][:, None]))
+                & (l3 - self.pv("exec_hysteresis_dB", serv)[:, None] > mp + self.pv("exec_offset_dB", serv)[:, None]))
         self.exec_elapsed = np.where(cond, self.exec_elapsed + self.dt_ms, 0.0)
-        fire = cond & (self.exec_elapsed - self.dt_ms >= P["exec_time_to_trigger_ms"][serv][:, None] - 1e-9)
+        fire = cond & (self.exec_elapsed - self.dt_ms >= self.pv("exec_time_to_trigger_ms", serv)[:, None] - 1e-9)
         cmds = []
         for ue in np.flatnonzero(fire.any(axis=1)):
             cand = np.flatnonzero(fire[ue])

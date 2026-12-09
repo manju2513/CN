@@ -1,0 +1,103 @@
+"""Run one episode of a policy through the event-decision environment and collect finalised transitions.
+
+A policy is any object with `act(states (N, D), reqs) -> list of actions` (discrete indices or continuous
+vectors) and `kind` in {"discrete", "continuous"}. `run_episode` returns the transitions (rewards assigned
+with delayed credit) and the episode's KPIs (hosim.metrics over the whole post-warm-up period).
+"""
+
+from __future__ import annotations
+
+import time
+
+import numpy as np
+
+from controller.actions import ActionSpace
+from controller.config import sim_config
+from controller.credit import DelayedCredit
+from controller.state import StateBuilder
+from hosim.env import EventDecisionEnv
+
+
+def make_env(p3, mechanism: str, mode: str, actions: ActionSpace, speed_kmh=None, isd_m=None) -> EventDecisionEnv:
+    c, e = p3.control, p3.control.episode
+    return EventDecisionEnv(sim_config(p3, speed_kmh, isd_m), mechanism, mode, actions.watch_offset_dB(),
+                            duration_s=float(e.duration_s), tail_s=float(e.tail_s),
+                            redecide_period_s=float(c.per_ue_event.redecide_period_s),
+                            period_s=float(c.per_cell_periodic.period_s), label_poll_s=float(e.label_poll_s),
+                            ho_count_window_s=float(p3.state.ho_count_window_s),
+                            time_since_ho_cap_s=float(p3.state.time_since_ho_cap_s),
+                            reset_params_on_handover=bool(c.per_ue_event.reset_params_on_handover))
+
+
+class FixedPolicy:
+    """Keep every parameter (the 'no change' action): the mechanism's configured parameters throughout."""
+    kind = "discrete"
+
+    def __init__(self, actions: ActionSpace):
+        self.actions = actions
+
+    def act(self, states, reqs):
+        return [self.actions.noop_index(r.get("max_candidates") or None) for r in reqs]
+
+
+class RandomPolicy:
+    kind = "discrete"
+
+    def __init__(self, actions: ActionSpace, seed: int):
+        self.actions, self.rng = actions, np.random.default_rng(seed)
+
+    def act(self, states, reqs):
+        return [int(self.rng.integers(self.actions.n)) for _ in reqs]
+
+
+def _apply(actions: ActionSpace, policy, reqs, acts) -> dict[int, dict]:
+    out = {}
+    for r, a in zip(reqs, acts):
+        if policy.kind == "discrete":
+            out[r["agent"]] = actions.decode(int(a), r["params"], r.get("max_candidates", 0))
+        else:
+            out[r["agent"]] = actions.decode_continuous(a)
+    return out
+
+
+def run_episode(p3, policy, builder: StateBuilder, actions: ActionSpace, seed: int, mechanism: str,
+                mode: str, speed_kmh=None, isd_m=None, normalise: bool = True, on_transition=None,
+                store_raw_state: bool = False) -> dict:
+    """normalise=False returns raw (unnormalised) states, used to fit the normaliser on training episodes.
+    store_raw_state keeps each decision's unnormalised state in Transition.raw (diagnostics)."""
+    env = make_env(p3, mechanism, mode, actions, speed_kmh, isd_m)
+    credit = DelayedCredit(p3)
+    t0 = time.time()
+    reqs, events, done = env.reset(seed)
+    transitions, n_dec, t_policy = [], 0, 0.0
+    while True:
+        for ev in events:
+            credit.event(ev)
+        if done:
+            credit.end_episode(env.agent_acc())
+        ready = credit.pop_ready()
+        transitions += ready
+        if on_transition is not None:
+            for tr in ready:
+                on_transition(tr)
+        if done:
+            break
+        tp = time.perf_counter()
+        X = builder.raw(reqs, mode)
+        S = builder.norm.transform(X) if normalise else X
+        acts = policy.act(S, reqs)
+        t_policy += time.perf_counter() - tp
+        acc = env.agent_acc()
+        for r, s, x, a in zip(reqs, S, X, acts):
+            credit.decide(r["agent"], r["t_s"], s, a, acc[r["agent"]], raw=x if store_raw_state else None)
+        n_dec += len(reqs)
+        reqs, events, done = env.step(_apply(actions, policy, reqs, acts))
+    _, _, _, kpis = env.sim.results()
+    k = kpis.loc["all"].to_dict()
+    outcome_cost = sum(credit.cost.get(l, 0.0) for tr in transitions for l in tr.outcomes)
+    ue_min = env.sim.n_ues * float(p3.control.episode.duration_s) / 60
+    return {"transitions": transitions, "kpis": k, "n_decisions": n_dec, "n_transitions": len(transitions),
+            "unresolved": credit.n_unresolved, "orphan_events": credit.n_orphan,
+            "unknown_labels": credit.n_unknown_label, "outcome_cost_per_ue_min": outcome_cost / ue_min,
+            "reward_sum": float(sum(tr.reward for tr in transitions)), "wall_s": time.time() - t0,
+            "policy_ms_per_decision": 1000 * t_policy / max(n_dec, 1), "env": env}

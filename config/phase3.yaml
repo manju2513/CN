@@ -1,0 +1,108 @@
+# Phase 3: RL controller that tunes handover parameters using the frozen Phase 2 failure-type predictor
+# (two-stage). Every Phase 3 setting lives here; simulator settings come from sim_v2/config/default.yaml
+# (the final, corrected simulator) plus `scenario` overrides below.
+
+simulator:
+  package_dir: sim_v2               # hosim package used by Phase 3 (v2 = final Phase 1 / Phase 2 simulator)
+  overrides:                        # applied to sim_v2/config/default.yaml for every Phase 3 run
+    handover: {command_delivery: bler_curve}     # as the v2 datasets (results_v2/gen_logs/run_generation.sh)
+    logging: {record_windows: false}             # Phase 3 keeps its own measurement history
+
+# ------------------------------------------------------------------ control modes
+control:
+  mode: per_ue_event                # per_ue_event (main) | per_cell_periodic (secondary, MRO style)
+  mechanism: a3                     # a3 | cho | ltm
+  per_ue_event:
+    # Decision point ("watch event"): the mechanism's entering condition evaluated with the MOST permissive
+    # value the action set allows (lowest offset of the action range; hysteresis / TTT as in force), so that
+    # every possible handover is preceded by a decision. A3 / CHO: L3 RSRP every step; LTM: L1 report instants.
+    redecide_period_s: 0.5          # while the watch condition keeps holding, decide again after this long
+    reset_params_on_handover: false # false: a UE keeps its last parameters until its next decision
+  per_cell_periodic:
+    period_s: 1.0                   # one decision per cell every period (user range 1-5 s)
+  episode:
+    duration_s: 60.0                # decisions are taken in [warm-up, warm-up + duration)
+    tail_s: 1.5                     # then the simulation runs on without decisions so that labels resolve
+                                    #   (>= max(T_store, T_pp) = 1 s, + margin for a pending command)
+    label_poll_s: 0.1               # how often pending attempts are labelled (labels may reach the agent this late)
+
+# ------------------------------------------------------------------ actions (bounded, 3GPP-valid after clipping)
+actions:
+  a3:
+    offset:   {param: a3_offset_dB, deltas_dB: [-2, -1, 0, 1, 2], low: 0.0, high: 8.0}
+    ttt:      {param: time_to_trigger_ms, steps: [-1, 0, 1],
+               values: [40, 64, 80, 100, 128, 160, 256, 320, 480, 512, 640, 1024, 1280]}  # TS 38.331 list within range
+    # hysteresis is not in the action set (user spec): stays at handover.a3.hysteresis_dB
+  ltm:
+    offset:   {param: ltm_offset_dB, deltas_dB: [-2, -1, 0, 1, 2], low: 0.0, high: 8.0}
+    ttt:      {param: ltm_time_to_trigger_ms, steps: [-1, 0, 1],
+               values: [0, 40, 80, 120, 160, 240, 320, 480, 640]}   # network-side: multiples of the 40 ms L1 report
+  cho:
+    exec_offset: {param: exec_offset_dB, deltas_dB: [-2, -1, 0, 1, 2], low: 0.0, high: 8.0}
+    prep_offset: {param: prep_offset_dB, deltas_dB: [-1, 0, 1], low: -4.0, high: 4.0}
+    max_candidates: {values: [1, 2, 3, 4]}                      # absolute choice per decision
+  continuous: true                  # also build the continuous (absolute-value) version for PPO / SAC
+
+# ------------------------------------------------------------------ reward (per event, never a cumulative rate)
+reward:
+  # cost of each final outcome = cost_matrix[true][SUCCESS] of Phase 2 (config/phase2_v2.yaml): the cost of a
+  # failure that nothing prevented. Labels outside the 5 MRO classes get their own explicit costs.
+  outcome_cost:
+    SUCCESS: 0.0
+    PING_PONG: 2.0
+    TOO_LATE: 5.0
+    TOO_EARLY: 4.0
+    WRONG_CELL: 4.0
+    TOO_LATE_NO_HO: 5.0             # RLF, re-established in another cell, no attempt in progress
+    RLF_SOURCE_REEST_SOURCE: 5.0    # RLF while an attempt was pending, re-established in the source  [assumption]
+    RLF_SAME_CELL: 5.0              # RLF without attempt, re-established in the same cell            [assumption]
+    FAILURE_REEST_TARGET: 4.0       # HOF / target RLF re-established in the target (a failed handover) [assumption]
+    PREP_RELEASED: 0.0              # CHO / LTM preparation released, no handover
+    PREV_HO_FAILURE: 0.0            # RLF within T_store of the previous handover: charged to that handover
+                                    #   through its TOO_EARLY / WRONG_CELL label, so 0 here (no double count)
+    UNRESOLVED: 0.0                 # not known when the episode ended (counted and reported)
+  penalties:                        # small, per unit, subtracted from the reward
+    interruption_per_s: 1.0         # handover interruption + re-establishment outage, per second
+    measurement_report: 0.01
+    preparation: 0.02               # A3 / CHO / LTM preparations (target-side signalling)
+    rrc_reconfiguration: 0.01
+    l1_report: 0.0005               # LTM periodic L1 reports
+    reserved_cell_s: 0.02           # CHO / LTM reserved resources (prepared cells x seconds)
+  throughput_per_Mbit: 0.0          # bonus per Mbit delivered (small; 0 = off by default)
+  gamma: 0.9                        # per decision (events are short-horizon); sensitivity: gamma_grid
+  gamma_grid: [0.0, 0.5, 0.9, 0.99]
+
+# ------------------------------------------------------------------ state
+state:
+  predictor: xgb                    # xgb (shipped Phase 2 model, numpy) | torch (Phase 2 GRU, nn.Module)
+  use_predictor: true               # false = ablation without the predictor's probabilities
+  trend_window_s: 0.5               # trend = least-squares slope over the last 0.5 s
+  ho_count_window_s: 5.0            # handovers in the last 5 s
+  time_since_ho_cap_s: 10.0         # as Phase 2 history_features
+  normalizer:
+    fit_episodes: 4                 # training-seed episodes (random + fixed policy) used to fit mean / std
+    std_floor: 1.0e-3
+
+predictors:
+  xgb: {path: models/phase2_predictor}
+  torch:
+    path: models/phase3_torch_predictor          # exported by scripts/phase3_export_torch_predictor.py
+    source_run: results/phase2_v2/cache/seq_runs/wce_gru_s0.pt   # weighted-CE GRU, Phase 2 seed 0
+    calibration: bias_temperature
+    freeze_predictor: true          # Phase 4 sets false and adds the prediction loss
+
+# ------------------------------------------------------------------ scenarios and seeds
+scenarios:
+  speeds_kmh: [3, 30, 60, 120]
+  isd_m: [150, 100]                 # two densities
+  n_ues: 50
+seeds:                              # disjoint from all Phase 1 / 2 dataset seeds (1000-70129)
+  train_base: 100000                # training episode e uses train_base + e
+  eval_base: 200000                 # evaluation episodes: never used in training
+  normalizer_base: 300000           # episodes used only to fit state normalisation
+  n_training_seeds: 5               # controller training repetitions
+
+compute:
+  torch_threads: 1                  # per worker process (episodes run in parallel processes; avoids oversubscription)
+
+output_dir: results/phase3

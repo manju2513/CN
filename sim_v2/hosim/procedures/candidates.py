@@ -46,7 +46,7 @@ class CandidateMechanism(HandoverMechanism):
 
     # ------------------------------------------------------------------ helpers
     def _p(self, role: str, serving: np.ndarray) -> np.ndarray:
-        return self.params[self.ROLE[role]][serving][:, None]
+        return self.pv(self.ROLE[role], serving)[:, None]
 
     def reserved_cell_s(self) -> np.ndarray:
         return self._reserved.copy()
@@ -95,7 +95,7 @@ class CandidateMechanism(HandoverMechanism):
             self.ctx.count("measurement_reports", int(ue))
             if self.executing[ue]:
                 continue
-            free = self.max_candidates - int(held[ue].sum())
+            free = self.max_candidates_of(int(ue)) - int(held[ue].sum())
             cand = np.flatnonzero(fire[ue])
             cand = cand[np.argsort(-l3[ue, cand])][:max(free, 0)]
             for c in cand:
@@ -130,7 +130,7 @@ class CandidateMechanism(HandoverMechanism):
     def _prepare(self, inp: StepInput, ue: int, cell: int) -> None:
         s = int(inp.serving[ue])
         if self.attempt[ue] < 0:
-            self.attempt[ue] = self.ctx.new_attempt(inp.t_s, ue, s, cell, self.name, self.get_params(s),
+            self.attempt[ue] = self.ctx.new_attempt(inp.t_s, ue, s, cell, self.name, self.effective_params(ue, s),
                                                     candidates=[cell])
         else:
             self.ctx.log.add(inp.t_s, ue, "PREP", source=s, target=cell, attempt_id=int(self.attempt[ue]),

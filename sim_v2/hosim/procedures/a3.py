@@ -62,7 +62,7 @@ class A3Handover(HandoverMechanism):
         P = self.params
         U = l3.shape[0]
         mp = l3[np.arange(U), serving]
-        off, hys = P["a3_offset_dB"][serving][:, None], P["hysteresis_dB"][serving][:, None]
+        off, hys = self.pv("a3_offset_dB", serving)[:, None], self.pv("hysteresis_dB", serving)[:, None]
         ocp = P["cio_dB"][serving][:, None]
         mn = l3 + P["cio_dB"][None, :]
         rhs = mp[:, None] + ocp + off
@@ -83,7 +83,7 @@ class A3Handover(HandoverMechanism):
         was = self.ttt_elapsed > 0
         self.ttt_elapsed = np.where(counting, self.ttt_elapsed + self.dt_ms, 0.0)
         self.n_ttt_cancel += int((was & ~counting & ~self.triggered & conn[:, None]).sum())
-        ttt = self.params["time_to_trigger_ms"][inp.serving][:, None]
+        ttt = self.pv("time_to_trigger_ms", inp.serving)[:, None]
         # elapsed counts the steps the condition has held, including this one; TTT = 0 fires at once
         fire = counting & (self.ttt_elapsed - self.dt_ms >= ttt - 1e-9)
         self.triggered = (self.triggered | fire) & ~leave
@@ -97,7 +97,7 @@ class A3Handover(HandoverMechanism):
             s = int(inp.serving[ue])
             score = inp.l3_dBm[ue, cand] + self.params["cio_dB"][cand]
             tgt = int(cand[np.argmax(score)])
-            aid = self.ctx.new_attempt(inp.t_s, int(ue), s, tgt, self.name, self.get_params(s),
+            aid = self.ctx.new_attempt(inp.t_s, int(ue), s, tgt, self.name, self.effective_params(int(ue), s),
                                        candidates=[int(c) for c in cand])
             self.ctx.count("preparations", int(ue))
             self.pending_attempt[ue], self.pending_target[ue] = aid, tgt
