@@ -80,7 +80,8 @@ class DQNAgent:
         with torch.no_grad():
             qt = self.target(s2)
             a2 = self.net(s2).argmax(dim=1) if self.double else qt.argmax(dim=1)
-            y = r + self.gamma * nd * qt.gather(1, a2[:, None]).squeeze(1)
+            g = torch.as_tensor(b["disc"], device=dev) if "disc" in b else self.gamma   # per-transition discount
+            y = r + g * nd * qt.gather(1, a2[:, None]).squeeze(1)
         loss = self.loss_fn(q, y)
         self.opt.zero_grad()
         loss.backward()

@@ -46,10 +46,15 @@ SMOKE = deep_merge(rb.SMOKE, {"evaluation": {"agent_episodes_per_scenario": 1},
                                             "huang": {"tune": {"threshold": [0.5], "step_dB": [1.0]}}}})
 
 
+def mech_agents(p3, mech: str) -> list[str]:
+    """Agents of config m3.agents trained on `mech` (an agent may be limited with `mechs`)."""
+    return [n for n, a in p3.m3.agents.to_dict().items() if mech in a.get("mechs", [mech])]
+
+
 def agent_runs(p3, mech: str, out: pathlib.Path) -> list[dict]:
     return [{"acfg": {**dict(p3.m3.agents[name].to_dict()), "name": name}, "mech": mech,
              "out_dir": out / name / f"seed{j}", "seed": j}
-            for name in p3.m3.agents.keys() for j in range(int(p3.seeds.n_training_seeds))]
+            for name in mech_agents(p3, mech) for j in range(int(p3.seeds.n_training_seeds))]
 
 
 def learning_curves(p3, out: pathlib.Path) -> pd.DataFrame:
@@ -74,12 +79,14 @@ def learning_curves(p3, out: pathlib.Path) -> pd.DataFrame:
 def counts(p3, mech: str) -> dict:
     c = rb.episode_counts(p3, mech)
     tr = p3.training
-    per_run = int(tr.rounds) * int(tr.episodes_per_round) + \
-        (int(tr.rounds) // int(tr.validate_every)) * int(tr.validation_episodes)
-    n_runs = len(p3.m3.agents.keys()) * int(p3.seeds.n_training_seeds)
+    rounds = [int(a.get("rounds", tr.rounds)) for n, a in p3.m3.agents.to_dict().items()
+              if n in mech_agents(p3, mech)]      # per-agent budget
+    per_seed = sum(r * int(tr.episodes_per_round) + (r // int(tr.validate_every)) * int(tr.validation_episodes)
+                   for r in rounds)
+    n_runs = len(rounds) * int(p3.seeds.n_training_seeds)
     ns = len(scenarios(p3))
     return {"baselines": 0 if mech == "a3" else sum(v for k, v in c.items() if k != "evaluate"),
-            "train": n_runs * per_run + 2 * max(int(p3.state.normalizer.fit_episodes), ns),
+            "train": per_seed * int(p3.seeds.n_training_seeds) +2 * max(int(p3.state.normalizer.fit_episodes), ns),
             "evaluate": (0 if mech == "a3" else c["evaluate"]) + n_runs * ns * int(p3.evaluation.agent_episodes_per_scenario)}
 
 

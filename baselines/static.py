@@ -28,6 +28,35 @@ class StaticPolicy:
         return [None] * len(reqs)                 # keep: the cell values set before warm-up stay in force
 
 
+class SteerPolicy:
+    """Diagnostic (action-space reachability): the main RL action set (per-UE changes from the configured
+    default, one step per decision), steered greedily toward a target setting. Compared with StaticPolicy on
+    the same target, it shows how much is lost because the changes are per UE and gradual."""
+    kind = "discrete"
+    needs_state = False
+
+    def __init__(self, actions, target: dict):
+        self.actions, self.target = actions, {k: float(v) for k, v in target.items()}
+
+    def _choice(self, d, cur: float):
+        tgt = self.target.get(d.param)
+        if tgt is None or d.kind == "choice":
+            return tgt if d.kind == "choice" else 0
+        if d.kind == "delta":
+            return min(d.choices, key=lambda c: (abs(cur + c - tgt), abs(c)))
+        i = int(np.argmin(np.abs(np.asarray(d.values) - cur)))
+        j = int(np.argmin(np.abs(np.asarray(d.values) - tgt)))
+        return int(np.sign(j - i))
+
+    def act(self, states, reqs):
+        out = []
+        for r in reqs:
+            mc = r.get("max_candidates", 0)
+            want = tuple(self._choice(d, d.current(r["params"], mc)) for d in self.actions.dims)
+            out.append(self.actions.table.index(want))
+        return out
+
+
 def _jobs(p3, mech, settings: list[dict], scen: list[dict], tag: str) -> list[dict]:
     return [{"mech": mech, "scenario": sc, "seed": s,
              "spec": {"name": f"{tag}{i}", "kind": "static", "params": {"all": prm}}}

@@ -134,6 +134,47 @@ def _weights(agent) -> dict:
     return {k: v.detach().cpu().numpy().copy() for k, v in agent.net.state_dict().items()}
 
 
+def n_step_transitions(transitions, n: int, gamma: float) -> list[tuple]:
+    """n-step returns over each agent's chain of decisions within ONE episode:
+        R_i = sum_{k<n} gamma^k r_{i+k},  bootstrap state = next state of decision i+n-1 (discount gamma^n),
+    truncated at the agent's last decision (done). n = 1 returns the transitions unchanged.
+    -> [(state, action, R, next_state or None, done)]."""
+    if n <= 1:
+        return [(t.state, t.action, t.reward, t.next_state, t.done) for t in transitions]
+    chains: dict = {}
+    for t in transitions:
+        chains.setdefault(t.agent, []).append(t)
+    out = []
+    for ch in chains.values():
+        ch.sort(key=lambda t: t.t_s)
+        for i, t in enumerate(ch):
+            seg = ch[i:i + n]
+            R = sum(gamma ** k * u.reward for k, u in enumerate(seg))
+            last = seg[-1]
+            done = last.done or len(seg) < n
+            out.append((t.state, t.action, R, None if done else last.next_state, done))
+    return out
+
+
+def time_discounted_transitions(transitions, gamma: float, ref_s: float, cost: dict) -> list[tuple]:
+    """Elapsed-time (semi-Markov) discounting: gamma is the discount per `ref_s` seconds, so the return does not
+    depend on how many decisions a stretch of time is cut into. Each outcome cost is discounted to the time of
+    the event that fixed it, the next value by the time to the UE's next decision; the (small) counter
+    penalties are left at the decision time. One episode -> [(state, action, reward, next_state, done, discount)]."""
+    chains: dict = {}
+    for t in transitions:
+        chains.setdefault(t.agent, []).append(t)
+    out = []
+    for ch in chains.values():
+        ch.sort(key=lambda t: t.t_s)
+        for i, t in enumerate(ch):
+            r = t.reward + sum(cost.get(l, 0.0) * (1 - gamma ** (dt / ref_s))
+                               for l, dt in zip(t.outcomes, t.outcome_dt_s))
+            g = 0.0 if t.done else gamma ** ((ch[i + 1].t_s - t.t_s) / ref_s)
+            out.append((t.state, t.action, r, t.next_state, t.done, g))
+    return out
+
+
 def _eps(p3, rnd: int) -> float:
     d = p3.dqn
     f = min(1.0, rnd / max(int(d.eps_decay_rounds), 1))
@@ -155,6 +196,12 @@ class TrainRun:
         # contextual bandit (neural epsilon-greedy): Q(s, a) regresses the decision's own credited reward,
         # i.e. a one-step value (gamma = 0, no bootstrapping, so no target network / double / dueling needed)
         gamma = 0.0 if algo == "bandit" else float(acfg.get("gamma", p3.reward.gamma))
+        self.gamma = gamma
+        self.n_step = 1 if algo == "bandit" else int(acfg.get("n_step", d.get("n_step", 1)))
+        self.lr = float(acfg.get("lr", d.lr))
+        self.discount = "decision" if algo == "bandit" else acfg.get("discount", "decision")
+        if self.discount not in ("decision", "time") or (self.discount == "time" and self.n_step != 1):
+            raise ValueError("discount must be decision | time (time needs n_step 1)")
         self.scen = [s for s in scenarios(p3)
                      if s["name"] in acfg.get("train_scenarios", [s["name"] for s in scenarios(p3)])]
         self.n_rounds, self.n_ep = int(acfg.get("rounds", tr.rounds)), int(tr.episodes_per_round)
@@ -168,10 +215,13 @@ class TrainRun:
             self.rng.bit_generator.state = c["rng"]
             log(f"resumed {self.name} at round {self.round}")
         else:
-            self.agent = DQNAgent(builder.dim, actions.n, list(acfg.get("hidden", [128, 128])), gamma, float(d.lr),
+            # with n-step returns the bootstrap term is discounted by gamma^n
+            self.agent = DQNAgent(builder.dim, actions.n, list(acfg.get("hidden", [128, 128])),
+                                  gamma ** self.n_step, self.lr,
                                   bool(acfg.get("double", True)) and algo == "dqn",
-                                  bool(acfg.get("dueling", True)) and algo == "dqn", float(d.huber_delta),
-                                  float(d.grad_clip), int(d.target_update_steps), seed=self.seed,
+                                  bool(acfg.get("dueling", True)) and algo == "dqn", float(acfg.get("huber_delta", d.huber_delta)),
+                                  float(d.grad_clip), int(acfg.get("target_update_steps", d.target_update_steps)),
+                                  seed=self.seed,
                                   device=learner_device(p3))
             self.replay = ReplayBuffer(int(d.replay_capacity), builder.dim)
             self.curve, self.round, self.rng = [], 0, np.random.default_rng(1000 + self.seed)
@@ -205,8 +255,13 @@ class TrainRun:
         d = self.p3.dqn
         n_new = 0
         for r in res:
-            for t in r["transitions"]:
-                self.replay.add(t.state, int(t.action), t.reward, t.next_state, t.done)
+            if self.discount == "time":
+                smp = time_discounted_transitions(r["transitions"], self.gamma, float(self.p3.reward.discount_ref_s),
+                                                  self.p3.reward.outcome_cost.to_dict())
+            else:
+                smp = [x + (None,) for x in n_step_transitions(r["transitions"], self.n_step, self.gamma)]
+            for s, a, rew, s2, done, g in smp:
+                self.replay.add(s, int(a), rew, s2, done, disc=g)
                 n_new += 1
         losses = []
         if len(self.replay) >= int(d.learning_starts):

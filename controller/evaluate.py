@@ -64,6 +64,9 @@ def build_policy(spec: dict, p3, mech: str, sc: dict, actions: ActionSpace):
         from baselines.static import StaticPolicy
         params = spec["params"][sc["name"]] if sc["name"] in spec["params"] else spec["params"]["all"]
         return StaticPolicy(params), None
+    if k == "steer":
+        from baselines.static import SteerPolicy
+        return SteerPolicy(actions, spec["params"][sc["name"]] if sc["name"] in spec["params"] else spec["params"]["all"]), None
     if k == "mro":
         from baselines.mro import MroPolicy
         return MroPolicy(p3, mech, actions, **spec["settings"]), None

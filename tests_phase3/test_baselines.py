@@ -176,3 +176,61 @@ def test_huang_lowers_the_exec_offset_on_predicted_failure_and_relaxes_back(monk
     assert seen == [1.0, 0.0, 1.0, 2.0, 2.0]                        # never above the configured default (2 dB)
     with pytest.raises(ValueError):
         HuangPolicy(P3, "a3", ActionSpace(P3, "a3"), 0.5, 1.0)
+
+
+def test_n_step_transitions():
+    import numpy as np
+    from controller.credit import Transition
+    from controller.train import n_step_transitions
+    s = [np.full(2, k, np.float32) for k in range(5)]
+    # agent 7: decisions at t = 0, 1, 2 (rewards -1, -2, -3), last one done; agent 8: one decision; order shuffled
+    ch = [Transition(s[2], 2, -3.0, None, True, 7, 2.0), Transition(s[0], 0, -1.0, s[1], False, 7, 0.0),
+          Transition(s[4], 1, -5.0, None, True, 8, 0.5), Transition(s[1], 1, -2.0, s[2], False, 7, 1.0)]
+    one = n_step_transitions(ch, 1, 0.9)
+    assert [x[2] for x in one] == [-3.0, -1.0, -5.0, -2.0]
+    out = {(x[0][0], x[3] is None): x for x in n_step_transitions(ch, 2, 0.5)}
+    a0 = out[(0.0, False)]
+    assert a0[2] == -1.0 + 0.5 * -2.0 and np.array_equal(a0[3], s[2]) and not a0[4]
+    a1 = out[(1.0, True)]                                  # truncated by the agent's last decision
+    assert a1[2] == -2.0 + 0.5 * -3.0 and a1[4]
+    assert out[(2.0, True)][2] == -3.0 and out[(4.0, True)][2] == -5.0
+    assert len(out) == 4
+
+
+def test_time_discount_does_not_depend_on_number_of_decisions(tmp_path):
+    import numpy as np
+    from controller.credit import DelayedCredit
+    from controller.agents import DQNAgent
+    from controller.config import load_phase3_config
+    from controller.replay import ReplayBuffer
+    from controller.train import time_discounted_transitions
+    p3 = load_phase3_config()
+    cost, z, acc = p3.reward.outcome_cost.to_dict(), np.zeros(2, np.float32), np.zeros((8, 7))
+
+    def ret(times):
+        """Discounted return at t = 0 of one UE deciding at `times`; RLF at 3.2 s, attempt fixed at 4.1 s."""
+        c = DelayedCredit(p3)
+        evs = [(3.2, {"type": "rlf_no_attempt", "agent": 7, "label": "TOO_LATE_NO_HO", "t_s": 3.2}),
+               (4.1, {"type": "defining", "agent": 7, "attempt_id": 1, "t_s": 4.1})]
+        for t, e in sorted([(t, None) for t in times] + evs, key=lambda x: x[0]):
+            c.decide(7, t, z, 0, acc[7]) if e is None else c.event(e)
+        c.event({"type": "label", "attempt_id": 1, "label": "TOO_LATE"})
+        c.end_episode(acc)
+        G = 0.0
+        for s, a, r, s2, done, g in reversed(time_discounted_transitions(c.pop_ready(), 0.9, 2.0, cost)):
+            G = r + g * G
+        return G
+    expect = -5 * 0.9 ** 1.6 - 5 * 0.9 ** 2.05
+    for times in ([0.0], [0.0, 3.0], [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0]):
+        assert abs(ret(times) - expect) < 1e-9
+    b = ReplayBuffer(10, 2)
+    b.add(z, 0, -1.0, z, False, disc=0.7)
+    b.save(tmp_path / "r")
+    smp = ReplayBuffer.load(tmp_path / "r").sample(4, np.random.default_rng(0))
+    assert np.allclose(smp["disc"], 0.7)
+    old = ReplayBuffer(10, 2)                              # without per-transition discounts: agent's gamma is used
+    old.add(z, 0, -1.0, z, False)
+    x = old.sample(4, np.random.default_rng(0))
+    assert "disc" not in x
+    l1, l2 = (DQNAgent(2, 3, [8], 0.7, 1e-3, seed=0).update(b_) for b_ in (x, smp))
+    assert abs(l1 - l2) < 1e-6

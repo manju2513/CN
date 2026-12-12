@@ -41,6 +41,7 @@ class Transition:
     t_s: float
     outcomes: list = field(default_factory=list)          # labels charged to this decision
     raw: Any = None                                       # raw predictor inputs (Phase 4)
+    outcome_dt_s: list = field(default_factory=list)      # per outcome: seconds from the decision to the event that fixed it
 
 
 @dataclass
@@ -54,6 +55,8 @@ class _Decision:
     attempts: set = field(default_factory=set)
     labels: dict = field(default_factory=dict)            # attempt_id -> label
     extra: list = field(default_factory=list)             # labels of RLFs without attempt
+    t_attempt: dict = field(default_factory=dict)         # attempt_id -> time of its defining event
+    t_extra: list = field(default_factory=list)           # times of the RLFs in `extra`
     closed: bool = False
     next_state: np.ndarray | None = None
     acc1: np.ndarray | None = None
@@ -93,6 +96,7 @@ class DelayedCredit:
                 self.n_orphan += 1
             else:
                 d.attempts.add(ev["attempt_id"])
+                d.t_attempt[ev["attempt_id"]] = float(ev.get("t_s", d.t_s))
                 self.by_attempt[ev["attempt_id"]] = d
         elif typ == "label":
             d = self.by_attempt.pop(ev["attempt_id"], None)
@@ -107,6 +111,7 @@ class DelayedCredit:
                 self.n_orphan += 1
             else:
                 d.extra.append(ev["label"])
+                d.t_extra.append(float(ev.get("t_s", d.t_s)))
         else:
             raise ValueError(typ)
 
@@ -135,4 +140,6 @@ class DelayedCredit:
             (ready if d.attempts <= set(d.labels) else keep).append(d)
         self.closed = keep
         return [Transition(d.state, d.action, self.reward(d), d.next_state, d.done, d.agent, d.t_s,
-                           list(d.labels.values()) + d.extra, d.raw) for d in ready]
+                           list(d.labels.values()) + d.extra, d.raw,
+                           [d.t_attempt[i] - d.t_s for i in d.labels] + [t - d.t_s for t in d.t_extra])
+                for d in ready]

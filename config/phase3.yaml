@@ -72,6 +72,8 @@ reward:
     reserved_cell_s: 0.02           # CHO / LTM reserved resources (prepared cells x seconds)
   throughput_per_Mbit: 0.0          # bonus per Mbit delivered (small; 0 = off by default)
   gamma: 0.9                        # per decision (events are short-horizon); sensitivity: gamma_grid
+  discount_ref_s: 2.0               # agents with discount: time use gamma per this many seconds (horizon
+                                    #   discount_ref_s / (1 - gamma) = 20 s) [assumption: ~ mean decision spacing at 120 km/h]
   gamma_grid: [0.0, 0.5, 0.9, 0.99]
 
 # ------------------------------------------------------------------ state
@@ -157,6 +159,7 @@ dqn:
   replay_capacity: 200000
   target_update_steps: 1000         # hard target-network copy
   updates_per_transition: 0.25      # gradient steps per new transition (applied after each round of episodes)
+  n_step: 1                         # n-step returns per agent decision chain (1 = one-step DQN); agents may override
   learning_starts: 2000             # transitions before the first update
   huber_delta: 1.0
   grad_clip: 10.0
@@ -178,12 +181,18 @@ compute:
 # ------------------------------------------------------------------ milestone 3 work units
 m3:
   mechanisms: [a3, ltm, cho]
+  # lr 1e-4 / 20 rounds / 1-step: user decision after the A3 diagnosis (results/phase3/m3_diag/DIAGNOSIS.md).
+  # lr 1e-4 and 1e-3 are not distinguishable there (2 seeds each); 3-step returns were worse.
+  # (dqn.lr / training.rounds stay the base-paper baseline's values.)
   agents:                           # each trained with seeds.n_training_seeds seeds on every mechanism
-    dqn_pred:   {algo: dqn, state: main, actions: main, use_predictor: true,  double: true, dueling: true, hidden: [128, 128]}
-    dqn_nopred: {algo: dqn, state: main, actions: main, use_predictor: false, double: true, dueling: true, hidden: [128, 128]}
+    dqn_pred:   {algo: dqn, lr: 1.0e-4, rounds: 20, huber_delta: 10.0, discount: time, state: main, actions: main, use_predictor: true,  double: true, dueling: true, hidden: [128, 128]}
+    dqn_nopred: {algo: dqn, lr: 1.0e-4, rounds: 20, huber_delta: 10.0, discount: time, state: main, actions: main, use_predictor: false, double: true, dueling: true, hidden: [128, 128]}
     # contextual bandit, neural epsilon-greedy: one-step reward model (gamma = 0), same network and exploration
-    bandit_pred:   {algo: bandit, state: main, actions: main, use_predictor: true,  hidden: [128, 128]}
-    bandit_nopred: {algo: bandit, state: main, actions: main, use_predictor: false, hidden: [128, 128]}
+    bandit_pred:   {algo: bandit, lr: 1.0e-4, rounds: 20, huber_delta: 10.0, state: main, actions: main, use_predictor: true,  hidden: [128, 128]}
+    bandit_nopred: {algo: bandit, lr: 1.0e-4, rounds: 20, huber_delta: 10.0, state: main, actions: main, use_predictor: false, hidden: [128, 128]}
+    # base-paper baseline with the same loss / discount fixes and budget (its milestone 2 version is kept and reported)
+    base_paper_fix: {algo: dqn, mechs: [a3], rounds: 20, huber_delta: 10.0, discount: time, state: base_paper, actions: base_paper,
+                     use_predictor: true, double: false, dueling: false, hidden: [64]}
 
 
 output_dir: results/phase3
