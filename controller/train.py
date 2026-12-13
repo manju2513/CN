@@ -63,9 +63,21 @@ def make_components(acfg: dict, p3, mech: str, with_predictor: bool = True):
     return actions, builder
 
 
-def normalizer_key(acfg: dict, mech: str) -> str:
+def normalizer_scenarios(acfg: dict, p3) -> list[dict]:
+    """The scenarios a run trains on (acfg train_scenarios; default all): the normaliser is fitted on these only."""
+    allsc = scenarios(p3)
+    keep = acfg.get("train_scenarios")
+    return allsc if not keep else [s for s in allsc if s["name"] in keep]
+
+
+def normalizer_key(acfg: dict, mech: str, p3=None) -> str:
     pred = acfg.get("predictor", "xgb") if acfg.get("use_predictor", True) else "nopred"
-    return f"{acfg.get('state', 'main')}_{acfg.get('actions', 'main')}_{mech}_{pred}"
+    key = f"{acfg.get('state', 'main')}_{acfg.get('actions', 'main')}_{mech}_{pred}"
+    if p3 is not None:     # a training subset gets its own normaliser (all scenarios: the original key)
+        sc = [s["name"] for s in normalizer_scenarios(acfg, p3)]
+        if len(sc) < len(scenarios(p3)):
+            key += "_sc-" + "-".join(sorted(sc))
+    return key
 
 
 def _norm_job(job: dict) -> np.ndarray:
@@ -82,12 +94,12 @@ def _norm_job(job: dict) -> np.ndarray:
 
 def get_normalizer(acfg: dict, p3, mech: str, workers=None) -> dict:
     """Fit once on training-side episodes (seeds.normalizer_base + e; fixed / random policy alternating,
-    scenarios in turn), cache in results/phase3/normalizers/<key>.json."""
-    path = ROOT / p3.output_dir / "normalizers" / f"{normalizer_key(acfg, mech)}.json"
+    the run's training scenarios in turn), cache in results/phase3/normalizers/<key>.json."""
+    path = ROOT / p3.output_dir / "normalizers" / f"{normalizer_key(acfg, mech, p3)}.json"
     if path.exists():
         return json.loads(path.read_text())
     from concurrent.futures import ProcessPoolExecutor
-    scen = scenarios(p3)
+    scen = normalizer_scenarios(acfg, p3)
     n = max(int(p3.state.normalizer.fit_episodes), len(scen))
     jobs = [{"acfg": acfg, "mech": mech, "policy": "fixed" if e % 2 == 0 else "random",
              "seed": int(p3.seeds.normalizer_base) + e, "scenario": scen[e % len(scen)], "p3": p3.to_dict(),
@@ -95,7 +107,7 @@ def get_normalizer(acfg: dict, p3, mech: str, workers=None) -> dict:
     with ProcessPoolExecutor(max_workers=workers or min(len(jobs), 11)) as ex:
         X = np.concatenate(list(ex.map(_norm_job, jobs)))
     d = {**Normalizer(float(p3.state.normalizer.std_floor)).fit(X).to_dict(), "n_states": int(len(X)),
-         "seeds": [j["seed"] for j in jobs], "key": normalizer_key(acfg, mech)}
+         "seeds": [j["seed"] for j in jobs], "key": normalizer_key(acfg, mech, p3)}
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(d))
     return d

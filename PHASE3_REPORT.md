@@ -152,12 +152,27 @@ evaluation seeds per scenario (16 episodes) unless stated otherwise. Full tables
 ### Generalisation (A3, all 5 evaluation seeds of the held-out scenarios)
 | trained on | tested on | this agent | DQN trained on all | default | Bayesian-opt. |
 |---|---|---|---|---|---|
-| 3/30/60 km/h | 120 km/h | 56.72 ± 1.61 | 52.86 ± 0.64 | 57.44 ± 1.44 | 52.33 ± 1.25 |
-| ISD 150 m | ISD 100 m | 24.68 ± 0.65 | 23.18 ± 0.44 | 25.93 ± 1.00 | 22.41 ± 1.02 |
+| 3/30/60 km/h | 120 km/h | 63.82 ± 4.36 | 52.86 ± 0.64 | 57.44 ± 1.44 | 52.33 ± 1.25 |
+| ISD 150 m | ISD 100 m | 25.12 ± 0.56 | 23.18 ± 0.44 | 25.93 ± 1.00 | 22.41 ± 1.02 |
 
-- **Unseen speed:** the agent that never saw 120 km/h is no better than default there (−0.72 ± 1.34). It loses
-  3.9 against the agent trained on all speeds, so it does not extrapolate in speed.
-- **Unseen density:** it still beats default (−1.25 ± 0.63) but loses 1.5 against the full agent.
+Each agent's state normaliser is fitted on its training scenarios only; see the note below.
+
+- **Unseen speed: the policy fails.** The agent that never saw 120 km/h is worse than default there
+  (+6.38 ± 1.56) and 11.0 worse than the agent trained on all speeds.
+  - Two seeds are close to default (56.4 and 55.8). The third collapses (79.3).
+  - It hands over too rarely: 0.126 /UE-s against 0.224, with RLFs rising to 11.7 /UE-min.
+  - A likely reason, not tested: at 120 km/h the speed input lies far outside the range the network was trained
+    on.
+- **Unseen density: it degrades gracefully.** It still beats default (−0.81 ± 0.57) but loses 1.9 ± 1.0 against
+  the full agent.
+
+**Error found after M4 and fixed.** The first run of this study scaled each feature with a mean and std fitted on
+all 8 scenarios, held-out ones included (the normaliser cache key ignored `train_scenarios`). That leak helped:
+- unseen speed: 56.7 then, 63.8 now;
+- unseen density: 24.7 then, 25.1 now.
+
+The old run is kept in `results/phase3/m4/bug_gen_normalizer/`. A second safeguard was added: evaluation cache
+keys now include a hash of the agent's weights, so a retrained agent can never reuse cached episodes.
 
 Both splits say that the training set has to cover the deployment's speed and density range.
 
@@ -233,13 +248,6 @@ So Phase 4 can train the predictor jointly by flipping one config flag.
 - **One policy for all scenarios against per-scenario tuned baselines.** A scenario-conditioned static lookup
   (oracle per speed/ISD) is the realistic upper bound to beat, and the DQN does not.
 - **Huang et al.** is reproduced from the idea only (TODO-VERIFY), and its default anchoring limits it, as above.
-- **Generalisation agents' state normaliser saw the held-out scenarios.** The normaliser cache key does not
-  include `train_scenarios`, so `gen_unseen_speed` and `gen_density` used the mean and std fitted on all 8
-  scenarios (normaliser seeds 300000+, one fixed or random-policy episode each), including 120 km/h and ISD 100 m.
-  - The weights, the replay buffer and the validation never saw those scenarios; only the feature scaling did.
-  - The direction of the effect is unknown, and it is limited to one mean and one std per feature. It is
-    unlikely to explain the poor generalisation, but it breaks the protocol. A rerun with a normaliser fitted on the training
-    scenarios only takes about 5 h.
 - **Single simulator.** It has one layout (30 cells, torus) and one channel model (TR 38.901 UMi). No real-network
   traces.
 - **Evaluation counts.** Agents are averaged over 5 training seeds × 5 evaluation seeds. The baselines' CIs come

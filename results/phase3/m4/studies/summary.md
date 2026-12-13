@@ -47,7 +47,7 @@ controller_group  n  n_scenarios  total_cost_per_ue_min  total_cost_per_ue_min_c
   predictor_rule 10            2                 54.609                     1.597           7.782              0.276                 1.965                    0.355        0.281           0.015
         dqn_pred 50            2                 52.861                     0.642           8.505              0.164                 0.907                    0.081        0.224           0.005
       dqn_nopred 50            2                 55.580                     1.122           9.440              0.324                 0.625                    0.164        0.189           0.013
-gen_unseen_speed 30            2                 56.715                     1.612           9.789              0.485                 0.524                    0.189        0.177           0.018
+gen_unseen_speed 30            2                 63.817                     4.364          11.720              1.088                 0.246                    0.075        0.126           0.025
 
 Total cost per speed:
 
@@ -57,7 +57,7 @@ bayes_opt         52.33
 default           57.44
 dqn_nopred        55.58
 dqn_pred          52.86
-gen_unseen_speed  56.72
+gen_unseen_speed  63.82
 mro               55.89
 oracle_static     52.36
 predictor_rule    54.61
@@ -65,13 +65,13 @@ predictor_rule    54.61
 Paired on common episodes (gen_unseen_speed minus other; negative = gen_unseen_speed better):
 
             vs  n_episodes  gen_unseen_speed_minus_other    ci  other_mean  gen_unseen_speed_mean
-       default          10                        -0.723 1.336      57.438                 56.715
-           mro          10                         0.821 3.628      55.895                 56.715
-    dqn_nopred          10                         1.135 0.856      55.580                 56.715
-predictor_rule          10                         2.107 3.666      54.609                 56.715
-      dqn_pred          10                         3.854 1.999      52.861                 56.715
- oracle_static          10                         4.356 2.135      52.359                 56.715
-     bayes_opt          10                         4.382 2.330      52.334                 56.715
+       default          10                         6.379 1.563      57.438                 63.817
+           mro          10                         7.923 3.923      55.895                 63.817
+    dqn_nopred          10                         8.237 1.220      55.580                 63.817
+predictor_rule          10                         9.208 3.956      54.609                 63.817
+      dqn_pred          10                        10.956 2.289      52.861                 63.817
+ oracle_static          10                        11.458 2.398      52.359                 63.817
+     bayes_opt          10                        11.484 2.623      52.334                 63.817
 
 ## Generalisation gen_density (A3, held-out scenarios ['v3_isd100', 'v30_isd100', 'v60_isd100', 'v120_isd100']; dqn_pred trained on all scenarios)
 
@@ -85,7 +85,7 @@ controller_group   n  n_scenarios  total_cost_per_ue_min  total_cost_per_ue_min_
   predictor_rule  20            4                 24.054                     0.945           3.738              0.195                 0.855                    0.122        0.176           0.007
         dqn_pred 100            4                 23.184                     0.441           3.823              0.095                 0.616                    0.050        0.165           0.004
       dqn_nopred 100            4                 24.233                     0.611           4.136              0.160                 0.530                    0.062        0.153           0.006
-     gen_density  60            4                 24.678                     0.654           4.251              0.165                 0.545                    0.080        0.150           0.007
+     gen_density  60            4                 25.117                     0.557           4.449              0.121                 0.307                    0.045        0.135           0.004
 
 Total cost per speed:
 
@@ -95,7 +95,7 @@ bayes_opt          0.04   8.25  26.46  54.87
 default            0.11  12.33  29.90  61.39
 dqn_nopred         0.20   9.69  27.14  59.90
 dqn_pred           0.32   9.79  26.96  55.67
-gen_density        0.52  10.22  27.63  60.33
+gen_density        0.60  10.75  28.06  61.07
 mro                0.11  11.47  28.49  56.57
 oracle_static      0.09   8.25  26.46  55.04
 predictor_rule     0.11  12.00  28.76  55.34
@@ -103,13 +103,13 @@ predictor_rule     0.11  12.00  28.76  55.34
 Paired on common episodes (gen_density minus other; negative = gen_density better):
 
             vs  n_episodes  gen_density_minus_other    ci  other_mean  gen_density_mean
-       default          20                   -1.254 0.628      25.932            24.678
-    dqn_nopred          20                    0.445 0.146      24.233            24.678
-           mro          20                    0.519 0.970      24.159            24.678
-predictor_rule          20                    0.624 1.334      24.054            24.678
-      dqn_pred          20                    1.493 0.908      23.184            24.678
- oracle_static          20                    2.216 0.942      22.461            24.678
-     bayes_opt          20                    2.272 0.982      22.406            24.678
+       default          20                   -0.814 0.566      25.932            25.117
+    dqn_nopred          20                    0.884 0.239      24.233            25.117
+           mro          20                    0.958 1.040      24.159            25.117
+predictor_rule          20                    1.064 1.400      24.054            25.117
+      dqn_pred          20                    1.933 1.010      23.184            25.117
+ oracle_static          20                    2.656 1.057      22.461            25.117
+     bayes_opt          20                    2.712 1.128      22.406            25.117
 
 ## Transfer A3 -> LTM (zero-shot; and fine-tuned 5 rounds; dqn_pred = trained on LTM for 20 rounds)
 

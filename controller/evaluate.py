@@ -217,9 +217,21 @@ def run_jobs(jobs: list[dict], workers: int | None = None, p3=None, progress: st
     return out
 
 
+def _with_weights_hash(spec: dict) -> dict:
+    """Agent specs carry the SHA-1 of their weights file, so the episode cache key changes when an agent is
+    retrained at the same path (otherwise cached episodes of the old weights would be reused)."""
+    if spec.get("kind") != "agent" or "weights_sha1" in spec:
+        return spec
+    from controller.simpath import ROOT
+    f = pathlib.Path(spec["path"])
+    f = f if f.is_absolute() else ROOT / f
+    return {**spec, "weights_sha1": hashlib.sha1(f.read_bytes()).hexdigest()}
+
+
 def evaluate(specs: list[dict], p3, mech: str, scen: list[dict] | None = None, seeds_fn=eval_seeds,
              workers: int | None = None) -> pd.DataFrame:
     scen = scen or scenarios(p3)
+    specs = [_with_weights_hash(sp) for sp in specs]
     jobs = [{"mech": mech, "scenario": sc, "spec": sp, "seed": s} for sp in specs for sc in scen
             for s in seeds_fn(p3, sc)[: sp.get("episodes")]]
     return pd.DataFrame(run_jobs(jobs, workers, p3, progress=f"evaluate {mech}"))
