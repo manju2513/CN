@@ -70,8 +70,8 @@ Paired DQN + predictor minus the other controller (negative means the DQN is bet
    radio link failures, while ping-pongs rise from the default's level (A3: RLF 4.20 → 3.78 /UE-min, ping-pong
    0.44 → 0.70).
 2. **It does not beat the best static setting tuned per scenario.** It is 0.4–0.6 worse than the oracle grid
-   and Bayesian optimisation on A3 and LTM, and 1.9 worse than Bayesian optimisation on CHO. It is better than
-   the CHO grid only because the grid cannot reach prep offset −4 dB. This is an unfair-looking comparison in
+   and Bayesian optimisation on A3 and LTM, and 1.9 worse than Bayesian optimisation on CHO. On CHO it beats the coarser oracle grid
+   (−0.46 ± 0.32). This is an unfair-looking comparison in
    the baselines' favour: they know the scenario (speed and ISD) and were tuned on it, while the DQN runs one
    policy for all scenarios. The RL result is not "too good", so leakage was not a concern; the evaluation
    seeds were still checked to be disjoint.
@@ -85,8 +85,8 @@ Paired DQN + predictor minus the other controller (negative means the DQN is bet
 4. **One-step credit does not work.** The bandits (γ = 0) and the DQN with γ = 0 are the worst controllers.
    Handover outcomes (ping-pong, too-late) resolve seconds after the decision, often after later decisions.
 5. **Speed is where the policy pays off.** On A3 at 30/60/120 km/h, the DQN is 11.7 / 28.6 / 52.9 against the
-   default's 14.3 / 31.0 / 57.4. At 3 km/h it is slightly worse (0.34 vs 0.13): it sometimes explores away from
-   good settings when nothing is at stake.
+   default's 14.3 / 31.0 / 57.4. At 3 km/h it is slightly worse (0.34 vs 0.13). Evaluation is greedy, so this is the learned
+   policy moving away from settings that are already near-optimal at low speed.
 
 Per-speed tables: `results/phase3/m4/full_eval/summary.md`.
 
@@ -102,8 +102,9 @@ three findings:
 - **Per-decision discounting rewarded delay.** It encouraged postponing handovers so that the failure cost
   fell further into the future.
 
-The fixes adopted for all M3/M4 agents are Huber δ = 10, elapsed-time discounting (γ per 2 s), and lr 1e-4. For a
-fair comparison, the base-paper agent was retrained with the same fixes (`base_paper_fix`). Its cost improved from
+The fixes adopted for all M3/M4 agents are Huber δ = 10 and elapsed-time discounting (γ per 2 s), with lr 1e-4
+for our agents. For a fair comparison, the base-paper agent was retrained with the same loss and discount
+fixes and 20 rounds (`base_paper_fix`). It keeps its M2 learning rate of 1e-3. Its cost improved from
 27.2 to 25.7, which is about default. Its absolute per-event HOM action and state remain those of the paper's
 code.
 
@@ -200,7 +201,7 @@ It steps back toward the configured value otherwise, and never goes above it.
 **Why:** it can only *lower* the offset below the default of 2 dB (bounds 0–8 dB). The best static CHO settings
 use 4.5–8 dB, so the lever it has points the wrong way for most of the cost. A fairer variant would anchor at the
 tuned static setting and adapt around it. It is not run here, because changing a baseline needs the user's OK.
-The DQN beats both versions (default-anchored and default) by 5.7.
+The DQN beats Huang and default by the same margin, 5.7.
 
 ## Phase 4 readiness: gradient path check
 `tests_phase3/test_phase4_gradients.py` (3 tests, passing) runs the full differentiable path: raw window →
@@ -216,11 +217,11 @@ The DQN beats both versions (default-anchored and default) by 5.7.
 So Phase 4 can train the predictor jointly by flipping one config flag.
 
 ## Surprises
-- **Elapsed-time discounting made the biggest difference, not the architecture.** Per-decision discounting let
-  the agent "hide" failures by delaying them.
+- **The loss and discounting fixes made the difference, not the architecture.** With per-decision
+  discounting, delaying a handover also delayed, and so discounted, the cost of its failure.
 - **Per-scenario static tuning is a very strong baseline in this simulator.** The learned policy gets within
   0.5 of it on A3 and LTM without knowing the scenario, but does not pass it.
-- **Bayesian optimisation beats the exhaustive CHO grid by 2.3**, because it searches prep offsets down to −4 dB.
+- **Bayesian optimisation beats the CHO oracle grid by 2.3**, because it searches prep offsets down to −4 dB.
 - **The predictor's value in the state is small.** In Phase 2 it beat the snapshot model; here the DQN sees the
   same raw measurements and their trends.
 
@@ -232,6 +233,13 @@ So Phase 4 can train the predictor jointly by flipping one config flag.
 - **One policy for all scenarios against per-scenario tuned baselines.** A scenario-conditioned static lookup
   (oracle per speed/ISD) is the realistic upper bound to beat, and the DQN does not.
 - **Huang et al.** is reproduced from the idea only (TODO-VERIFY), and its default anchoring limits it, as above.
+- **Generalisation agents' state normaliser saw the held-out scenarios.** The normaliser cache key does not
+  include `train_scenarios`, so `gen_unseen_speed` and `gen_density` used the mean and std fitted on all 8
+  scenarios (normaliser seeds 300000+, one fixed or random-policy episode each), including 120 km/h and ISD 100 m.
+  - The weights, the replay buffer and the validation never saw those scenarios; only the feature scaling did.
+  - The direction of the effect is unknown, and it is limited to one mean and one std per feature. It is
+    unlikely to explain the poor generalisation, but it breaks the protocol. A rerun with a normaliser fitted on the training
+    scenarios only takes about 5 h.
 - **Single simulator.** It has one layout (30 cells, torus) and one channel model (TR 38.901 UMi). No real-network
   traces.
 - **Evaluation counts.** Agents are averaged over 5 training seeds × 5 evaluation seeds. The baselines' CIs come
