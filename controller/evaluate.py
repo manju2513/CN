@@ -78,7 +78,7 @@ def build_policy(spec: dict, p3, mech: str, sc: dict, actions: ActionSpace):
         return HuangPolicy(p3, mech, actions, **spec["settings"]), None
     if k == "agent":
         from controller.train import load_agent_policy
-        return load_agent_policy(spec["path"], p3)
+        return load_agent_policy(spec["path"], p3, mech)
     raise ValueError(k)
 
 

@@ -5,6 +5,7 @@ An agent config (dict) names its components:
   actions     "main" (changes, controller.actions.ActionSpace) | "base_paper" (absolute HOM x TTT)
   use_predictor, predictor ("xgb" | "torch"), algo ("dqn"), double, dueling, hidden, gamma
   train_scenarios (optional list of scenario names; default all)
+  init_from (optional final.pt to start from, keeping its normaliser; see transfer_normalizer), eps_round_offset (epsilon schedule shift)
 
 Loop (one round = `training.episodes_per_round` episodes run in parallel worker processes with the current
 network and epsilon; each episode on a training scenario drawn with a seeded RNG):
@@ -111,11 +112,23 @@ def build_agent_policy(spec: dict, p3, mech: str):
     return AgentPolicy(net, spec["eps"], spec["seed"]), builder, actions
 
 
-def load_agent_policy(path, p3):
+def transfer_normalizer(acfg: dict, source_norm: dict, p3, mech: str, workers=None) -> dict:
+    """Normaliser for a policy run on (or fine-tuned on) another mechanism than it was trained on.
+    m4.transfer.normalizer 'target' (default): the target mechanism's training-side statistics, because the
+    mechanism one-hot is constant within one mechanism (std floor), so the source statistics map the target's
+    one-hot to about +-1/std_floor. 'source': keep the source statistics (the first M4 run)."""
+    mode = str(p3.to_dict().get("m4", {}).get("transfer", {}).get("normalizer", "target"))
+    return get_normalizer(acfg, p3, mech, workers) if mode == "target" else source_norm
+
+
+def load_agent_policy(path, p3, mech: str | None = None):
+    """mech: the mechanism to run on (default: the one trained on; another one = zero-shot transfer)."""
     d = torch.load(ROOT / path, map_location="cpu", weights_only=False)
     spec = {"acfg": d["acfg"], "agent_cfg": d["agent"]["cfg"], "normalizer": d["normalizer"], "eps": 0.0, "seed": 0,
             "weights": {k: v.numpy() for k, v in d["agent"]["net"].items()}}
-    pol, builder, _ = build_agent_policy(spec, p3, d["mech"])
+    if mech and mech != d["mech"]:
+        spec["normalizer"] = transfer_normalizer(d["acfg"], d["normalizer"], p3, mech)
+    pol, builder, _ = build_agent_policy(spec, p3, mech or d["mech"])
     return pol, builder
 
 
@@ -223,6 +236,10 @@ class TrainRun:
                                   float(d.grad_clip), int(acfg.get("target_update_steps", d.target_update_steps)),
                                   seed=self.seed,
                                   device=learner_device(p3))
+            if self.acfg.get("init_from"):       # fine-tuning: start from another run's final weights
+                w = torch.load(ROOT / self.acfg["init_from"], map_location="cpu", weights_only=False)["agent"]
+                self.agent.net.load_state_dict(w["net"])
+                self.agent.target.load_state_dict(w["target"])
             self.replay = ReplayBuffer(int(d.replay_capacity), builder.dim)
             self.curve, self.round, self.rng = [], 0, np.random.default_rng(1000 + self.seed)
         self.start = self.round
@@ -242,7 +259,7 @@ class TrainRun:
 
     def train_jobs(self) -> list[dict]:
         rnd, p3 = self.round, self.p3
-        self.t0, self.eps = time.time(), _eps(p3, rnd)
+        self.t0, self.eps = time.time(), _eps(p3, rnd + int(self.acfg.get("eps_round_offset", 0)))
         jobs = []
         for e in range(self.n_ep):
             sc = self.scen[int(self.rng.integers(len(self.scen)))]
@@ -309,8 +326,14 @@ def train_many(runs: list[dict], p3, workers=None, log=print) -> None:
     seeds, updates and checkpoints are exactly those it would have alone. runs: dicts with acfg, mech,
     out_dir, seed. Runs whose final.pt exists are skipped."""
     todo = [r for r in runs if not (pathlib.Path(r["out_dir"]) / "final.pt").exists()]
-    active = [TrainRun(r["acfg"], p3, r["mech"], r["out_dir"], r["seed"], get_normalizer(r["acfg"], p3, r["mech"], workers), log)
-              for r in todo]
+    def norm(r):    # fine-tuning keeps the normaliser of the run it starts from (target's if another mechanism)
+        if r["acfg"].get("init_from"):
+            src = torch.load(ROOT / r["acfg"]["init_from"], map_location="cpu", weights_only=False)
+            if src["mech"] != r["mech"]:
+                return transfer_normalizer(r["acfg"], src["normalizer"], p3, r["mech"], workers)
+            return src["normalizer"]
+        return get_normalizer(r["acfg"], p3, r["mech"], workers)
+    active = [TrainRun(r["acfg"], p3, r["mech"], r["out_dir"], r["seed"], norm(r), log) for r in todo]
     active = [r for r in active if not r.finished]
     while active:
         if deadline_passed():

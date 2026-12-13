@@ -71,7 +71,7 @@ reward:
     l1_report: 0.0005               # LTM periodic L1 reports
     reserved_cell_s: 0.02           # CHO / LTM reserved resources (prepared cells x seconds)
   throughput_per_Mbit: 0.0          # bonus per Mbit delivered (small; 0 = off by default)
-  gamma: 0.9                        # per decision (events are short-horizon); sensitivity: gamma_grid
+  gamma: 0.9                        # per decision; agents with discount: time use it per discount_ref_s; study: gamma_grid
   discount_ref_s: 2.0               # agents with discount: time use gamma per this many seconds (horizon
                                     #   discount_ref_s / (1 - gamma) = 20 s) [assumption: ~ mean decision spacing at 120 km/h]
   gamma_grid: [0.0, 0.5, 0.9, 0.99]
@@ -194,5 +194,23 @@ m3:
     base_paper_fix: {algo: dqn, mechs: [a3], rounds: 20, huber_delta: 10.0, discount: time, state: base_paper, actions: base_paper,
                      use_predictor: true, double: false, dueling: false, hidden: [64]}
 
+
+# ------------------------------------------------------------------ milestone 4 studies (base agent: m3.agents.dqn_pred)
+m4:
+  study_seeds: 3                    # training seeds per study run (main comparison: seeds.n_training_seeds)  [compute]
+  study_agent_episodes: 2           # evaluation seeds per scenario per study run (as M3 agents)
+  gamma_mech: a3                    # gamma study (reward.gamma_grid; 0.9 = the M3 runs) and predictor study on A3
+  predictor_variants: [torch]       # state.predictor alternatives to the shipped XGBoost (Phase 2 GRU)
+  generalization:                   # as Phase 2 (config/phase2_v2.yaml split.generalization), on A3
+    mech: a3
+    unseen_speed: {train_kmh: [3, 30, 60], test_kmh: [120]}
+    density: {train_isd_m: [150], test_isd_m: [100]}
+  transfer:                         # A3-trained dqn_pred on LTM: zero-shot, and fine-tuned from its weights
+    from: a3
+    to: ltm
+    finetune_rounds: 5
+    eps_round_offset: 8             # start fine-tuning at the end of the epsilon schedule (eps_end)
+    normalizer: target              # state statistics of the mechanism run on. 'source' (the first M4 run) keeps
+                                    # the A3 ones: mech_* one-hots are constant there (std floor) -> inputs of +-1000
 
 output_dir: results/phase3
