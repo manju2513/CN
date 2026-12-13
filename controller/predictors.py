@@ -142,4 +142,8 @@ def load_predictor(p3) -> XgbPredictor | TorchPredictor:
     if kind == "torch":
         t = p3.predictors.torch
         return TorchPredictor.load(t.path, bool(t.freeze_predictor))
+    if kind == "mlp":    # Phase 4: the milestone-1 MLP predictor (code in joint/)
+        from joint.runtime import MlpTorchPredictor
+        m = p3.predictors.mlp
+        return MlpTorchPredictor.load(m.path, m.reference, str(m.calibration), bool(m.freeze_predictor))
     raise ValueError(kind)

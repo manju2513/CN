@@ -47,3 +47,19 @@ predictor:
   controller_model: results/phase4/m1/predictor/mlp_distill_s0.pt   # used by the controller: seed 0 = the same
                                                                     #   partition as the shipped XGBoost
   controller_calibration: bias_temperature    # as the XGBoost the Phase 3 controller used
+
+# ------------------------------------------------------------------ milestone 1: two-stage reference
+two_stage:
+  agent: dqn_pred                   # config/phase3.yaml m3.agents entry: Double + dueling DQN, Huber 10, time
+                                    #   discount gamma 0.9 per 2 s, lr 1e-4, 20 rounds x 10 episodes
+  predictor_kind: mlp               # controller.predictors.load_predictor kind (the joint/runtime.py hook)
+  split_round: 15                   # rounds 1-15 shared by every Phase 4 method (round-15 checkpoint, incl.
+                                    #   replay, optimiser and RNG); the last rounds differ by method only
+  mechs: [ltm, cho, a3]             # user order: LTM first
+  n_seeds: 5                        # training seeds 0..4 (Phase 3 seeds: same training episodes)
+  eval_episodes_per_scenario: 5     # all Phase 3 evaluation seeds (seeds.eval_base + 1000 * scenario + e)
+
+smoke:                              # scripts/train_joint.py --smoke: wiring check only, results/phase4_smoke
+  output_dir: results/phase4_smoke
+  phase3: {training: {episodes_per_round: 2, validate_every: 1, validation_episodes: 1}}
+  two_stage: {split_round: 1, rounds: 2, mechs: [ltm], n_seeds: 1, eval_episodes_per_scenario: 1}

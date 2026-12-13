@@ -3,6 +3,11 @@
   --step predictor   milestone 1: out-of-fold XGBoost teacher, MLP predictor with / without distillation for each
                      Phase 2 seed, scored against the reference XGBoost with Phase 2's metric code; acceptance check.
                      Outputs: results/phase4/m1/predictor/ (cached per seed; reruns skip finished work).
+  --step two_stage   milestone 1: the two-stage reference = the Phase 3 dqn_pred agent with the frozen MLP predictor.
+                     Stage A trains rounds 1..split_round into two_stage/r{split}/<mech>/seed<j> (kept: every
+                     Phase 4 method starts from its checkpoint); stage B copies it and resumes to the full round
+                     count in two_stage/ref/<mech>/seed<j> (identical to one uninterrupted run).
+  --smoke            config `smoke` overrides (tiny budget, results/phase4_smoke): wiring check only.
 """
 
 from __future__ import annotations
@@ -108,13 +113,68 @@ def step_predictor(p4, seeds: list[int], log) -> None:
     print("\n".join(lines[-len([k for k in summ.index if k.startswith('mlp')]):]))
 
 
+def phase3_config(p4, smoke: bool = False):
+    """config/phase3.yaml + the MLP predictor (kind `mlp`, frozen) + smoke overrides."""
+    from controller.config import load_phase3_config
+    from hosim.config import deep_merge
+    pc = p4.predictor
+    ov = {"predictors": {"mlp": {"path": str(pc.controller_model), "reference": str(pc.reference),
+                                 "calibration": str(pc.controller_calibration), "freeze_predictor": True}},
+          "output_dir": str(p4.output_dir)}
+    if smoke:
+        ov = deep_merge(ov, p4.smoke.phase3.to_dict())
+    return load_phase3_config(ROOT / p4.phase3_config, overrides=ov)
+
+
+def two_stage_acfg(p4, p3, rounds: int) -> dict:
+    import copy
+    a = copy.deepcopy(p3.m3.agents[str(p4.two_stage.agent)].to_dict())
+    a.update(name="two_stage", predictor=str(p4.two_stage.predictor_kind), use_predictor=True, rounds=int(rounds))
+    return a
+
+
+def two_stage_dirs(p4, mech: str, seed: int) -> tuple[pathlib.Path, pathlib.Path]:
+    base = ROOT / p4.output_dir / "two_stage"
+    return base / f"r{int(p4.two_stage.split_round)}" / mech / f"seed{seed}", base / "ref" / mech / f"seed{seed}"
+
+
+def step_two_stage(p4, p3, workers, log) -> None:
+    import shutil
+    from controller.train import train_many
+    ts = p4.two_stage
+    total = int(ts.get("rounds", p3.m3.agents[str(ts.agent)].rounds))
+    seeds, mechs = range(int(ts.n_seeds)), list(ts.mechs)
+    stage_a = [{"acfg": two_stage_acfg(p4, p3, int(ts.split_round)), "mech": m, "out_dir": two_stage_dirs(p4, m, j)[0],
+                "seed": j} for m in mechs for j in seeds]
+    log(f"two_stage stage A: {len(stage_a)} runs x {int(ts.split_round)} rounds")
+    train_many(stage_a, p3, workers, log)
+    stage_b = []
+    for m in mechs:
+        for j in seeds:
+            a, b = two_stage_dirs(p4, m, j)
+            if not (b / "ckpt.pt").exists() and not (b / "final.pt").exists():
+                b.mkdir(parents=True, exist_ok=True)
+                for f in a.iterdir():
+                    if f.name not in ("final.pt", "curve.csv"):
+                        shutil.copy2(f, b / f.name)
+            stage_b.append({"acfg": two_stage_acfg(p4, p3, total), "mech": m, "out_dir": b, "seed": j})
+    log(f"two_stage stage B: resume {len(stage_b)} runs to {total} rounds")
+    train_many(stage_b, p3, workers, log)
+    log("two_stage done")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--step", required=True, choices=["predictor"])
+    ap.add_argument("--step", required=True, choices=["predictor", "two_stage"])
+    ap.add_argument("--workers", type=int, default=None)
+    ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--config", default=None)
     ap.add_argument("--seeds", type=int, nargs="*", default=None)
     a = ap.parse_args()
     p4 = load_phase4_config(a.config)
+    if a.smoke:
+        from hosim.config import Cfg, deep_merge
+        p4 = Cfg(deep_merge(p4.to_dict(), {"output_dir": p4.smoke.output_dir, "two_stage": p4.smoke.two_stage.to_dict()}))
     torch.set_num_threads(int(p4.torch_threads))
     out = ROOT / p4.output_dir
     out.mkdir(parents=True, exist_ok=True)
@@ -123,6 +183,9 @@ def main() -> None:
         seeds = a.seeds if a.seeds is not None else list(range(int(p4.predictor.n_seeds)))
         log(f"train_joint --step predictor seeds {seeds}")
         step_predictor(p4, seeds, log)
+    elif a.step == "two_stage":
+        log(f"train_joint --step two_stage smoke {a.smoke}")
+        step_two_stage(p4, phase3_config(p4, a.smoke), a.workers, log)
 
 
 if __name__ == "__main__":
