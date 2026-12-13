@@ -1,0 +1,49 @@
+# Phase 4: joint (decision-focused) training of the failure-type predictor and the RL controller, plus a safety
+# shield. Every Phase 4 setting lives here; Phase 2 data / Phase 3 controller settings come from their configs.
+# Choices and sources: ASSUMPTIONS.md, section "Phase 4".
+
+version:                            # written into every result file
+  simulator: "sim_v2 corrected (handover.command_delivery = bler_curve = sim_v2/config/corrected.yaml)"
+  predictor_data: "phase2_v2 (config/phase2_v2.yaml; datasets in sim_v2/results_v2)"
+
+phase2_config: config/phase2_v2.yaml
+phase3_config: config/phase3.yaml
+output_dir: results/phase4
+torch_threads: 8
+
+# ------------------------------------------------------------------ milestone 1: differentiable predictor
+predictor:
+  reference: models/phase2_predictor/predictor.json   # the XGBoost the controller uses (unweighted, shipped):
+                                                      #   its 181 feature columns are the MLP inputs (Option A)
+  reference_runs: results/phase2_v2/cache/xgb_runs/history_xgb_full_none_s{seed}.npz   # its 5 Phase 2 seeds
+  n_seeds: 5                        # Phase 2 split / model seeds 0..4 (same partitions as the reference)
+  teacher:                          # soft targets for distillation on the TRAIN rows
+    oof_folds: 5                    # out-of-fold XGBoost (folds grouped by simulator seed, as the splits), so
+                                    #   train-row targets are not in-sample (over-confident) probabilities
+    calibration: bias_temperature   # fitted on the reference run's validation probabilities
+  scaler:
+    std_floor: 1.0e-6
+    clip_sigma: 8.0                 # standardised inputs clipped to +-8 (heavy-tailed slopes); NaN -> 0 (= mean)
+  mlp:
+    hidden: [256, 256]
+    dropout: 0.1
+  train:
+    lr: 1.0e-3
+    weight_decay: 1.0e-5
+    batch: 512
+    max_epochs: 80
+    patience: 8                     # early stopping on validation NLL against the true labels (natural class mix)
+  distill:
+    alpha: 0.5                      # loss = (1 - alpha) CE(labels) + alpha T^2 KL(teacher || student)
+    temperature: 1.0                # teacher probabilities are already calibrated
+  variants:                         # trained for every seed; mlp_nodistill = the "distillation off" ablation
+    mlp_distill: {alpha: 0.5}
+    mlp_nodistill: {alpha: 0.0}
+  acceptance:                       # user spec: within the reference's CI on test, and calibrated
+    metrics: [macro_f1, pr_auc_SUCCESS, pr_auc_PING_PONG, pr_auc_TOO_LATE, pr_auc_TOO_EARLY, pr_auc_WRONG_CELL]
+    rule: mean_not_below_ci         # MLP mean over seeds >= reference mean - reference CI half-width
+    ece_max: 0.02                   # after temperature scaling (fitted on validation)
+    ece_calibration: temperature
+  controller_model: results/phase4/m1/predictor/mlp_distill_s0.pt   # used by the controller: seed 0 = the same
+                                                                    #   partition as the shipped XGBoost
+  controller_calibration: bias_temperature    # as the XGBoost the Phase 3 controller used

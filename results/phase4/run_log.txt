@@ -1,0 +1,52 @@
+[2026-12-13 17:28:07] train_joint --step predictor seeds [0, 1, 2, 3, 4]
+[2026-12-13 17:28:10] seed 0: out-of-fold teacher (5 folds)
+[2026-12-13 17:29:43]     teacher fold 0: 208 rounds
+[2026-12-13 17:31:10]     teacher fold 1: 217 rounds
+[2026-12-13 17:32:33]     teacher fold 2: 209 rounds
+[2026-12-13 17:33:58]     teacher fold 3: 219 rounds
+[2026-12-13 17:35:24]     teacher fold 4: 218 rounds
+[2026-12-13 17:35:26] seed 0: mlp_distill
+[2026-12-13 17:36:03]     alpha 0.5: 22 epochs, best val NLL 0.7617
+[2026-12-13 17:36:04] seed 0: mlp_nodistill
+[2026-12-13 17:36:33]     alpha 0.0: 19 epochs, best val NLL 0.7667
+[2026-12-13 17:36:34] seed 1: out-of-fold teacher (5 folds)
+[2026-12-13 17:37:58]     teacher fold 0: 208 rounds
+[2026-12-13 17:39:19]     teacher fold 1: 189 rounds
+[2026-12-13 17:40:45]     teacher fold 2: 217 rounds
+[2026-12-13 17:42:13]     teacher fold 3: 219 rounds
+[2026-12-13 17:43:29]     teacher fold 4: 180 rounds
+[2026-12-13 17:43:31] seed 1: mlp_distill
+[2026-12-13 17:44:07]     alpha 0.5: 22 epochs, best val NLL 0.7532
+[2026-12-13 17:44:07] seed 1: mlp_nodistill
+[2026-12-13 17:44:30]     alpha 0.0: 15 epochs, best val NLL 0.7593
+[2026-12-13 17:44:31] seed 2: out-of-fold teacher (5 folds)
+[2026-12-13 17:45:54]     teacher fold 0: 205 rounds
+[2026-12-13 17:47:10]     teacher fold 1: 186 rounds
+[2026-12-13 17:48:31]     teacher fold 2: 201 rounds
+[2026-12-13 17:49:54]     teacher fold 3: 200 rounds
+[2026-12-13 17:51:10]     teacher fold 4: 184 rounds
+[2026-12-13 17:51:12] seed 2: mlp_distill
+[2026-12-13 17:51:39]     alpha 0.5: 16 epochs, best val NLL 0.7638
+[2026-12-13 17:51:40] seed 2: mlp_nodistill
+[2026-12-13 17:52:04]     alpha 0.0: 15 epochs, best val NLL 0.7679
+[2026-12-13 17:52:05] seed 3: out-of-fold teacher (5 folds)
+[2026-12-13 17:53:40]     teacher fold 0: 244 rounds
+[2026-12-13 17:55:03]     teacher fold 1: 201 rounds
+[2026-12-13 17:56:38]     teacher fold 2: 240 rounds
+[2026-12-13 17:58:11]     teacher fold 3: 226 rounds
+[2026-12-13 17:59:43]     teacher fold 4: 236 rounds
+[2026-12-13 17:59:45] seed 3: mlp_distill
+[2026-12-13 18:00:25]     alpha 0.5: 24 epochs, best val NLL 0.7285
+[2026-12-13 18:00:26] seed 3: mlp_nodistill
+[2026-12-13 18:00:56]     alpha 0.0: 19 epochs, best val NLL 0.7297
+[2026-12-13 18:00:58] seed 4: out-of-fold teacher (5 folds)
+[2026-12-13 18:02:26]     teacher fold 0: 227 rounds
+[2026-12-13 18:03:51]     teacher fold 1: 213 rounds
+[2026-12-13 18:05:06]     teacher fold 2: 184 rounds
+[2026-12-13 18:06:23]     teacher fold 3: 183 rounds
+[2026-12-13 18:07:39]     teacher fold 4: 182 rounds
+[2026-12-13 18:07:41] seed 4: mlp_distill
+[2026-12-13 18:08:04]     alpha 0.5: 14 epochs, best val NLL 0.7734
+[2026-12-13 18:08:05] seed 4: mlp_nodistill
+[2026-12-13 18:08:30]     alpha 0.0: 16 epochs, best val NLL 0.7768
+[2026-12-13 18:08:32] predictor step done

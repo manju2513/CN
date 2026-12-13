@@ -308,3 +308,13 @@ After a completed handover RLM restarts, so the earliest RLF is at T310 = 1.0 s 
 | Phase 4 gradient check | `tests_phase3/test_phase4_gradients.py`: frozen predictor gets no gradient; unfrozen gets finite non-zero gradients through probabilities → Q-network → TD + NLL loss; predictions unchanged by unfreezing | measured |
 | Not run | PPO / SAC (continuous action space built, not trained) | time budget |
 | Normaliser of training subsets (2026-12-13) | A run with `train_scenarios` fits its state normaliser on those scenarios only (own cache key `..._sc-<scenarios>`). The first gen_unseen_speed / gen_density run used the all-scenario normaliser, which leaked held-out feature statistics and flattered them (56.7 vs 63.8 at 120 km/h); kept in `results/phase3/m4/bug_gen_normalizer/`. Agent evaluation cache keys include the SHA-1 of the weights file | fix of an error found in the post-M4 check |
+
+## Phase 4: joint training (milestone 1, 2026-12-13)
+| Item | Value | Source |
+|---|---|---|
+| Framing | Main claim: joint vs two-stage under identical conditions. Both stay behind the per-scenario tuned static baselines (Phase 4 M0: 0 of 24 cells better); this is reported, no extra baseline added | user decision |
+| Reference predictor | The shipped, unweighted history XGBoost (the one the Phase 3 controller used), its 5 Phase 2 seeds and partitions | assumption (the predictor the two-stage controller actually used) |
+| Differentiable predictor | Option A: MLP 181 → 256 → 256 → 5 (ReLU, dropout 0.1) on the XGBoost's features; standardised with training stats, clipped to ±8σ, NaN → mean; Adam lr 1e-3, batch 512, early stopping on validation NLL (patience 8) | assumption |
+| Distillation | loss = (1 − α) CE + α T² KL(teacher ‖ student), α = 0.5, T = 1; teacher = out-of-fold XGBoost (5 folds grouped by simulator seed) calibrated by bias + temperature on the reference's validation outputs | user spec (distillation); α, T, out-of-fold: assumption |
+| Acceptance rule | Per metric (macro-F1, PR-AUC of each class): MLP mean over seeds ≥ reference mean − reference 95 % CI half-width; ECE after temperature scaling ≤ 0.02 | user spec; "within the CI" read as "not below the CI" |
+| Controller predictor | Seed-0 distilled MLP, calibrated by bias + temperature (as the XGBoost in Phase 3) | assumption |
