@@ -66,6 +66,8 @@ smoke:                              # scripts/train_joint.py --smoke: wiring che
   m2: {mechs: [ltm]}
   dw: {n_seeds: 1, max_epochs: 1}
   e2e: {lambdas: [1.0], sweep_seeds: [0], final_seeds: [0]}
+  m3: {seeds: [0], batches: [[ltm]], alt_mechs: [ltm], dw_e2e_mechs: []}
+  shield: {train_from_scratch: {seeds: [0]}}
 
 # ------------------------------------------------------------------ milestone 2-3: joint methods (shared settings)
 # Every joint method starts from the stage-A checkpoint (two_stage/r{split_round}: agent, optimiser, replay, RNG)
@@ -78,6 +80,9 @@ joint:
   load_feature: normaliser_mean     # Phase 2 rows have no cell-load value: use the controller normaliser's mean
   feature_store_dtype: float16      # scaled predictor inputs kept per replay transition (s and s')
   methods_dir: joint                # results/phase4/joint/<method>/<mech>/seed<j>
+  rows_max_candidates: 4            # CHO / LTM max candidates of the Phase 2 rows (not a predictor feature):
+                                    #   Phase 2 never randomised it (sim_v2 tuning ranges), so every row ran the
+                                    #   simulator default handover.cho/ltm.max_candidates = 4
 
 # ------------------------------------------------------------------ milestone 2: decision-weighted predictor (DW)
 dw:
@@ -110,3 +115,48 @@ e2e:
 # ------------------------------------------------------------------ milestone 2 runs
 m2:
   mechs: [ltm]                      # user spec: DW and E2E on LTM first
+
+# ------------------------------------------------------------------ milestone 3: alternating / two-timescale (ALT)
+# K cycles = one per joint round (rounds split_round+1 .. 20). Each cycle, after the round's episodes:
+#   predictor phase (M steps, decision-weighted loss, regrets from the CURRENT Q-network) -> calibration refit ->
+#   stored replay probabilities recomputed -> controller phase (N = the reference's DQN steps for the round).
+alt:
+  predictor_steps: match_controller # M = N each cycle: as many predictor steps as E2E takes (one per DQN step)
+  batch: 320                        # labelled rows per predictor step = E2E's rows per step (DQN batch 64 + ce_batch 256)
+  lr_ratio: 0.1                     # predictor lr = 0.1 x controller lr (as E2E)
+  regret: q_values                  # as dw.regret, with the current controller
+  weight_kappa: 1.0                 # as dw
+  distill_alpha: 0.5                # as dw (regret-weighted CE + teacher KL)
+  grad_clip: 10.0                   # as e2e
+  calibration: bias_temperature     # refitted on the validation rows after every predictor phase
+  refresh_replay: true              # recompute the stored probabilities of transitions with stored inputs
+
+# ------------------------------------------------------------------ milestone 3: safety shield (joint/shield.py)
+shield:
+  # block LATER actions if P(TOO_LATE) + P(WRONG_CELL) > theta_late; EARLIER ones if P(PING_PONG) + P(TOO_EARLY)
+  # > theta_early; "no change" is never blocked. Direction = effective change of these parameters (up = later):
+  timing_params:
+    a3: [a3_offset_dB, time_to_trigger_ms]
+    ltm: [ltm_offset_dB, ltm_time_to_trigger_ms]
+    cho: [exec_offset_dB, prep_offset_dB]      # max candidates: neutral
+  false_block_rate: 0.10            # user spec example: thresholds = (1 - r) quantile of the risk score over the
+                                    #   mechanism's validation rows whose class the rule does not target
+  sweep_false_block_rates: [0.05, 0.10, 0.20, 0.30]   # M4 ablation (evaluation only)
+  train_from_scratch:               # the two-stage reference trained rounds 1..20 with the shield ON (same seeds,
+    mechs: [ltm]                    #   episodes, budget): failures while exploring, vs the unshielded stage A + B
+    seeds: [0, 1, 2, 3, 4]
+    method_name: two_stage_shield_train
+
+lagrangian:                         # optional constrained-RL alternative to the hard shield (user spec)
+  enabled: false                    # not run in M3 (compute); see ASSUMPTIONS.md
+
+# ------------------------------------------------------------------ milestone 3 runs
+m3:
+  alt_mechs: [ltm, cho, a3]
+  dw_e2e_mechs: [cho, a3]           # LTM DW / E2E: milestone 2
+  e2e_lambda_from: ltm              # E2E on CHO / A3 uses the lambda selected on LTM validation (no re-sweep)
+  seeds: [0, 1, 2, 3, 4]
+  batches: [[ltm, cho], [a3]]       # mechanisms trained side by side (memory: stored predictor inputs per run);
+                                    #   the shield-from-scratch runs join the last batch
+  eval_methods: [dw, e2e, alt]      # + the two-stage reference; each with and without the shield
+

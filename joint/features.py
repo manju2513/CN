@@ -76,17 +76,21 @@ class FeatureStateBuilder(StateBuilder):
         return self.raw_ue(reqs)
 
 
-def other_from_rows(F: pd.DataFrame, actions, load_value: float) -> np.ndarray:
-    """Raw (unnormalised) non-predictor state columns for Phase 2 rows (predictor features, raw scale)."""
+def other_from_rows(F: pd.DataFrame, actions, load_value: float, max_candidates: int = 0) -> np.ndarray:
+    """Raw (unnormalised) non-predictor state columns for Phase 2 rows (predictor features, raw scale).
+    max_candidates: the CHO / LTM max-candidates value of the rows (not a predictor feature; config
+    joint.rows_max_candidates: Phase 2 never randomised it, so every row ran the simulator default)."""
     def col(c):
         if isinstance(c, tuple):
             return F[c[0]].to_numpy(np.float64) - F[c[1]].to_numpy(np.float64)
         return F[c].to_numpy(np.float64)
     cols = [np.nan_to_num(col(c), nan=0.0) for _, c in OTHER_FROM_FEATURES]
     cols += [F[f"ctx__mech_{m}"].to_numpy(np.float64) for m in MECHS]
-    params = [{p: float(v) for p, v in zip(actions.params, vals)}
-              for vals in F[[f"ctx__p_{p}" for p in actions.params]].to_numpy(np.float64)]
-    pn = np.stack([actions.normalised(d, 0) for d in params]) if params else np.zeros((0, actions.dim))
+    cols_p = [p for p in actions.params if p != "max_candidates"]
+    params = [{p: float(v) for p, v in zip(cols_p, vals)}
+              for vals in F[[f"ctx__p_{p}" for p in cols_p]].to_numpy(np.float64)]
+    pn = (np.stack([actions.normalised(d, int(max_candidates)) for d in params]) if params
+          else np.zeros((0, actions.dim)))
     out = np.column_stack(cols + [pn, np.full(len(F), float(load_value))])
     return out.astype(np.float32)
 

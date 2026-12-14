@@ -31,12 +31,13 @@ def calibrated_probs(model: MLPPredictor, X: np.ndarray, cal: dict) -> torch.Ten
 
 
 def row_regrets(kind: str, rows, probs: torch.Tensor, qnet: QNet, norm: Normalizer, actions, load_value: float,
-                C: np.ndarray) -> np.ndarray:
+                C: np.ndarray, max_candidates: int = 0, other: np.ndarray | None = None) -> np.ndarray:
     if kind == "cost_matrix":
         return cost_regret(probs.numpy(), rows.y, C)
     if kind != "q_values":
         raise ValueError(kind)
-    other = jf.other_from_rows(rows.F, actions, load_value)
+    if other is None:
+        other = jf.other_from_rows(rows.F, actions, load_value, max_candidates)
     onehot = torch.nn.functional.one_hot(torch.from_numpy(rows.y), probs.shape[1]).float()
     return q_regret(qnet, jf.states_from_rows(probs, other, norm), jf.states_from_rows(onehot, other, norm))
 
@@ -109,7 +110,8 @@ def make_dw_predictor(p4, base: dict, data, r15: dict, actions, seed: int, log=p
     norm = Normalizer.from_dict(r15["normalizer"])
     load_value = jf.load_column(r15["normalizer"])
     reg = {k: row_regrets(str(dc.regret), getattr(data, k), calibrated_probs(base_model, getattr(data, k).X, cal),
-                          q, norm, actions, load_value, data.cost) for k in ("train", "val")}
+                          q, norm, actions, load_value, data.cost, int(p4.joint.rows_max_candidates))
+           for k in ("train", "val")}
     m = float(reg["train"].mean())
     w_tr = regret_weights(reg["train"], float(dc.weight_kappa))
     w_va = regret_weights(reg["val"], float(dc.weight_kappa), ref_mean=m)

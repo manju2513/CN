@@ -217,9 +217,176 @@ def step_m2(p4, p3, workers, log) -> None:
     log("evaluate m2 done")
 
 
+# ------------------------------------------------------------------ milestone 3
+def m3_agents(p4, mech: str) -> list[dict]:
+    """Agents evaluated in M3: the two-stage reference and the finished joint runs of the M3 methods (E2E: the
+    selected lambda), each with the predictor it was trained with. -> [{method, seed, agent, predictor}]."""
+    from train_joint import e2e_name, m3_lambda
+    keep = {"dw": "dw", "e2e": e2e_name(m3_lambda(p4)), "alt": "alt"}
+    names = [keep[m] for m in p4.m3.eval_methods] + [str(p4.shield.train_from_scratch.method_name)]
+    out = [{"method": "two_stage_mlp", "seed": j, "agent": two_stage_dirs(p4, mech, j)[1] / "final.pt",
+            "predictor": ROOT / p4.predictor.controller_model} for j in range(int(p4.two_stage.n_seeds))]
+    for r in joint_runs(p4, mech):
+        if r["method"] in names:
+            out.append({"method": r["method"], "seed": r["seed"], "agent": r["dir"] / "final.pt",
+                        "predictor": r["dir"] / "predictor.pt", "dir": r["dir"]})
+    return [a for a in out if a["agent"].exists()]
+
+
+def shield_jobs(p4, p3, mech: str, agents: list[dict], n_ep: int, data, rate: float | None = None) -> tuple:
+    """Shielded evaluation episodes (joint rollout, eps 0), thresholds from each agent's own predictor on the
+    validation rows. -> (jobs, thresholds table)."""
+    import json
+    import torch
+    from controller.evaluate import eval_seeds, scenarios
+    from joint.trainer import runtime_dict
+    from train_joint import shield_spec, val_probs
+    cal = str(p4.predictor.controller_calibration)
+    jobs, ths = [], []
+    for a in agents:
+        d = torch.load(a["agent"], map_location="cpu", weights_only=False)
+        pd_ = torch.load(a["predictor"], map_location="cpu", weights_only=False)
+        sh = shield_spec(p4, mech, val_probs(pd_, data, cal), data.val.y, rate)
+        ths.append({"method": a["method"], "seed": a["seed"], **sh["thresholds"]})
+        pay = runtime_dict(pd_, {k: v.numpy() for k, v in pd_["state_dict"].items()})
+        name = f"{a['method']}+shield_seed{a['seed']}" if rate is None else \
+            f"{a['method']}+shield{rate:g}_seed{a['seed']}"
+        spec = {"name": name, "kind": "joint_weights", "agent_cfg": d["agent"]["cfg"],
+                "weights": {k: v.numpy() for k, v in d["agent"]["net"].items()}, "normalizer": d["normalizer"],
+                "eps": 0.0, "seed": 0, "predictor": pay, "shield": sh}
+        key = "|".join([name, _sha1(a["agent"]), _sha1(a["predictor"]), json.dumps(sh, sort_keys=True), mech])
+        for sc in scenarios(p3):
+            for s in eval_seeds(p3, sc)[:n_ep]:
+                jobs.append({"mech": mech, "scenario": sc, "spec": spec, "seed": s,
+                             "key": f"{key}|{sc['name']}|{s}"})
+    return jobs, pd.DataFrame(ths)
+
+
+def seed_level(e: pd.DataFrame, method: str, ref: str) -> dict:
+    """Training seed as the unit: per-seed mean cost (over all evaluation episodes), paired over seeds."""
+    g = e[e.method.isin([method, ref])].groupby(["method", "train_seed"]).total_cost_per_ue_min.mean().unstack(0)
+    d = (g[method] - g[ref]).dropna()
+    t = stats.ttest_1samp(d, 0.0) if len(d) > 1 else None
+    return {"method": method, "n_seeds": len(d), "seed_diffs": " ".join(f"{x:+.2f}" for x in d),
+            "mean_diff": d.mean(), "t_p": np.nan if t is None else t.pvalue,
+            "wilcoxon_p": stats.wilcoxon(d).pvalue if len(d) > 1 and (d != 0).any() else np.nan}
+
+
+def training_curves(p4, mech: str) -> pd.DataFrame:
+    """Per-round training cost of the reference (stage A + B curves) and of the shield-trained runs."""
+    rows = []
+    for j in range(int(p4.two_stage.n_seeds)):
+        f = two_stage_dirs(p4, mech, j)[1] / "curve.csv"
+        if f.exists():
+            c = pd.read_csv(f)
+            rows += [{"method": "two_stage_mlp", "seed": j, **r} for r in c.to_dict("records")]
+    for r in joint_runs(p4, mech):
+        if r["method"] == str(p4.shield.train_from_scratch.method_name):
+            c = pd.read_csv(r["dir"] / "curve.csv")
+            rows += [{"method": r["method"], "seed": r["seed"], **x} for x in c.to_dict("records")]
+    return pd.DataFrame(rows)
+
+
+def step_m3(p4, p3, workers, log) -> None:
+    import torch
+    from controller.evaluate import aggregate_over_scenarios, run_jobs
+    from joint.data import load_label_data
+    from joint.predictor import FeatureScaler
+    from joint.rollout import run_joint_jobs_cached
+    n_ep = int(p4.two_stage.eval_episodes_per_scenario)
+    out = ROOT / p4.output_dir / "m3"
+    out.mkdir(parents=True, exist_ok=True)
+    level = 0.95
+    mets = ["total_cost_per_ue_min", "rlf_per_ue_min", "too_late_per_ue_min", "too_early_per_ue_min",
+            "wrong_cell_per_ue_min", "ping_pong_per_ue_min", "hof_per_ue_min", "ho_per_ue_s",
+            "mean_throughput_Mbps", "total_interruption_ms_per_ue_s", "signalling_per_ue_s", "reserved_cells_avg"]
+    base = torch.load(ROOT / p4.predictor.controller_model, map_location="cpu", weights_only=False)
+    scaler = FeatureScaler.from_dict(base["scaler"])
+    md = ["# Phase 4 M3: DW, E2E, ALT and the shield vs the two-stage reference", "",
+          f"Version: {p4.version.simulator}; predictor data {p4.version.predictor_data}.", "",
+          "Same stage-A checkpoint (round 15), same last rounds and budget, same evaluation episodes "
+          f"({n_ep} per scenario, Phase 3 evaluation seeds) for every method. `+shield` = the same agent run with "
+          f"the shield at evaluation (thresholds from its own predictor, false-block rate "
+          f"{float(p4.shield.false_block_rate):g} on the validation rows). Paired differences: method minus "
+          "reference (two_stage_mlp, unshielded), averaged over the method's training seeds per episode.", ""]
+    pms, allth = [], []
+    for mech in p4.two_stage.mechs:
+        agents = m3_agents(p4, mech)
+        joint_agents = [a for a in agents if a["method"] != "two_stage_mlp"]
+        runs = [{"method": a["method"], "seed": a["seed"], "dir": a["dir"]} for a in joint_agents]
+        log(f"evaluate m3 {mech}: {len(joint_agents)} joint agents unshielded, {len(agents)} shielded")
+        new = pd.DataFrame(run_jobs(m2_jobs(p3, mech, runs, n_ep), workers, p3, progress=f"evaluate m3 {mech}"))
+        data = load_label_data(p4, scaler, mech if str(p4.joint.label_rows) == "mechanism" else None)
+        jobs, th = shield_jobs(p4, p3, mech, agents, n_ep, data)
+        th.insert(0, "mech", mech)
+        allth.append(th)
+        shd = pd.DataFrame(run_joint_jobs_cached(jobs, workers, p3, ROOT / p4.output_dir / "job_cache_joint",
+                                                 progress=f"evaluate m3 {mech} shielded"))
+        new = pd.concat([new, shd], ignore_index=True)
+        new["version"] = p4.version.simulator
+        new.to_csv(out / f"{mech}_episodes.csv", index=False)
+        m1 = pd.read_csv(ROOT / p4.output_dir / "m1" / "two_stage_eval" / f"{mech}_episodes.csv")
+        e = pd.concat([m1, new], ignore_index=True)
+        e["method"] = e.controller.str.replace(r"_seed\d+$", "", regex=True)
+        e["train_seed"] = pd.to_numeric(e.controller.str.extract(r"_seed(\d+)$")[0], errors="coerce")
+        ov = aggregate_over_scenarios(e, ["method"], level, mets + ["shield_intervention_rate"])
+        cols = ["method", "n"] + [c for m in mets + ["shield_intervention_rate"] for c in (m, m + "_ci") if c in ov]
+        md += [f"## {mech.upper()}: per UE-minute (mean over scenarios ± 95 % CI)", "",
+               ov[cols].round(3).to_string(index=False), ""]
+        jm = sorted(m for m in e[e.controller.isin(new.controller.unique())].method.unique() if m != "two_stage_mlp")
+        pr = pd.DataFrame([paired_same_seeds(e, m, "two_stage_mlp", level) for m in jm])
+        md += ["Paired against the reference (episode level):", "",
+               pr[["method", "train_seeds", "n_episodes", "method_minus_reference", "ci", "effect_size_dz",
+                   "wilcoxon_p"]].round(4).to_string(index=False), ""]
+        sl = pd.DataFrame([seed_level(e, m, "two_stage_mlp") for m in jm])
+        md += ["Seed level (training seed = unit; per-seed mean over all evaluation episodes; method minus "
+               "reference):", "", sl.round(4).to_string(index=False), ""]
+        so = []
+        for m in sorted(x for x in jm if not x.endswith("+shield")) + ["two_stage_mlp"]:
+            if f"{m}+shield" in set(e.method):
+                r = paired_same_seeds(e.assign(method=e.method.replace({f"{m}+shield": "S"})), "S", m, level)
+                so.append({"method": m, "shield_minus_none": r["method_minus_reference"], "ci": r["ci"],
+                           "effect_size_dz": r["effect_size_dz"], "wilcoxon_p": r["wilcoxon_p"],
+                           "intervention_rate": float(e[e.method == f"{m}+shield"].shield_intervention_rate.mean())})
+        md += ["Shield effect (same agent with minus without the shield):", "",
+               pd.DataFrame(so).round(4).to_string(index=False), ""]
+        sp = []
+        for m in jm:
+            for v, g in e.groupby("speed_kmh"):
+                r = paired_same_seeds(g, m, "two_stage_mlp", level)
+                sp.append({"method": m, "speed_kmh": v, "diff": r["method_minus_reference"], "ci": r["ci"],
+                           "wilcoxon_p": r["wilcoxon_p"]})
+        md += ["By speed (method minus reference):", "", pd.DataFrame(sp).round(4).to_string(index=False), ""]
+        tc = training_curves(p4, mech)
+        if (tc.method != "two_stage_mlp").any():
+            tc.to_csv(out / f"{mech}_training_curves.csv", index=False)
+            eps_r = int(p3.dqn.eps_decay_rounds)
+            tc["phase"] = np.where(tc["round"] < eps_r, f"rounds 1-{eps_r} (exploring)", f"rounds {eps_r + 1}+")
+            cols_t = [c for c in ("train_cost", "train_rlf_per_ue_min", "train_shield_intervention_rate")
+                      if c in tc]
+            g = tc.groupby(["method", "phase"])[cols_t].mean().round(3)
+            md += ["Training (cost of the training episodes, mean over rounds and seeds; same training episodes; "
+                   "the reference curves have no RLF column):", "", g.to_string(), ""]
+        pm = predictor_metrics(p4, mech, [r for r in runs if (r["dir"] / "predictor.pt").exists()])
+        pms.append(pm)
+        pcols = ["macro_f1", "macro_pr_auc"] + [c for c in pm.columns if c.startswith("pr_auc_")] + \
+                ["ece", "ece_temp", "ece_as_used", "nll_as_used"] + [c for c in pm.columns if c.startswith("mean_p_")]
+        md += [f"Predictor on the {mech.upper()} test rows (mean over seeds; ece = raw output, ece_temp after "
+               "refitting temperature, *_as_used = the calibrated probabilities the controller saw):", "",
+               pm.groupby("method")[pcols].mean().round(4).to_string(), ""]
+        th_g = th.groupby("method")[["theta_late", "theta_early", "val_fire_late_pos", "val_fire_early_pos"]].mean()
+        md += ["Shield thresholds (mean over seeds; val_fire_*_pos = share of the targeted validation rows on which "
+               "the rule fires):", "", th_g.round(4).to_string(), ""]
+        (out / "summary.md").write_text("\n".join(md), encoding="utf-8")
+    pd.concat(pms).to_csv(out / "predictor_metrics.csv", index=False)
+    pd.concat(allth).to_csv(out / "shield_thresholds.csv", index=False)
+    (out / "summary.md").write_text("\n".join(md), encoding="utf-8")
+    log("evaluate m3 done")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--step", required=True, choices=["two_stage", "m2"])
+    ap.add_argument("--step", required=True, choices=["two_stage", "m2", "m3"])
     ap.add_argument("--config", default=None)
     ap.add_argument("--workers", type=int, default=None)
     ap.add_argument("--smoke", action="store_true")
@@ -235,6 +402,8 @@ def main() -> None:
         step_two_stage(p4, phase3_config(p4, a.smoke), a.workers, log)
     elif a.step == "m2":
         step_m2(p4, phase3_config(p4, a.smoke), a.workers, log)
+    elif a.step == "m3":
+        step_m3(p4, phase3_config(p4, a.smoke), a.workers, log)
 
 
 if __name__ == "__main__":

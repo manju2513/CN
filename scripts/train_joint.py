@@ -11,6 +11,9 @@
                      controller), then the last rounds of DW and of the E2E lambda sweep (e2e.sweep_seeds) side by
                      side from the stage-A checkpoints; lambda chosen by validation cost; then the chosen lambda on
                      the remaining e2e.final_seeds. Runs in joint/<method>/<mech>/seed<j>.
+  --step m3          milestone 3: ALT on config m3.alt_mechs; DW and E2E (lambda selected on LTM) on
+                     m3.dw_e2e_mechs; the two-stage reference trained from round 1 with the shield on
+                     (shield.train_from_scratch). Mechanisms in m3.batches, side by side within a batch.
   --smoke            config `smoke` overrides (tiny budget, results/phase4_smoke): wiring check only.
 """
 
@@ -266,9 +269,106 @@ def step_m2(p4, p3, workers, log) -> None:
     log("m2 done")
 
 
+# ------------------------------------------------------------------ milestone 3: ALT, CHO / A3, shield training
+def alt_mcfg(p4) -> dict:
+    a = p4.alt
+    return {"method": "alt", "trainable": False, "predictor_steps": a.predictor_steps, "batch": int(a.batch),
+            "lr_ratio": float(a.lr_ratio), "regret": str(a.regret), "weight_kappa": float(a.weight_kappa),
+            "distill_alpha": float(a.distill_alpha), "grad_clip": float(a.grad_clip),
+            "calibration": str(a.calibration), "refresh_replay": bool(a.refresh_replay),
+            "rows_max_candidates": int(p4.joint.rows_max_candidates),
+            "feature_dtype": str(p4.joint.feature_store_dtype)}
+
+
+def m3_lambda(p4) -> float:
+    """The E2E lambda chosen on the LTM sweep (milestone 2, results/phase4/m2/lambda_selection_<mech>.csv)."""
+    f = ROOT / p4.output_dir / "m2" / f"lambda_selection_{p4.m3.e2e_lambda_from}.csv"
+    if f.exists():
+        return float(pd.read_csv(f).groupby("lam").val_cost_last.mean().idxmin())
+    return float(p4.e2e.lambdas[0])          # smoke: no sweep file
+
+
+def shield_spec(p4, mech: str, P_val: np.ndarray, y_val: np.ndarray, rate: float | None = None) -> dict:
+    from joint.shield import fit_thresholds
+    r = float(p4.shield.false_block_rate if rate is None else rate)
+    return {"thresholds": fit_thresholds(P_val, y_val, r), "timing_params": list(p4.shield.timing_params[mech])}
+
+
+def val_probs(pred_dict: dict, data, cal_name: str) -> np.ndarray:
+    """Calibrated probabilities (as the controller sees them) of a predictor file on the validation rows."""
+    from joint.dw import calibrated_probs
+    from joint.predictor import MLPPredictor
+    m = MLPPredictor(len(pred_dict["columns"]), list(pred_dict["hidden"]), len(pred_dict["classes"]),
+                     float(pred_dict["dropout"]))
+    m.load_state_dict(pred_dict["state_dict"])
+    return calibrated_probs(m, data.val.X, pred_dict["calibration"][cal_name]).numpy()
+
+
+def step_m3(p4, p3, workers, log) -> None:
+    from controller.actions import ActionSpace
+    from controller.train import get_normalizer
+    from joint.data import load_label_data
+    from joint.dw import make_dw_predictor
+    from joint.predictor import FeatureScaler
+    from joint.trainer import joint_train_many
+    m3 = p4.m3
+    total = int(p4.two_stage.get("rounds", p3.m3.agents[str(p4.two_stage.agent)].rounds))
+    acfg = two_stage_acfg(p4, p3, total)
+    base = torch.load(ROOT / p4.predictor.controller_model, map_location="cpu", weights_only=False)
+    scaler = FeatureScaler.from_dict(base["scaler"])
+    lam = m3_lambda(p4)
+    log(f"m3: E2E lambda {lam:g} (selected on {p4.m3.e2e_lambda_from})")
+    seeds = [int(j) for j in m3.seeds]
+    batches = [list(b) for b in m3.batches]
+    sh = p4.shield.train_from_scratch
+    for bi, mechs in enumerate(batches):
+        runs = []
+        for mech in mechs:
+            lab = load_label_data(p4, scaler, mech if str(p4.joint.label_rows) == "mechanism" else None)
+            log(f"{mech}: labelled rows train {len(lab.train.y)}, val {len(lab.val.y)}, test {len(lab.test.y)}")
+            if mech in list(m3.dw_e2e_mechs):
+                for j in seeds:
+                    out = joint_dir(p4, "dw", mech, j)
+                    out.mkdir(parents=True, exist_ok=True)
+                    pf = out / "dw_predictor.pt"
+                    if not pf.exists():
+                        r15 = torch.load(two_stage_dirs(p4, mech, j)[0] / "ckpt.pt", map_location="cpu",
+                                         weights_only=False)
+                        torch.save(make_dw_predictor(p4, base, lab, r15, ActionSpace(p3, mech), j, log), pf)
+                    start_from_split(p4, mech, j, out)
+                    runs.append({"acfg": acfg, "mech": mech, "out_dir": out, "seed": j,
+                                 "base_pred": torch.load(pf, map_location="cpu", weights_only=False),
+                                 "mcfg": {"method": "dw", "trainable": False}})
+                    out = joint_dir(p4, e2e_name(lam), mech, j)
+                    start_from_split(p4, mech, j, out)
+                    runs.append({"acfg": acfg, "mech": mech, "out_dir": out, "seed": j, "base_pred": base,
+                                 "mcfg": e2e_mcfg(p4, lam), "labels": lab})
+            if mech in list(m3.alt_mechs):
+                for j in seeds:
+                    out = joint_dir(p4, "alt", mech, j)
+                    start_from_split(p4, mech, j, out)
+                    runs.append({"acfg": acfg, "mech": mech, "out_dir": out, "seed": j, "base_pred": base,
+                                 "mcfg": alt_mcfg(p4), "labels": lab})
+        if bi == len(batches) - 1:              # shield on from round 1 (two-stage reference, frozen M1 predictor)
+            for mech in sh.mechs:
+                lab = load_label_data(p4, scaler, mech if str(p4.joint.label_rows) == "mechanism" else None)
+                spec = shield_spec(p4, mech, val_probs(base, lab, str(p4.predictor.controller_calibration)), lab.val.y)
+                log(f"{mech}: shield thresholds (false-block rate {spec['thresholds']['false_block_rate']}): "
+                    f"late {spec['thresholds']['theta_late']:.3f}, early {spec['thresholds']['theta_early']:.3f}")
+                norm = get_normalizer(acfg, p3, mech, workers)
+                for j in [int(x) for x in sh.seeds]:
+                    out = joint_dir(p4, str(sh.method_name), mech, j)
+                    runs.append({"acfg": acfg, "mech": mech, "out_dir": out, "seed": j, "base_pred": base,
+                                 "mcfg": {"method": "shield_train", "trainable": False, "shield": spec},
+                                 "norm": norm})
+        log(f"m3 batch {bi + 1}/{len(batches)} ({', '.join(mechs)}): {len(runs)} runs")
+        joint_train_many(runs, p3, workers, log)
+    log("m3 done")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--step", required=True, choices=["predictor", "two_stage", "m2"])
+    ap.add_argument("--step", required=True, choices=["predictor", "two_stage", "m2", "m3"])
     ap.add_argument("--workers", type=int, default=None)
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--config", default=None)
@@ -292,6 +392,9 @@ def main() -> None:
     elif a.step == "m2":
         log(f"train_joint --step m2 smoke {a.smoke}")
         step_m2(p4, phase3_config(p4, a.smoke), a.workers, log)
+    elif a.step == "m3":
+        log(f"train_joint --step m3 smoke {a.smoke}")
+        step_m3(p4, phase3_config(p4, a.smoke), a.workers, log)
 
 
 if __name__ == "__main__":
