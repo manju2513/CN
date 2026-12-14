@@ -7,6 +7,10 @@
                      Stage A trains rounds 1..split_round into two_stage/r{split}/<mech>/seed<j> (kept: every
                      Phase 4 method starts from its checkpoint); stage B copies it and resumes to the full round
                      count in two_stage/ref/<mech>/seed<j> (identical to one uninterrupted run).
+  --step m2          milestone 2 on config m2.mechs: DW predictors (regret-weighted fine-tuning with the round-15
+                     controller), then the last rounds of DW and of the E2E lambda sweep (e2e.sweep_seeds) side by
+                     side from the stage-A checkpoints; lambda chosen by validation cost; then the chosen lambda on
+                     the remaining e2e.final_seeds. Runs in joint/<method>/<mech>/seed<j>.
   --smoke            config `smoke` overrides (tiny budget, results/phase4_smoke): wiring check only.
 """
 
@@ -163,9 +167,108 @@ def step_two_stage(p4, p3, workers, log) -> None:
     log("two_stage done")
 
 
+# ------------------------------------------------------------------ milestone 2: DW and E2E
+def joint_dir(p4, method: str, mech: str, seed: int) -> pathlib.Path:
+    return ROOT / p4.output_dir / str(p4.joint.methods_dir) / method / mech / f"seed{seed}"
+
+
+def e2e_name(lam: float) -> str:
+    return f"e2e_lam{lam:g}"
+
+
+def start_from_split(p4, mech: str, seed: int, out: pathlib.Path) -> None:
+    """Copy the stage-A checkpoint (agent, optimiser, replay, RNG, curve) into a joint run's directory."""
+    import shutil
+    if (out / "ckpt.pt").exists() or (out / "final.pt").exists():
+        return
+    src = two_stage_dirs(p4, mech, seed)[0]
+    out.mkdir(parents=True, exist_ok=True)
+    for f in src.iterdir():
+        if f.name not in ("final.pt", "curve.csv"):
+            shutil.copy2(f, out / f.name)
+
+
+def e2e_mcfg(p4, lam: float) -> dict:
+    e = p4.e2e
+    return {"method": "e2e", "trainable": True, "lam": float(lam), "lr_ratio": float(e.lr_ratio),
+            "unfreeze": str(e.unfreeze), "ce_class_weight": str(e.ce_class_weight), "ce_batch": int(e.ce_batch),
+            "grad_clip": float(e.grad_clip), "feature_dtype": str(p4.joint.feature_store_dtype)}
+
+
+def select_lambda(p4, mech: str, log) -> float:
+    e = p4.e2e
+    k = int(e.select_last_validations)
+    rows = []
+    for lam in e.lambdas:
+        for j in e.sweep_seeds:
+            c = pd.read_csv(joint_dir(p4, e2e_name(float(lam)), mech, int(j)) / "curve.csv")
+            v = c.val_cost.dropna().to_numpy()[-k:]
+            rows.append({"mech": mech, "lam": float(lam), "seed": int(j), "val_cost_last": float(v.mean())})
+    df = pd.DataFrame(rows)
+    out = ROOT / p4.output_dir / "m2"
+    out.mkdir(parents=True, exist_ok=True)
+    f = out / f"lambda_selection_{mech}.csv"
+    df.to_csv(f, index=False)
+    m = df.groupby("lam").val_cost_last.mean()
+    best = float(m.idxmin())
+    log(f"{mech}: validation cost by lambda " + ", ".join(f"{l:g}: {v:.3f}" for l, v in m.items()) + f" -> {best:g}")
+    return best
+
+
+def step_m2(p4, p3, workers, log) -> None:
+    from controller.actions import ActionSpace
+    from joint.data import load_label_data
+    from joint.dw import make_dw_predictor
+    from joint.predictor import FeatureScaler
+    from joint.trainer import joint_train_many
+    total = int(p4.two_stage.get("rounds", p3.m3.agents[str(p4.two_stage.agent)].rounds))
+    acfg = two_stage_acfg(p4, p3, total)
+    base = torch.load(ROOT / p4.predictor.controller_model, map_location="cpu", weights_only=False)
+    scaler = FeatureScaler.from_dict(base["scaler"])
+    runs = []
+    labels = {}
+    for mech in p4.m2.mechs:
+        labels[mech] = load_label_data(p4, scaler, mech if str(p4.joint.label_rows) == "mechanism" else None)
+        log(f"{mech}: labelled rows train {len(labels[mech].train.y)}, val {len(labels[mech].val.y)}, "
+            f"test {len(labels[mech].test.y)}")
+        for j in range(int(p4.dw.n_seeds)):
+            out = joint_dir(p4, "dw", mech, j)
+            out.mkdir(parents=True, exist_ok=True)
+            pf = out / "dw_predictor.pt"
+            if not pf.exists():
+                r15 = torch.load(two_stage_dirs(p4, mech, j)[0] / "ckpt.pt", map_location="cpu", weights_only=False)
+                torch.save(make_dw_predictor(p4, base, labels[mech], r15, ActionSpace(p3, mech), j, log), pf)
+            start_from_split(p4, mech, j, out)
+            dwp = torch.load(pf, map_location="cpu", weights_only=False)
+            runs.append({"acfg": acfg, "mech": mech, "out_dir": out, "seed": j, "base_pred": dwp,
+                         "mcfg": {"method": "dw", "trainable": False}})
+        for lam in p4.e2e.lambdas:
+            for j in p4.e2e.sweep_seeds:
+                out = joint_dir(p4, e2e_name(float(lam)), mech, int(j))
+                start_from_split(p4, mech, int(j), out)
+                runs.append({"acfg": acfg, "mech": mech, "out_dir": out, "seed": int(j), "base_pred": base,
+                             "mcfg": e2e_mcfg(p4, float(lam)), "labels": labels[mech]})
+    log(f"m2: {len(runs)} runs (DW + E2E sweep), rounds {int(p4.two_stage.split_round) + 1}..{total}")
+    joint_train_many(runs, p3, workers, log)
+    final = []
+    for mech in p4.m2.mechs:
+        lam = select_lambda(p4, mech, log)
+        for j in p4.e2e.final_seeds:
+            if int(j) in [int(s) for s in p4.e2e.sweep_seeds]:
+                continue
+            out = joint_dir(p4, e2e_name(lam), mech, int(j))
+            start_from_split(p4, mech, int(j), out)
+            final.append({"acfg": acfg, "mech": mech, "out_dir": out, "seed": int(j), "base_pred": base,
+                          "mcfg": e2e_mcfg(p4, lam), "labels": labels[mech]})
+    if final:
+        log(f"m2: chosen lambda on the remaining seeds: {len(final)} runs")
+        joint_train_many(final, p3, workers, log)
+    log("m2 done")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--step", required=True, choices=["predictor", "two_stage"])
+    ap.add_argument("--step", required=True, choices=["predictor", "two_stage", "m2"])
     ap.add_argument("--workers", type=int, default=None)
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--config", default=None)
@@ -174,7 +277,7 @@ def main() -> None:
     p4 = load_phase4_config(a.config)
     if a.smoke:
         from hosim.config import Cfg, deep_merge
-        p4 = Cfg(deep_merge(p4.to_dict(), {"output_dir": p4.smoke.output_dir, "two_stage": p4.smoke.two_stage.to_dict()}))
+        p4 = Cfg(deep_merge(p4.to_dict(), {k: v for k, v in p4.smoke.to_dict().items() if k != "phase3"}))
     torch.set_num_threads(int(p4.torch_threads))
     out = ROOT / p4.output_dir
     out.mkdir(parents=True, exist_ok=True)
@@ -186,6 +289,9 @@ def main() -> None:
     elif a.step == "two_stage":
         log(f"train_joint --step two_stage smoke {a.smoke}")
         step_two_stage(p4, phase3_config(p4, a.smoke), a.workers, log)
+    elif a.step == "m2":
+        log(f"train_joint --step m2 smoke {a.smoke}")
+        step_m2(p4, phase3_config(p4, a.smoke), a.workers, log)
 
 
 if __name__ == "__main__":

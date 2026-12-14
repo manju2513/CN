@@ -63,3 +63,50 @@ smoke:                              # scripts/train_joint.py --smoke: wiring che
   output_dir: results/phase4_smoke
   phase3: {training: {episodes_per_round: 2, validate_every: 1, validation_episodes: 1}}
   two_stage: {split_round: 1, rounds: 2, mechs: [ltm], n_seeds: 1, eval_episodes_per_scenario: 1}
+  m2: {mechs: [ltm]}
+  dw: {n_seeds: 1, max_epochs: 1}
+  e2e: {lambdas: [1.0], sweep_seeds: [0], final_seeds: [0]}
+
+# ------------------------------------------------------------------ milestone 2-3: joint methods (shared settings)
+# Every joint method starts from the stage-A checkpoint (two_stage/r{split_round}: agent, optimiser, replay, RNG)
+# and runs the same last rounds as the reference (same training episodes / seeds, same gradient steps per new
+# transition). Labelled data for the predictor losses: the Phase 2 TRAIN rows of the controller predictor's split
+# (seed `label_split_seed`) for the run's mechanism; validation rows for early stopping / calibration.
+joint:
+  label_split_seed: 0               # the partition the controller predictor (mlp_distill_s0) was trained on
+  label_rows: mechanism             # mechanism (rows of the run's mechanism) | all
+  load_feature: normaliser_mean     # Phase 2 rows have no cell-load value: use the controller normaliser's mean
+  feature_store_dtype: float16      # scaled predictor inputs kept per replay transition (s and s')
+  methods_dir: joint                # results/phase4/joint/<method>/<mech>/seed<j>
+
+# ------------------------------------------------------------------ milestone 2: decision-weighted predictor (DW)
+dw:
+  regret: q_values                  # q_values: regret of the round-15 controller's action with the predicted
+                                    #   probabilities vs with the one-hot true label, under the true-label state:
+                                    #   max_a Q(s_y, a) - Q(s_y, argmax_a Q(s_p, a));  cost_matrix: Phase 2 cost
+                                    #   matrix, Bayes action under p vs the true class
+  weight_kappa: 1.0                 # sample weight = 1 + kappa * regret / mean(train regret)
+  distill_alpha: 0.5                # keep the M1 loss (CE + teacher KL), every term weighted per sample
+  lr: 1.0e-4                        # fine-tuning from the M1 predictor
+  batch: 512
+  max_epochs: 30
+  patience: 4                       # early stopping on the weighted validation NLL
+  calibration: bias_temperature     # refitted on validation (as the M1 controller predictor)
+  n_seeds: 5
+
+# ------------------------------------------------------------------ milestone 2: end-to-end fine-tuning (E2E)
+e2e:
+  lambdas: [0.1, 0.3, 1.0, 3.0]     # total loss = RL loss + lambda * CE(predictor on labelled rows)
+  lr_ratio: 0.1                     # predictor lr = 0.1 x controller lr
+  unfreeze: all                     # all | head (only the predictor's output layer trains)
+  ce_class_weight: none             # user decision 2026-12-14: unweighted (keeps calibration); balanced = ablation
+  ce_batch: 256                     # labelled rows per gradient step
+  grad_clip: 10.0                   # predictor gradient-norm clip (controller: dqn.grad_clip)
+  sweep_seeds: [0, 1, 2]            # user decision 2026-12-14: lambda sweep on LTM with 3 seeds,
+  final_seeds: [0, 1, 2, 3, 4]      #   then the best lambda (by validation cost) on all 5 seeds
+  select_last_validations: 2        # lambda chosen on the mean validation cost of the last 2 validations
+  calibration_check: bias_temperature   # predictor metrics after training are also reported recalibrated
+
+# ------------------------------------------------------------------ milestone 2 runs
+m2:
+  mechs: [ltm]                      # user spec: DW and E2E on LTM first

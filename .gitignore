@@ -23,3 +23,5 @@ results/phase4/job_cache/
 results/phase4/**/replay*
 results/phase4/**/ckpt.pt
 results/phase4_smoke/
+results/phase4/**/feat.npz
+results/phase4/**/predictor_state.pt
