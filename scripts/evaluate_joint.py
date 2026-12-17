@@ -9,6 +9,10 @@
                      (reference and baselines); paired tests against the reference on the same training seeds;
                      predictor metrics (Phase 2 test rows of the mechanism) before / after joint training.
                      Outputs: results/phase4/m2/<mech>_episodes.csv, predictor_metrics.csv, summary.md.
+  --step m3          milestone 3 (see step_m3).
+  --step m4          milestone 4 (scripts/m4_eval.py): avoidability re-evaluation of the main comparison, shield
+                     threshold sweep, ablations, cost-matrix variants, A3 -> LTM transfer, generalisation, bootstrap
+                     over evaluation environments, diagnostics. Outputs: results/phase4/m4/.
   --smoke            config `smoke` overrides.
 """
 
@@ -384,12 +388,300 @@ def step_m3(p4, p3, workers, log) -> None:
     log("evaluate m3 done")
 
 
+# ------------------------------------------------------------------ milestone 4
+def step_m4(p4, p3, workers, log, only: list[str] | None = None) -> None:
+    import torch
+    import m4_eval as M
+    from controller.evaluate import eval_seeds, scenarios
+    from joint.data import load_label_data
+    from joint.predictor import FeatureScaler
+    from train_joint import default_too_late_cost, gen_scenarios
+    out = ROOT / p4.output_dir / "m4"
+    (out / "diagnostics").mkdir(parents=True, exist_ok=True)
+    ev, boot = p4.m4.eval, p4.m4.eval.bootstrap
+    base = torch.load(ROOT / p4.predictor.controller_model, map_location="cpu", weights_only=False)
+    scaler = FeatureScaler.from_dict(base["scaler"])
+    cache = {}
+
+    def data_by_mech(mech):
+        if mech not in cache:
+            cache[mech] = load_label_data(p4, scaler, mech if str(p4.joint.label_rows) == "mechanism" else None)
+        return cache[mech]
+
+    def get(study, fn):
+        f = out / f"{study}_episodes.csv"
+        if (only is None or study in only) and not f.exists():
+            d = fn()
+            if len(d):
+                d.to_csv(f, index=False)
+        return M.tidy(pd.read_csv(f)) if f.exists() else pd.DataFrame()
+
+    main = get("main", lambda: M.study_main(p4, p3, workers, log, data_by_mech))
+    sweep = get("shield_sweep", lambda: M.study_shield_sweep(p4, p3, workers, log, data_by_mech))
+    abl = get("ablations", lambda: M.study_ablations(p4, p3, workers, log))
+    cost = get("cost", lambda: M.study_cost(p4, p3, workers, log))
+    tr = get("transfer", lambda: M.study_transfer(p4, p3, workers, log))
+    gen = get("generalization", lambda: M.study_generalization(p4, p3, workers, log))
+    dg = out / "diagnostics"
+    if only is None or "diagnostics" in only:
+        M.predictor_diagnostics(p4, data_by_mech, dg)
+        if not (dg / "decision_pairs.csv").exists():
+            M.decision_examples(p4, p3, workers, dg, log)
+        M.training_stability(p4, dg)
+    write_m4_summary(p4, p3, out, main, sweep, abl, cost, tr, gen, log)
+    log("evaluate m4 done")
+
+
+def write_m4_summary(p4, p3, out, main, sweep, abl, cost, tr, gen, log) -> None:
+    import m4_eval as M
+    from controller.evaluate import eval_seeds, scenarios
+    from train_joint import default_too_late_cost, gen_scenarios
+    boot = p4.m4.eval.bootstrap
+    C = "total_cost_per_ue_min"
+    av_cols = [f"rlf_av_{c}_per_ue_min" for c in M.AV]
+    kpis = [C, "rlf_per_ue_min"] + av_cols + ["too_late_per_ue_min", "too_early_per_ue_min", "wrong_cell_per_ue_min",
+             "ping_pong_per_ue_min", "hof_per_ue_min", "ho_per_ue_s", "mean_throughput_Mbps",
+             "total_interruption_ms_per_ue_s", "signalling_per_ue_s", "reserved_cells_avg", "policy_ms_per_decision",
+             "shield_intervention_rate"]
+    md = ["# Phase 4 M4: full evaluation, ablations, generalisation, diagnostics", "",
+          f"Version: {p4.version.simulator}; predictor data {p4.version.predictor_data}.", "",
+          "Differences are method minus reference on the same evaluation environments (scenario x evaluation seed), "
+          "both averaged over the same training seeds. ci_t = t interval over environments; boot_lo/hi = "
+          f"bootstrap over evaluation environments ({int(boot.n)} resamples, {boot.level:.0%}); dz = mean / sd of "
+          "the environment differences; wilcoxon_p = signed-rank over environments; seed_t_p = t-test with the "
+          "training seed as the unit.", ""]
+    tables = {}
+    seeds_sub = [int(s) for s in p4.m4.seeds]
+
+    def cmp_rows(e, pairs, metric=C, seeds=None):
+        return pd.DataFrame([M.compare(e, a, b, boot, metric, seeds) for a, b in pairs if a in set(e.method) and b in set(e.method)])
+
+    cols_cmp = ["method", "vs", "train_seeds", "n_env", "mean_method", "mean_ref", "diff", "ci_t", "boot_lo", "boot_hi",
+                "dz", "wilcoxon_p", "seed_diffs", "seed_t_p"]
+
+    def show(df):
+        return M.fmt(df[[c for c in cols_cmp if c in df]], 4) if len(df) else "(no runs)"
+
+    # ---- main comparison and avoidability
+    if len(main):
+        m3 = []
+        for mech in p4.two_stage.mechs:
+            f = ROOT / p4.output_dir / "m3" / f"{mech}_episodes.csv"
+            if f.exists():
+                m3.append(M.tidy(pd.read_csv(f)))
+        m3 = pd.concat(m3, ignore_index=True) if m3 else pd.DataFrame()
+        md += ["## 1. Main comparison with avoidability classes (all mechanisms, 5 training seeds)", ""]
+        allc, allav = [], []
+        for mech in p4.two_stage.mechs:
+            e = main[main.mech == mech]
+            if not len(e):
+                continue
+            if len(m3):           # consistency: joint-path re-evaluation vs the M3 rows of the same agents
+                a = e.set_index(["controller", "scenario", "seed"])[C]
+                b = m3[m3.mech == mech].drop_duplicates(["controller", "scenario", "seed"]).set_index(["controller", "scenario", "seed"])[C]
+                j = a.to_frame("m4").join(b.to_frame("m3"), how="inner")
+                md += [f"{mech.upper()} consistency with M3 (same agents and episodes): {len(j)} episodes, max |diff| "
+                       f"{(j.m4 - j.m3).abs().max():.2e}", ""]
+            t = M.scen_mean(e, [k for k in kpis if k in e])
+            t.insert(0, "mech", mech)
+            allav.append(t)
+            md += [f"### {mech.upper()}", "", M.fmt(t[["method", "n_episodes", C, C + "_ci", "rlf_per_ue_min"] +
+                                                      [c for c in av_cols if c in t]], 3), ""]
+            ms = sorted(m for m in e.method.unique() if m != "two_stage_mlp" and "+shield" not in m)
+            pairs = [(m, "two_stage_mlp") for m in ms] + [(f"{m}+shield", m) for m in ("two_stage_mlp", "dw")]
+            c1 = cmp_rows(e, pairs)
+            c2 = cmp_rows(e, pairs, "rlf_av_avoidable_per_ue_min")
+            for c_ in (c1, c2):
+                c_.insert(0, "mech", mech)
+            allc += [c1, c2]
+            md += ["Total cost:", "", show(c1), "", "AVOIDABLE RLFs per UE-minute:", "", show(c2), ""]
+        tables["main_table"] = pd.concat(allav, ignore_index=True)
+        tables["main_comparisons"] = pd.concat(allc, ignore_index=True)
+
+    # ---- shield sweep
+    if len(sweep) and len(main):
+        md += ["## 2. Shield threshold sweep (reference and DW; training seeds " + ",".join(map(str, p4.m4.eval.shield_sweep.seeds))
+               + f", {int(p4.m4.eval.shield_sweep.episodes_per_scenario)} episodes per scenario)", ""]
+        n_sw = int(p4.m4.eval.shield_sweep.episodes_per_scenario)
+        keep = {(sc["name"], s) for sc in scenarios(p3) for s in eval_seeds(p3, sc)[:n_sw]}
+        sub = main[np.array([(a, b) in keep for a, b in zip(main.scenario, main.seed)]) &
+                   main.train_seed.isin([int(s) for s in p4.m4.eval.shield_sweep.seeds])]
+        e = pd.concat([sub, sweep], ignore_index=True)
+        rows = []
+        for mech in p4.two_stage.mechs:
+            em = e[e.mech == mech]
+            for m in p4.m4.eval.shield_sweep.methods:
+                lab = m
+                variants = [lab] + sorted(v for v in em.method.unique() if v.startswith(lab + "+shield"))
+                for v in variants:
+                    r = M.compare(em, v, lab, boot) if v != lab else {"diff": 0.0}
+                    x = em[em.method == v]
+                    rate = 0.0 if v == lab else (float(p4.shield.false_block_rate) if v in (lab + "+shield", lab + "+shield_late_only")
+                                                  else float(v.split("+shield")[1]))
+                    rows.append({"mech": mech, "method": lab, "variant": v, "false_block_rate": rate,
+                                 "cost": float(x[C].mean()), "rlf": float(x.rlf_per_ue_min.mean()),
+                                 "avoidable_rlf": float(x.get("rlf_av_avoidable_per_ue_min", pd.Series(dtype=float)).mean()),
+                                 "intervention_rate": float(x.shield_intervention_rate.mean()) if "shield_intervention_rate" in x else 0.0,
+                                 "early_fired": float(x.shield_early_fired_rate.mean()) if "shield_early_fired_rate" in x else 0.0,
+                                 "cost_vs_unshielded": r.get("diff"), "boot_lo": r.get("boot_lo"),
+                                 "boot_hi": r.get("boot_hi"), "wilcoxon_p": r.get("wilcoxon_p")})
+        sw = pd.DataFrame(rows)
+        tables["shield_sweep"] = sw
+        md += [M.fmt(sw, 3), ""]
+
+    # ---- ablations
+    md += ["## 3. Ablations (LTM, training seeds " + ",".join(map(str, seeds_sub)) + ")", ""]
+    if len(abl) and len(main):
+        e = pd.concat([main[(main.mech == str(p4.m4.ablation_mech))], abl], ignore_index=True)
+        from train_joint import e2e_name, m3_lambda
+        e2e = e2e_name(m3_lambda(p4))
+        pairs = [(n, "two_stage_mlp") for n in p4.m4.ablations.keys()] + \
+                [(n, e2e) for n, v in p4.m4.ablations.items() if v.base == "e2e"]
+        ab = cmp_rows(e, pairs, seeds=seeds_sub)
+        tables["ablations"] = ab
+        md += ["E2E variants (lambda " + f"{m3_lambda(p4):g}" + ") and the reference with the non-distilled predictor:",
+               "", show(ab), ""]
+    m2f = ROOT / p4.output_dir / "m2" / f"{p4.m4.ablation_mech}_episodes.csv"
+    m1f = ROOT / p4.output_dir / "m1" / "two_stage_eval" / f"{p4.m4.ablation_mech}_episodes.csv"
+    if m2f.exists() and m1f.exists():
+        e = M.tidy(pd.concat([pd.read_csv(m1f), pd.read_csv(m2f)], ignore_index=True))
+        lam = cmp_rows(e, [(f"e2e_lam{float(l):g}", "two_stage_mlp") for l in p4.e2e.lambdas],
+                       seeds=[int(s) for s in p4.e2e.sweep_seeds])
+        tables["lambda_sweep"] = lam
+        md += ["Lambda sweep (M2 runs, seeds " + ",".join(map(str, p4.e2e.sweep_seeds)) + "; lambda chosen on validation "
+               "cost, M2):", "", show(lam), ""]
+    pr = ROOT / p4.output_dir / "m1" / "predictor" / "summary.csv"
+    if pr.exists():
+        ps = pd.read_csv(pr)
+        md += ["Distillation on / off (M1 predictor, test split, 5 seeds):", "",
+               M.fmt(ps[[c for c in ("model", "macro_f1", "macro_f1_ci", "macro_pr_auc", "ece_temp", "nll_temp")
+                         if c in ps]], 4), ""]
+
+    # ---- cost-matrix variants
+    if len(cost):
+        dflt = default_too_late_cost(p3, p4)
+        md += [f"## 4. TOO_LATE cost variants (LTM; default {dflt:g}; each run trained and scored under its cost)", ""]
+        rows = []
+        main_l = main[main.mech == str(p4.m4.cost.mech)] if len(main) else pd.DataFrame()
+        for c in [dflt] + [float(x) for x in p4.m4.cost.too_late_costs]:
+            e = cost[cost.eval_too_late_cost == c]
+            if c == dflt and len(main_l):
+                e = pd.concat([e, main_l], ignore_index=True)
+                pairs = [(f"dwcm_tl{c:g}", "two_stage_mlp"), ("dw", "two_stage_mlp")]
+            else:
+                pairs = [(f"dwcm_tl{c:g}", f"ref_tl{c:g}"), (f"ref_tl{c:g}", f"two_stage_mlp_trained_tl{dflt:g}"),
+                         (f"dwcm_tl{c:g}", f"dw_trained_tl{dflt:g}"), (f"dw_trained_tl{dflt:g}", f"two_stage_mlp_trained_tl{dflt:g}")]
+            r = cmp_rows(e, pairs, seeds=seeds_sub)
+            r.insert(0, "too_late_cost", c)
+            rows.append(r)
+        ct = pd.concat(rows, ignore_index=True)
+        tables["cost_ablation"] = ct
+        md += [show(ct) if not len(ct) else M.fmt(ct[["too_late_cost"] + [c for c in cols_cmp if c in ct]], 4), ""]
+
+    # ---- transfer
+    if len(tr):
+        md += [f"## 5. Transfer {p4.m4.transfer['from'].upper()} -> {p4.m4.transfer.to.upper()} (zero-shot: seeds "
+               + ",".join(map(str, p4.m4.transfer.zero_shot_seeds)) + "; fine-tuned "
+               + f"{int(p4.m4.transfer.finetune_rounds)} rounds: seeds " + ",".join(map(str, seeds_sub)) + ")", ""]
+        e = pd.concat([tr, main[main.mech == str(p4.m4.transfer.to)]], ignore_index=True) if len(main) else tr
+        pairs = [("zs_dw", "zs_ref"), ("dw_ft", "ref_ft"), ("zs_ref", "two_stage_mlp"), ("zs_dw", "dw"),
+                 ("ref_ft", "two_stage_mlp"), ("dw_ft", "dw")]
+        t = cmp_rows(e, pairs)
+        tables["transfer"] = t
+        md += [M.fmt(M.scen_mean(e[e.method.isin(["zs_ref", "zs_dw", "ref_ft", "dw_ft", "two_stage_mlp", "dw"])],
+                                 [C, "rlf_per_ue_min"])), "", show(t), ""]
+
+    # ---- generalisation
+    if len(gen):
+        g = p4.m4.generalization
+        md += [f"## 6. Generalisation ({str(g.mech).upper()}, training seeds " + ",".join(map(str, seeds_sub)) + ")", ""]
+        rows = []
+        full = main[main.mech == str(g.mech)] if len(main) else pd.DataFrame()
+        for split in g.splits.keys():
+            seen = set(gen_scenarios(p4, p3, split))
+            e = pd.concat([gen[gen.method.str.startswith(split + "_")], full], ignore_index=True)
+            for part, cond in (("unseen", ~e.scenario.isin(seen)), ("seen", e.scenario.isin(seen))):
+                sub = e[cond]
+                r = cmp_rows(sub, [(f"{split}_dw", f"{split}_ref"), (f"{split}_ref", "two_stage_mlp"), (f"{split}_dw", "dw")],
+                             seeds=seeds_sub)
+                r.insert(0, "scenarios", part)
+                r.insert(0, "split", split)
+                rows.append(r)
+        gt = pd.concat(rows, ignore_index=True)
+        tables["generalization"] = gt
+        md += ["Unseen = scenarios outside the split's training set. Rows 2-3: the split-trained agent minus the agent "
+               "trained on every scenario (same method).", "",
+               M.fmt(gt[["split", "scenarios"] + [c for c in cols_cmp if c in gt]], 4), ""]
+
+    # ---- compute
+    rows = []
+    base = ROOT / p4.output_dir
+    for f in (base / str(p4.joint.methods_dir)).glob("*/*/seed*/curve.csv"):
+        c = pd.read_csv(f)
+        c = c[c["round"] >= int(p4.two_stage.split_round)]
+        rows.append({"method": f.parts[-4], "mech": f.parts[-3], "wall_s_per_round": c.wall_s.mean()})
+    for f in (base / "two_stage" / "ref").glob("*/seed*/curve.csv"):
+        c = pd.read_csv(f)
+        c = c[c["round"] >= int(p4.two_stage.split_round)]
+        rows.append({"method": "two_stage_mlp", "mech": f.parts[-3], "wall_s_per_round": c.wall_s.mean()})
+    comp = pd.DataFrame(rows).groupby(["mech", "method"]).wall_s_per_round.mean().reset_index()
+    if len(main):
+        inf = main.groupby(["mech", "method"]).policy_ms_per_decision.mean().reset_index()
+        comp = comp.merge(inf.replace({"method": {}}), on=["mech", "method"], how="outer")
+    tables["compute"] = comp
+    md += ["## 7. Compute", "", "wall_s_per_round = training rounds 16-20, mean over seeds (runs of one batch share the "
+           "CPU: compare within a mechanism and batch); policy_ms_per_decision = evaluation, joint rollout "
+           "(network + predictor + shield).", "", M.fmt(comp, 2), ""]
+
+    # ---- diagnostics
+    dg = out / "diagnostics"
+    if (dg / "class_probability_shift.csv").exists():
+        s = pd.read_csv(dg / "class_probability_shift.csv")
+        cls = [c[len("mean_p_"):] for c in s.columns if c.startswith("mean_p_")]
+        g = s.groupby(["mech", "method"])[[f"mean_p_{c}" for c in cls] + [f"mean_abs_dp_{c}" for c in cls]].mean()
+        md += ["## 8. Diagnostics", "", "Class probabilities on the test rows (calibrated output; mean_abs_dp = mean "
+               "|p - p_M1| per row):", "", g.round(4).to_string(), ""]
+        cm = pd.read_csv(dg / "confusion_matrices.csv")
+        cm = cm.groupby(["mech", "method", "true", "pred"]).n.sum().reset_index()
+        rec = cm.assign(rate=cm.n / cm.groupby(["mech", "method", "true"]).n.transform("sum"))
+        diag = rec[rec.true == rec.pred].pivot_table(index=["mech", "method"], columns="true", values="rate")
+        md += ["Recall per true class (argmax of the calibrated output; full matrices in diagnostics/confusion_matrices.csv):",
+               "", diag.round(3).to_string(), ""]
+    if (dg / "decision_pairs.csv").exists():
+        d = pd.read_csv(dg / "decision_pairs.csv")
+        d["dw_failed"] = d.dw_outcomes.fillna("").apply(lambda x: any(o and o != "SUCCESS" for o in str(x).split(",")))
+        md += [f"Decisions where DW and the reference choose differently (DW agent's episodes, "
+               f"{p4.m4.eval.diagnostics.decision_mech.upper()} at {p4.m4.eval.diagnostics.decision_speeds} km/h; the "
+               "reference's choice evaluated on the same situation with its own probabilities; only DW's outcome is "
+               f"observed): {len(d)} decisions, differ on {100 * d.differ.mean():.1f} %. DW outcome with a failure: "
+               f"{100 * d[d.differ].dw_failed.mean():.1f} % where they differ vs {100 * d[~d.differ].dw_failed.mean():.1f} % "
+               "where they agree.", ""]
+        dd = d[d.differ].assign(has=d.dw_outcomes.notna() & (d.dw_outcomes.fillna("") != ""))
+        ex = pd.concat([dd[dd.has], dd[~dd.has]]).head(int(p4.m4.eval.diagnostics.n_examples))
+        md += [M.fmt(ex[["scenario", "ue", "t_s", "dw_action", "ref_action", "p_dw_TOO_LATE", "p_m1_TOO_LATE",
+                         "p_dw_PING_PONG", "p_m1_PING_PONG", "dw_outcomes"]], 3), ""]
+    if (dg / "training_curves_all.csv").exists():
+        t = pd.read_csv(dg / "training_curves_all.csv")
+        t["family"] = t.run.str.replace(r"/seed\d+$", "", regex=True)
+        agg = {"loss": ["mean", "max"], "train_cost": "mean"}
+        for c in ("pred_grad_norm", "alt_pred_loss", "ce_loss"):
+            if c in t:
+                agg[c] = ["mean", "max"]
+        st = t[t["round"] >= int(p4.two_stage.split_round)].groupby("family").agg(agg)
+        nonfinite = int((~np.isfinite(t.loss.dropna())).sum())
+        md += [f"Training stability (rounds 16-20; non-finite losses: {nonfinite}):", "", st.round(3).to_string(), ""]
+    for k, v in tables.items():
+        v.to_csv(out / f"{k}.csv", index=False)
+    (out / "summary.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--step", required=True, choices=["two_stage", "m2", "m3"])
+    ap.add_argument("--step", required=True, choices=["two_stage", "m2", "m3", "m4"])
     ap.add_argument("--config", default=None)
     ap.add_argument("--workers", type=int, default=None)
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--studies", nargs="*", default=None, help="m4: evaluate only these studies (others: read if present)")
     a = ap.parse_args()
     p4 = load_phase4_config(a.config)
     if a.smoke:
@@ -404,6 +696,8 @@ def main() -> None:
         step_m2(p4, phase3_config(p4, a.smoke), a.workers, log)
     elif a.step == "m3":
         step_m3(p4, phase3_config(p4, a.smoke), a.workers, log)
+    elif a.step == "m4":
+        step_m4(p4, phase3_config(p4, a.smoke), a.workers, log, a.studies)
 
 
 if __name__ == "__main__":

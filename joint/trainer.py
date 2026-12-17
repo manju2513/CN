@@ -343,20 +343,21 @@ def joint_train_many(runs: list[dict], p3, workers=None, log=print) -> None:
     """controller.train.train_many for JointTrainRun (each run dict: acfg, mech, out_dir, seed, base_pred, mcfg,
     labels, optional norm for a run without stage-A checkpoint). Runs whose final.pt exists are skipped."""
     todo = [r for r in runs if not (pathlib.Path(r["out_dir"]) / "final.pt").exists()]
-    active = [JointTrainRun(r["acfg"], p3, r["mech"], r["out_dir"], r["seed"], r["base_pred"], r["mcfg"],
-                            r.get("labels"), log, r.get("norm")) for r in todo]
+    active = [JointTrainRun(r["acfg"], r.get("p3") or p3, r["mech"], r["out_dir"], r["seed"], r["base_pred"],
+                            r["mcfg"], r.get("labels"), log, r.get("norm")) for r in todo]
+    own = {id(r): r.p3.to_dict() for r in active}            # each run's episodes use its own config (M4 cost runs)
     active = [r for r in active if not r.finished]
     while active:
         if deadline_passed():
             raise DeadlineReached("joint_train_many")
-        jobs = [r.train_jobs() for r in active]
+        jobs = [[{**j, "p3": own[id(r)]} for j in r.train_jobs()] for r in active]
         res = run_joint_jobs([j for js in jobs for j in js], workers, p3)
         k = 0
         for r, js in zip(active, jobs):
             r._last_res = res[k:k + len(js)]
             r.ingest(r._last_res)
             k += len(js)
-        vjobs = [r.val_jobs() for r in active]
+        vjobs = [[{**j, "p3": own[id(r)]} for j in r.val_jobs()] for r in active]
         vres = run_joint_jobs([j for js in vjobs for j in js], workers, p3) if any(vjobs) else []
         k = 0
         for r, js in zip(active, vjobs):

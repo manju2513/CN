@@ -17,12 +17,14 @@ from __future__ import annotations
 import time
 
 import numpy as np
+import pandas as pd
 
 from controller.actions import ActionSpace
 from controller.config import sim_config
 from controller.credit import DelayedCredit
 from controller.state import StateBuilder
 from hosim.env import EventDecisionEnv
+from hosim.labeling import AVOIDABILITY_CLASSES
 
 
 def make_env(p3, mechanism: str, mode: str, actions: ActionSpace, speed_kmh=None, isd_m=None,
@@ -120,6 +122,11 @@ def run_episode(p3, policy, builder: StateBuilder, actions: ActionSpace, seed: i
     r = rlfs[(rlfs.t_s >= warm) & rlfs.label.isin(["TOO_LATE_NO_HO", "RLF_SAME_CELL"])] if len(rlfs) else rlfs
     tot = sum(credit.cost.get(l, 0.0) for l in a.label) + sum(credit.cost.get(l, 0.0) for l in (r.label if len(r) else []))
     obs_min = env.sim.n_ues * (env.sim.t_s - warm) / 60
+    # [Phase 4, additive] RLFs per UE-minute by sim-v2b avoidability class (labeling.avoidability); analysis only
+    rw = rlfs[rlfs.t_s >= warm] if len(rlfs) else rlfs
+    av = rw["avoidability"].fillna("").replace("", "UNKNOWN") if len(rw) and "avoidability" in rw else pd.Series([], dtype=str)
+    for c in AVOIDABILITY_CLASSES:
+        k[f"rlf_av_{c.lower()}_per_ue_min"] = float((av == c).sum()) / obs_min
     outcome_cost = sum(credit.cost.get(l, 0.0) for tr in transitions for l in tr.outcomes)
     ue_min = env.sim.n_ues * float(p3.control.episode.duration_s) / 60
     return {"transitions": transitions, "kpis": k, "n_decisions": n_dec, "n_transitions": len(transitions),

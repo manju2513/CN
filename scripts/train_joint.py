@@ -14,6 +14,15 @@
   --step m3          milestone 3: ALT on config m3.alt_mechs; DW and E2E (lambda selected on LTM) on
                      m3.dw_e2e_mechs; the two-stage reference trained from round 1 with the shield on
                      (shield.train_from_scratch). Mechanisms in m3.batches, side by side within a batch.
+  --step m4          milestone 4 studies (config m4, training seeds m4.seeds), in m4.batches:
+                     ablations  E2E variants (lr ratio, head only, class-weighted CE) and the reference with the
+                                non-distilled predictor, rounds 16-20 from the stage-A checkpoint (m4.ablation_mech);
+                     cost       TOO_LATE cost variants: reference (frozen M1) and DW (cost-matrix regret) under each
+                                cost, rounds 16-20 from the stage-A checkpoint; DW-cost-matrix also at the default;
+                     transfer   A3-trained reference / DW fine-tuned on LTM (Phase 3 m4.transfer settings);
+                     generalization  stage A (rounds 1-15) on the split's training scenarios only, then the
+                                reference and DW (labelled rows of the training scenarios) from that checkpoint.
+                     Runs in results/phase4/m4/runs/<study>/<name>/<mech>/seed<j>.
   --smoke            config `smoke` overrides (tiny budget, results/phase4_smoke): wiring check only.
 """
 
@@ -366,13 +375,195 @@ def step_m3(p4, p3, workers, log) -> None:
     log("m3 done")
 
 
+# ------------------------------------------------------------------ milestone 4: ablations, cost, transfer, generalisation
+def m4_dir(p4, study: str, name: str, mech: str, seed: int) -> pathlib.Path:
+    return ROOT / p4.output_dir / "m4" / "runs" / study / name / mech / f"seed{seed}"
+
+
+def copy_start(src: pathlib.Path, out: pathlib.Path) -> None:
+    """Copy a round-15 checkpoint (agent, optimiser, replay, RNG) into a new run directory (once)."""
+    import shutil
+    if (out / "ckpt.pt").exists() or (out / "final.pt").exists():
+        return
+    out.mkdir(parents=True, exist_ok=True)
+    for f in src.iterdir():
+        if f.name not in ("final.pt", "curve.csv"):
+            shutil.copy2(f, out / f.name)
+
+
+def cost_variant(p4, p3, cost: float):
+    """(phase-3 config, Phase 2 cost matrix) with the TOO_LATE cost set to `cost`."""
+    from hosim.config import Cfg, deep_merge
+    c = p4.m4.cost
+    p3c = Cfg(deep_merge(p3.to_dict(), {"reward": {"outcome_cost": {str(l): float(cost) for l in c.outcome_labels}}}))
+    return p3c
+
+
+def cost_matrix_variant(C: np.ndarray, classes: list[str], p4, cost: float) -> np.ndarray:
+    c = p4.m4.cost
+    C = np.array(C, dtype=float, copy=True)
+    i = classes.index(str(c.matrix_row))
+    for col in c.matrix_cols:
+        C[i, classes.index(str(col))] = float(cost)
+    return C
+
+
+def default_too_late_cost(p3, p4) -> float:
+    return float(p3.reward.outcome_cost[str(p4.m4.cost.outcome_labels[0])])
+
+
+def m4_runs(p4, p3, study: str, workers, log, base: dict, scaler, acfg: dict) -> list[dict]:
+    import copy
+    import dataclasses
+    from hosim.config import Cfg, deep_merge
+    from controller.actions import ActionSpace
+    from controller.train import transfer_normalizer
+    from joint.data import load_label_data
+    from joint.dw import make_dw_predictor
+    m4 = p4.m4
+    seeds = [int(j) for j in m4.seeds]
+    runs = []
+    frozen = {"method": "frozen", "trainable": False}
+
+    def labels(mech, **kw):
+        return load_label_data(p4, scaler, mech if str(p4.joint.label_rows) == "mechanism" else None, **kw)
+
+    if study == "ablations":
+        mech = str(m4.ablation_mech)
+        lab = labels(mech)
+        lam = m3_lambda(p4)
+        for name, v in m4.ablations.items():
+            v = v.to_dict()
+            for j in seeds:
+                out = m4_dir(p4, study, name, mech, j)
+                copy_start(two_stage_dirs(p4, mech, j)[0], out)
+                if v["base"] == "e2e":
+                    mc = {**e2e_mcfg(p4, lam), **{k: x for k, x in v.items() if k != "base"}}
+                    runs.append({"acfg": acfg, "mech": mech, "out_dir": out, "seed": j, "base_pred": base,
+                                 "mcfg": mc, "labels": lab})
+                else:
+                    bp = torch.load(ROOT / v["predictor"], map_location="cpu", weights_only=False)
+                    runs.append({"acfg": acfg, "mech": mech, "out_dir": out, "seed": j, "base_pred": bp, "mcfg": frozen})
+    elif study == "cost":
+        c = m4.cost
+        mech = str(c.mech)
+        lab = labels(mech)
+        p4cm = Cfg(deep_merge(p4.to_dict(), {"dw": {"regret": str(c.dw_regret)}}))
+        dflt = default_too_late_cost(p3, p4)
+        for cost in [dflt] + [float(x) for x in c.too_late_costs]:
+            p3c = cost_variant(p4, p3, cost)
+            labc = dataclasses.replace(lab, cost=cost_matrix_variant(lab.cost, lab.classes, p4, cost))
+            tag = f"tl{cost:g}"
+            for j in seeds:
+                r15 = two_stage_dirs(p4, mech, j)[0]
+                if cost != dflt:            # default-cost reference: two_stage/ref (M1)
+                    out = m4_dir(p4, study, f"ref_{tag}", mech, j)
+                    copy_start(r15, out)
+                    runs.append({"acfg": acfg, "mech": mech, "out_dir": out, "seed": j, "base_pred": base,
+                                 "mcfg": frozen, "p3": p3c})
+                out = m4_dir(p4, study, f"dwcm_{tag}", mech, j)
+                out.mkdir(parents=True, exist_ok=True)
+                pf = out / "dw_predictor.pt"
+                if not pf.exists():
+                    ck = torch.load(r15 / "ckpt.pt", map_location="cpu", weights_only=False)
+                    torch.save(make_dw_predictor(p4cm, base, labc, ck, ActionSpace(p3c, mech), j, log), pf)
+                copy_start(r15, out)
+                runs.append({"acfg": acfg, "mech": mech, "out_dir": out, "seed": j,
+                             "base_pred": torch.load(pf, map_location="cpu", weights_only=False),
+                             "mcfg": {"method": "dw", "trainable": False}, "p3": p3c})
+    elif study == "transfer":
+        t = m4.transfer
+        for meth in t.methods:
+            for j in seeds:
+                src_dir = two_stage_dirs(p4, str(t["from"]), j)[1] if meth == "ref" else joint_dir(p4, "dw", str(t["from"]), j)
+                src = src_dir / "final.pt"
+                a = {**copy.deepcopy(acfg), "rounds": int(t.finetune_rounds), "eps_round_offset": int(t.eps_round_offset),
+                     "init_from": str(src.relative_to(ROOT))}
+                d = torch.load(src, map_location="cpu", weights_only=False)
+                bp = base if meth == "ref" else torch.load(src_dir / "predictor.pt", map_location="cpu", weights_only=False)
+                out = m4_dir(p4, study, f"{meth}_ft", str(t.to), j)
+                runs.append({"acfg": a, "mech": str(t.to), "out_dir": out, "seed": j, "base_pred": bp, "mcfg": frozen,
+                             "norm": transfer_normalizer(a, d["normalizer"], p3, str(t.to), workers)})
+    elif study == "generalization":
+        g = m4.generalization
+        mech = str(g.mech)
+        for split, sv in g.splits.items():
+            sv = sv.to_dict()
+            lab = labels(mech, speeds=sv.get("speeds"), isds=sv.get("isds"))
+            log(f"generalization {split}: DW labelled rows train {len(lab.train.y)}, val {len(lab.val.y)}")
+            for j in seeds:
+                r15 = ROOT / p4.output_dir / "m4" / "runs" / study / split / "r15" / mech / f"seed{j}"
+                for meth in g.methods:
+                    out = m4_dir(p4, study, f"{split}/{meth}", mech, j)
+                    copy_start(r15, out)
+                    if meth == "ref":
+                        runs.append({"acfg": gen_acfg(p4, p3, split, int(acfg["rounds"])), "mech": mech, "out_dir": out,
+                                     "seed": j, "base_pred": base, "mcfg": frozen})
+                    else:
+                        pf = out / "dw_predictor.pt"
+                        if not pf.exists():
+                            ck = torch.load(r15 / "ckpt.pt", map_location="cpu", weights_only=False)
+                            torch.save(make_dw_predictor(p4, base, lab, ck, ActionSpace(p3, mech), j, log), pf)
+                        runs.append({"acfg": gen_acfg(p4, p3, split, int(acfg["rounds"])), "mech": mech, "out_dir": out,
+                                     "seed": j, "base_pred": torch.load(pf, map_location="cpu", weights_only=False),
+                                     "mcfg": {"method": "dw", "trainable": False}})
+    return runs
+
+
+def gen_scenarios(p4, p3, split: str) -> list[str]:
+    from controller.evaluate import scenarios
+    sv = p4.m4.generalization.splits[split].to_dict()
+    sp, isd = sv.get("speeds"), sv.get("isds")
+    return [s["name"] for s in scenarios(p3) if (sp is None or s["speed_kmh"] in [float(v) for v in sp])
+            and (isd is None or s["isd_m"] in [float(v) for v in isd])]
+
+
+def gen_acfg(p4, p3, split: str, rounds: int) -> dict:
+    return {**two_stage_acfg(p4, p3, rounds), "train_scenarios": gen_scenarios(p4, p3, split)}
+
+
+def step_m4_gen_stage_a(p4, p3, workers, log) -> None:
+    """Generalisation stage A: rounds 1..split_round on the split's training scenarios (Phase 3 trainer)."""
+    from controller.train import train_many
+    g = p4.m4.generalization
+    mech = str(g.mech)
+    runs = []
+    for split in g.splits.keys():
+        log(f"generalization {split}: training scenarios {gen_scenarios(p4, p3, split)}")
+        for j in [int(x) for x in p4.m4.seeds]:
+            runs.append({"acfg": gen_acfg(p4, p3, split, int(p4.two_stage.split_round)), "mech": mech, "seed": j,
+                         "out_dir": ROOT / p4.output_dir / "m4" / "runs" / "generalization" / split / "r15" / mech / f"seed{j}"})
+    log(f"m4 generalization stage A: {len(runs)} runs x {int(p4.two_stage.split_round)} rounds")
+    train_many(runs, p3, workers, log)
+
+
+def step_m4(p4, p3, workers, log, only: list[str] | None = None) -> None:
+    from joint.predictor import FeatureScaler
+    from joint.trainer import joint_train_many
+    total = int(p4.two_stage.get("rounds", p3.m3.agents[str(p4.two_stage.agent)].rounds))
+    acfg = two_stage_acfg(p4, p3, total)
+    base = torch.load(ROOT / p4.predictor.controller_model, map_location="cpu", weights_only=False)
+    scaler = FeatureScaler.from_dict(base["scaler"])
+    for bi, studies in enumerate(p4.m4.batches):
+        studies = [s for s in studies if only is None or s in only]
+        if not studies:
+            continue
+        if "generalization" in studies:
+            step_m4_gen_stage_a(p4, p3, workers, log)
+        runs = [r for s in studies for r in m4_runs(p4, p3, s, workers, log, base, scaler, acfg)]
+        log(f"m4 batch {bi + 1} ({', '.join(studies)}): {len(runs)} runs")
+        joint_train_many(runs, p3, workers, log)
+    log("m4 training done")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--step", required=True, choices=["predictor", "two_stage", "m2", "m3"])
+    ap.add_argument("--step", required=True, choices=["predictor", "two_stage", "m2", "m3", "m4"])
     ap.add_argument("--workers", type=int, default=None)
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--config", default=None)
     ap.add_argument("--seeds", type=int, nargs="*", default=None)
+    ap.add_argument("--studies", nargs="*", default=None, help="m4: run only these studies")
     a = ap.parse_args()
     p4 = load_phase4_config(a.config)
     if a.smoke:
@@ -395,6 +586,9 @@ def main() -> None:
     elif a.step == "m3":
         log(f"train_joint --step m3 smoke {a.smoke}")
         step_m3(p4, phase3_config(p4, a.smoke), a.workers, log)
+    elif a.step == "m4":
+        log(f"train_joint --step m4 smoke {a.smoke} studies {a.studies}")
+        step_m4(p4, phase3_config(p4, a.smoke), a.workers, log, a.studies)
 
 
 if __name__ == "__main__":

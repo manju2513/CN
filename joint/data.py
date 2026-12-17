@@ -30,8 +30,9 @@ class LabelData:
     ece_bins: int
 
 
-def load_label_data(p4, scaler, mech: str | None) -> LabelData:
-    """mech: keep that mechanism's rows only (config joint.label_rows = mechanism); None = all rows."""
+def load_label_data(p4, scaler, mech: str | None, speeds=None, isds=None) -> LabelData:
+    """mech: keep that mechanism's rows only (config joint.label_rows = mechanism); None = all rows.
+    speeds / isds: keep rows of these speeds (km/h) / inter-site distances (m) only (M4 generalisation)."""
     from phase2.calibration import fit, to_logits
     from phase2.metrics import cost_matrix
     from phase2.splits import main_split
@@ -40,6 +41,10 @@ def load_label_data(p4, scaler, mech: str | None) -> LabelData:
     seed = int(p4.joint.label_split_seed)
     sp = main_split(s, p2, seed).to_numpy()
     keep = np.ones(len(s), bool) if mech is None else (s.mechanism.to_numpy() == mech)
+    if speeds is not None:
+        keep &= s.speed_kmh.isin([float(v) for v in speeds]).to_numpy()
+    if isds is not None:
+        keep &= s.isd_m.isin([float(v) for v in isds]).to_numpy()
     ref = np.load(ROOT / str(p4.predictor.reference_runs).format(seed=seed))
     t = np.load((ROOT / p4.predictor.controller_model).parent / f"teacher_s{seed}.npz")   # the M1 teacher
     tr_all, va_all = np.flatnonzero(sp == "train"), np.flatnonzero(sp == "val")

@@ -67,6 +67,8 @@ smoke:                              # scripts/train_joint.py --smoke: wiring che
   dw: {n_seeds: 1, max_epochs: 1}
   e2e: {lambdas: [1.0], sweep_seeds: [0], final_seeds: [0]}
   m3: {seeds: [0], batches: [[ltm]], alt_mechs: [ltm], dw_e2e_mechs: []}
+  m4: {seeds: [0], cost: {too_late_costs: [10.0]}, transfer: {from: ltm, to: a3, zero_shot_seeds: [0], finetune_rounds: 1},
+       generalization: {mech: ltm}, eval: {episodes_per_scenario: 1, shield_sweep: {seeds: [0], episodes_per_scenario: 1}}}
   shield: {train_from_scratch: {seeds: [0]}}
 
 # ------------------------------------------------------------------ milestone 2-3: joint methods (shared settings)
@@ -160,3 +162,63 @@ m3:
                                     #   the shield-from-scratch runs join the last batch
   eval_methods: [dw, e2e, alt]      # + the two-stage reference; each with and without the shield
 
+
+# ------------------------------------------------------------------ milestone 4 (user go-ahead 2026-12-16: full plan,
+# avoidability counts added to controller/rollout.py, cost-matrix runs fine-tuned from round 15)
+m4:
+  seeds: [0, 1, 2]                  # training seeds per study run (main comparison: 5 seeds, M2/M3)  [compute]
+  batches: [[generalization, transfer], [cost], [ablations]]   # train_joint --step m4: side by side within a batch;
+                                    #   <= 18 runs per batch: a round holds every episode's transitions in memory (36 runs
+                                    #   with two streams overcommitted 14 GB RAM and swapped, 2026-12-16)
+  ablation_mech: ltm
+  ablations:                        # rounds 16-20 from the stage-A checkpoint, E2E at the selected lambda
+    e2e_lr0.01: {base: e2e, lr_ratio: 0.01}
+    e2e_lr1: {base: e2e, lr_ratio: 1.0}
+    e2e_head: {base: e2e, unfreeze: head}
+    e2e_cw: {base: e2e, ce_class_weight: balanced}
+    ref_nodistill: {base: frozen, predictor: results/phase4/m1/predictor/mlp_nodistill_s0.pt}
+  cost:                             # TOO_LATE cost ablation (default 5 = every other run)
+    mech: ltm
+    too_late_costs: [3.0, 10.0]
+    outcome_labels: [TOO_LATE, TOO_LATE_NO_HO]   # config/phase3.yaml reward.outcome_cost entries changed
+    matrix_row: TOO_LATE            # Phase 2 cost matrix row whose SUCCESS / PING_PONG entries are changed
+    matrix_cols: [SUCCESS, PING_PONG]
+    dw_regret: cost_matrix          # the q-value regret uses the round-15 Q-network, trained under the default
+                                    #   cost: it cannot see the new cost. DW here = cost-matrix regret (also run
+                                    #   at the default cost, as its own comparison point)
+  transfer:                         # A3-trained agents on LTM (Phase 3 m4.transfer settings)
+    from: a3
+    to: ltm
+    zero_shot_seeds: [0, 1, 2, 3, 4]
+    finetune_rounds: 5
+    eps_round_offset: 8
+    methods: [ref, dw]
+  generalization:                   # Phase 3 m4.generalization splits, on A3; stage A on the training scenarios
+    mech: a3                        #   only, then the reference (frozen M1) and DW from that round-15 checkpoint
+    splits:
+      unseen_speed: {speeds: [3, 30, 60]}
+      density: {isds: [150]}
+    dw_rows: train_scenarios        # DW's labelled rows restricted to the training speeds / ISDs (the M1 predictor
+                                    #   itself saw every speed: shared by both methods, a stated limitation)
+    methods: [ref, dw]
+  eval:
+    episodes_per_scenario: 5        # all evaluation seeds (as M2 / M3)
+    shield_sweep:                   # evaluation only: reference and DW, every mechanism
+      methods: [two_stage_mlp, dw]
+      seeds: [0, 1, 2]
+      episodes_per_scenario: 2
+      early_off: true               # also the rate-0.10 shield without the early rule
+    avoidability:
+      methods: [two_stage_mlp, dw, e2e, alt]
+      shielded: [two_stage_mlp, dw]
+    bootstrap: {n: 2000, seed: 0, level: 0.95}   # resampling unit: evaluation environment (scenario, seed)
+    diagnostics:
+      decision_mech: ltm
+      decision_speeds: [120.0]
+      decision_seeds: [0]
+      n_examples: 12
+  plots:                            # scripts/m4_plots.py; presentation only
+    dir: results/phase4/m4/plots
+    dpi: 160
+    colors: {two_stage_mlp: "#257de0", dw: "#f47230", e2e: "#00b894", alt: "#f2a600", other: "#8a8f98"}
+    round_start: 10                 # first training round shown in the cost-vs-rounds curves (stage B starts after 15)

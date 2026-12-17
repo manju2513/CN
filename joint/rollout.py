@@ -67,6 +67,9 @@ def joint_episode_job(job: dict) -> dict:
     for m in METRICS:
         if m not in row:
             row[m] = float(k.get(m, np.nan))
+    for m, v in k.items():                             # RLFs by avoidability class (controller.rollout)
+        if str(m).startswith("rlf_av_"):
+            row[m] = float(v)
     if hasattr(policy, "stats"):                       # shield: intervention counts per decision
         st = policy.stats
         n = max(st["decisions"], 1)
@@ -81,7 +84,7 @@ def joint_episode_job(job: dict) -> dict:
 
 def run_joint_jobs(jobs: list[dict], workers: int | None, p3) -> list[dict]:
     d = p3.to_dict()
-    jobs = [{**j, "p3": d} for j in jobs]
+    jobs = [{**j, "p3": j.get("p3") or d} for j in jobs]       # a job may carry its own config (M4 cost runs)
     if deadline_passed():
         raise DeadlineReached("run_joint_jobs")
     workers = workers or default_workers()
@@ -104,7 +107,11 @@ def run_joint_jobs_cached(jobs: list[dict], workers: int | None, p3, cache_dir, 
     cache_dir.mkdir(parents=True, exist_ok=True)
     d = p3.to_dict()
     cfg_hash = hashlib.sha1(json.dumps(d, sort_keys=True, default=str).encode()).hexdigest()[:12]
-    files = [cache_dir / (hashlib.sha1((j["key"] + cfg_hash).encode()).hexdigest()[:20] + ".json") for j in jobs]
+    def job_hash(j):          # a job with its own config (M4 cost runs) is keyed by that config
+        if not j.get("p3"):
+            return cfg_hash
+        return hashlib.sha1(json.dumps(j["p3"], sort_keys=True, default=str).encode()).hexdigest()[:12]
+    files = [cache_dir / (hashlib.sha1((j["key"] + job_hash(j)).encode()).hexdigest()[:20] + ".json") for j in jobs]
     out: list = [json.loads(f.read_text()) if f.exists() else None for f in files]
     todo = [i for i, r in enumerate(out) if r is None]
     n0, t0, step = len(jobs) - len(todo), time.time(), max(1, len(jobs) // 10)
@@ -123,14 +130,14 @@ def run_joint_jobs_cached(jobs: list[dict], workers: int | None, p3, cache_dir, 
         for i in todo:
             if deadline_passed():
                 raise DeadlineReached(progress or "run_joint_jobs_cached")
-            done(i, joint_episode_job({**jobs[i], "p3": d}))
+            done(i, joint_episode_job({**jobs[i], "p3": jobs[i].get("p3") or d}))
         return out
     with ProcessPoolExecutor(max_workers=workers) as ex:
         queue, running = list(todo), {}
         while queue or running:
             while queue and len(running) < workers and not deadline_passed():
                 i = queue.pop(0)
-                running[ex.submit(joint_episode_job, {**jobs[i], "p3": d})] = i
+                running[ex.submit(joint_episode_job, {**jobs[i], "p3": jobs[i].get("p3") or d})] = i
             if not running:
                 break
             fin, _ = wait(running, return_when=FIRST_COMPLETED)
