@@ -1,0 +1,49 @@
+# Phase 5 presentation settings (tables and plots only; they change no method, seed or test).
+# Kept apart from config/phase5.yaml so that the frozen config's SHA-256 in the manifest stays valid.
+
+reference: two_stage                # relative changes and the heat map are against this method
+metrics:                            # main-table columns: key -> label (secondary metrics after the primary one)
+  total_cost_per_ue_min: Cost / UE-min
+  rlf_av_avoidable_per_ue_min: Avoidable RLF / UE-min
+  too_late_per_ue_min: TL / UE-min
+  too_early_per_ue_min: TE / UE-min
+  wrong_cell_per_ue_min: WC / UE-min
+  ping_pong_per_ue_min: PP / UE-min
+  hof_per_ue_min: HOF / UE-min
+  rlf_per_ue_min: RLF / UE-min
+  ho_per_ue_s: HO / UE-s
+  mean_tos_s: Time of stay s
+  mean_throughput_Mbps: Thr. mean Mbps
+  throughput_p5_Mbps: Thr. 5th pct Mbps
+  total_interruption_ms_per_ue_s: Interruption ms / UE-s
+  signalling_per_ue_s: Signalling / UE-s
+  reserved_cells_avg: Reserved cells (CHO)
+method_order: [dw, dw_shield, two_stage, dqn_nopred, base_paper_fix, bayes_opt, default, mro, predictor_rule, huang]
+method_labels:
+  dw: DW (joint)
+  dw_shield: DW + shield
+  two_stage: Two-stage
+  dqn_nopred: DQN, no predictor
+  base_paper_fix: Base-paper DQN
+  bayes_opt: BO static (per scenario)
+  default: 3GPP default
+  mro: MRO rule
+  predictor_rule: Predictor + rule
+  huang: Huang et al.
+mech_labels: {ltm: LTM, cho: CHO, a3: A3}
+heatmap:
+  methods: [dw, dw_shield, bayes_opt]
+  cell_load: 1.0                    # speed x ISD cells use the full-load scenarios (both mobility models), the
+                                    #   only load every mechanism's design covers at every ISD
+  diverging: {better: "#1757ac", mid: "#efefef", worse: "#c62f30"}   # dataviz reference blue / gray / red
+cost_breakdown:                     # failure types (config/phase3.yaml reward.outcome_cost) in stacking order
+  components:
+    too_late_per_ue_min: TOO_LATE
+    rlf_no_ho_per_ue_min: TOO_LATE_NO_HO      # TOO_LATE_NO_HO + RLF_SAME_CELL (both cost 5)
+    wrong_cell_per_ue_min: WRONG_CELL
+    too_early_per_ue_min: TOO_EARLY
+    ping_pong_per_ue_min: PING_PONG
+    failure_reest_target_per_ue_min: FAILURE_REEST_TARGET
+    rlf_source_reest_source_per_ue_min: RLF_SOURCE_REEST_SOURCE
+  colors: ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2"]   # categorical slots 1-7
+plots: {dpi: 160, width_in: 7.0}

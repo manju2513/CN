@@ -43,3 +43,21 @@ def test_throughput_percentile():
                                 throughput_bit=np.array([1e7, 2e7, 5e7, 3e7]))
     env = types.SimpleNamespace(sim=types.SimpleNamespace(acc=acc))
     assert np.isclose(_throughput_percentile(env, 50), 2.0)                      # UE with no observation ignored
+
+
+def test_holm_and_paired_seed_logic():
+    import pandas as pd
+    from phase5 import analysis as A
+    assert np.allclose(A.holm([0.01, 0.04, 0.03]), [0.03, 0.06, 0.06])
+    rows = []
+    for e in range(8):
+        for j in range(3):
+            rows.append({"mech": "ltm", "method": "a", "train_seed": j, "scenario": f"s{e}", "seed": e,
+                         "x": 10.0 + e - 1.0 + 0.1 * j})
+        rows.append({"mech": "ltm", "method": "b", "train_seed": -1, "scenario": f"s{e}", "seed": e, "x": 10.0 + e})
+    df = pd.DataFrame(rows)
+    boot = types.SimpleNamespace(n=200, seed=0, level=0.95)
+    r = A.paired(df, "ltm", "a", "b", "x", boot, "lower")
+    assert r["n_env"] == 8 and np.isclose(r["diff"], -0.9)
+    assert r["n_seeds"] == 3 and r["seeds_in_direction"] == 3 and r["seed_mean_in_direction"]
+    assert r["wilcoxon_p_one_sided"] < 0.01
