@@ -39,11 +39,11 @@ Deliverables are in `results/phase3/`:
 | Default 3GPP parameters | 25.73 ± 0.61 | 27.44 ± 0.70 | 20.33 ± 0.66 |
 | MRO (rule-based) | 25.00 ± 0.65 | 28.02 ± 0.64 | 21.32 ± 0.68 |
 | Predictor + hand rule | 24.62 ± 0.60 | 28.95 ± 0.59 | 21.55 ± 0.67 |
-| Huang et al. 2023 (idea; CHO) | | | 20.35 ± 0.65 |
+| Huang et al. 2023 (idea; CHO) | | | 20.34 ± 0.65 |
 | Base paper, Sun et al. (M2 / retrained with our fixes) | 27.15 / 25.67 | | |
 | **DQN + predictor (ours)** | **23.37 ± 0.27** | **22.87 ± 0.26** | **14.60 ± 0.23** |
 | DQN, no predictor | 24.09 ± 0.35 | 23.02 ± 0.26 | 14.51 ± 0.28 |
-| Oracle static grid, per scenario | 22.81 ± 0.68 | 22.43 ± 0.55 | 15.06 ± 0.51 |
+| Oracle static grid, per scenario | 22.80 ± 0.68 | 22.43 ± 0.55 | 15.06 ± 0.51 |
 | Bayesian-opt. static, per scenario | 22.78 ± 0.62 | 22.38 ± 0.56 | **12.71 ± 0.52** |
 
 Bandits were evaluated on 2 seeds per scenario in M3. On those seeds they were the worst controllers on every
@@ -110,8 +110,10 @@ code.
 
 ![learning curves](results/phase3/plots/m3_learning_curves.png)
 
-The learning curves show validation cost on 8 validation episodes, every second round, as the mean over 5
-training seeds with 95 % CI bands. The DQNs converge in about 6 rounds on A3 and are near final level from the
+The learning curves show validation cost on 4 validation episodes, every second round, as the mean over 5
+training seeds with 95 % CI bands. The 4 episodes are one per speed at ISD 150 m only
+(`training.validation_episodes: 4` takes the first 4 scenarios), so the curves do not cover ISD 100 m. Validation
+only draws the curves: the final agent is the one after the last round, not the best-validation one. The DQNs converge in about 6 rounds on A3 and are near final level from the
 start on LTM and CHO. The bandits never get below default.
 
 ## Studies (M4)
@@ -189,7 +191,7 @@ with LTM statistics; see the note below the table.
 | Bayesian-opt. static | 21.96 ± 0.53 | 3.80 | 0.72 | +0.64 ± 0.37 |
 
 - **Zero-shot does not transfer.** The A3 policy on LTM has fewer RLFs than default, but its ping-pongs rise
-  sixfold, even at 3 km/h (11.1 against 0.14). A likely reason, not tested: the same offset and TTT steps act
+  sixfold (4.30 against 0.77 /UE-min). Even at 3 km/h its cost is 11.1 against default's 0.14. A likely reason, not tested: the same offset and TTT steps act
   differently under LTM's L1-measurement-based switching, so settings that suit A3 oscillate on LTM.
 - **Fine-tuning recovers almost everything with a quarter of the budget.** Five rounds give 23.1, against 22.6
   for 20 rounds from scratch; the paired difference is within noise. But the from-scratch LTM agent's
@@ -211,7 +213,7 @@ It steps back toward the configured value otherwise, and never goes above it.
 **Measured on tuning seeds, 30 and 120 km/h:**
 - P(TOO_LATE) ≥ 0.7 on 2–10 % of CHO decisions.
 - The policy changes the offset on 3–15 % of decisions.
-- On evaluation it is identical to default on 30 of 40 episodes; its cost is 20.35 against 20.33.
+- On evaluation it is identical to default on 30 of 40 episodes; its cost is 20.34 against 20.33.
 
 **Why:** it can only *lower* the offset below the default of 2 dB (bounds 0–8 dB). The best static CHO settings
 use 4.5–8 dB, so the lever it has points the wrong way for most of the cost. A fairer variant would anchor at the

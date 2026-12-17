@@ -101,7 +101,8 @@ scenarios:
   isd_m: [150, 100]                 # two densities
   n_ues: 50
 seeds:                              # disjoint from all Phase 1 / 2 dataset seeds (1000-70129)
-  train_base: 100000                # training episode e uses train_base + e
+  train_base: 100000                # baseline tuning: train_base + 1000 * scenario + e (< 50000 above);
+                                    #   agent training: train_base + 50000 + 10000 * training seed + episode (controller/train.py)
   eval_base: 200000                 # evaluation episodes: never used in training
   normalizer_base: 300000           # episodes used only to fit state normalisation
   validation_base: 400000           # greedy validation during training (learning curves)
