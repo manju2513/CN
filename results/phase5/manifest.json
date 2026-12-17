@@ -1,16 +1,16 @@
 {
  "phase": 5,
  "milestone": 0,
- "created": "2026-12-17 22:45:49",
+ "created": "2026-12-17 23:04:18",
  "freeze_tag": "phase5-freeze",
- "repo_head_when_built": "9cb47eb26c3197176746686dac56ec50aef6efcd",
+ "repo_head_when_built": "08d5875b651cd40b0243de42fc439b352080104a",
  "note": "The freeze commit is the one tagged freeze_tag (it contains this file). Checkpoint entries give the commit that last changed each file; SHA-256 values are what every Phase 5 run must load.",
  "configs": {
   "phase5": {
    "path": "config/phase5.yaml",
-   "sha256": "19b0917e0299ba549ba61c98974702d1499e0681a379003d1fdf6ccbd57666cf",
-   "git_commit": null,
-   "tracked": false
+   "sha256": "77ae4fc1306c19fcd25d40e1677b297336ac8c0eb9382236dbc8b4ed3349c668",
+   "git_commit": "08d5875b651cd40b0243de42fc439b352080104a",
+   "tracked": true
   },
   "phase4": {
    "path": "config/phase4.yaml",
@@ -3543,151 +3543,6 @@
     }
    }
   },
-  "oracle_static": {
-   "family": "baseline",
-   "by_mech": {
-    "ltm": {
-     "kind": "static",
-     "dev_choice": {
-      "path": "results/phase3/m2/ltm/static_grid_chosen.json",
-      "sha256": "828f1e96852ce4ee04fadcbd07481cbf0d8d585efed109652b4dba47413f0bfa",
-      "git_commit": "dad01c13a0138dce2a52c49bb81e8304b7099365",
-      "tracked": true,
-      "content": {
-       "v120_isd100": {
-        "ltm_offset_dB": 6.0,
-        "ltm_time_to_trigger_ms": 0.0
-       },
-       "v120_isd150": {
-        "ltm_offset_dB": 8.0,
-        "ltm_time_to_trigger_ms": 0.0
-       },
-       "v30_isd100": {
-        "ltm_offset_dB": 7.0,
-        "ltm_time_to_trigger_ms": 0.0
-       },
-       "v30_isd150": {
-        "ltm_offset_dB": 8.0,
-        "ltm_time_to_trigger_ms": 0.0
-       },
-       "v3_isd100": {
-        "ltm_offset_dB": 3.0,
-        "ltm_time_to_trigger_ms": 160.0
-       },
-       "v3_isd150": {
-        "ltm_offset_dB": 4.0,
-        "ltm_time_to_trigger_ms": 80.0
-       },
-       "v60_isd100": {
-        "ltm_offset_dB": 6.0,
-        "ltm_time_to_trigger_ms": 0.0
-       },
-       "v60_isd150": {
-        "ltm_offset_dB": 8.0,
-        "ltm_time_to_trigger_ms": 0.0
-       }
-      }
-     },
-     "per_scenario": "re-tuned on Phase 5 TUNING seeds for every evaluated scenario, with the Phase 3 procedure and search space (config/phase3.yaml baselines); dev_choice = the Phase 3 choice on the Phase 3 scenarios, kept for reference"
-    },
-    "cho": {
-     "kind": "static",
-     "dev_choice": {
-      "path": "results/phase3/m2/cho/static_grid_chosen.json",
-      "sha256": "4a6f560cf9555bdb3a68079a9965b2c28613b1197101ecd3b23d53d85086697f",
-      "git_commit": "dad01c13a0138dce2a52c49bb81e8304b7099365",
-      "tracked": true,
-      "content": {
-       "v120_isd100": {
-        "exec_offset_dB": 6.0,
-        "prep_offset_dB": -2.0,
-        "max_candidates": 4.0
-       },
-       "v120_isd150": {
-        "exec_offset_dB": 8.0,
-        "prep_offset_dB": -2.0,
-        "max_candidates": 4.0
-       },
-       "v30_isd100": {
-        "exec_offset_dB": 4.0,
-        "prep_offset_dB": -2.0,
-        "max_candidates": 4.0
-       },
-       "v30_isd150": {
-        "exec_offset_dB": 4.0,
-        "prep_offset_dB": -2.0,
-        "max_candidates": 4.0
-       },
-       "v3_isd100": {
-        "exec_offset_dB": 1.0,
-        "prep_offset_dB": -2.0,
-        "max_candidates": 4.0
-       },
-       "v3_isd150": {
-        "exec_offset_dB": 1.0,
-        "prep_offset_dB": 2.0,
-        "max_candidates": 2.0
-       },
-       "v60_isd100": {
-        "exec_offset_dB": 6.0,
-        "prep_offset_dB": -2.0,
-        "max_candidates": 4.0
-       },
-       "v60_isd150": {
-        "exec_offset_dB": 8.0,
-        "prep_offset_dB": -2.0,
-        "max_candidates": 4.0
-       }
-      }
-     },
-     "per_scenario": "re-tuned on Phase 5 TUNING seeds for every evaluated scenario, with the Phase 3 procedure and search space (config/phase3.yaml baselines); dev_choice = the Phase 3 choice on the Phase 3 scenarios, kept for reference"
-    },
-    "a3": {
-     "kind": "static",
-     "dev_choice": {
-      "path": "results/phase3/m2/a3/static_grid_chosen.json",
-      "sha256": "81455c4f1f3dd9639892e1ec449d1dd8dd0358cb90b984f44d08db662a007cd2",
-      "git_commit": "55eccb2e75da470d32d0bde35e427e8b8f5dddd7",
-      "tracked": true,
-      "content": {
-       "v120_isd100": {
-        "a3_offset_dB": 0.0,
-        "time_to_trigger_ms": 40.0
-       },
-       "v120_isd150": {
-        "a3_offset_dB": 4.0,
-        "time_to_trigger_ms": 40.0
-       },
-       "v30_isd100": {
-        "a3_offset_dB": 1.0,
-        "time_to_trigger_ms": 40.0
-       },
-       "v30_isd150": {
-        "a3_offset_dB": 0.0,
-        "time_to_trigger_ms": 40.0
-       },
-       "v3_isd100": {
-        "a3_offset_dB": 0.0,
-        "time_to_trigger_ms": 320.0
-       },
-       "v3_isd150": {
-        "a3_offset_dB": 1.0,
-        "time_to_trigger_ms": 320.0
-       },
-       "v60_isd100": {
-        "a3_offset_dB": 1.0,
-        "time_to_trigger_ms": 40.0
-       },
-       "v60_isd150": {
-        "a3_offset_dB": 2.0,
-        "time_to_trigger_ms": 40.0
-       }
-      }
-     },
-     "per_scenario": "re-tuned on Phase 5 TUNING seeds for every evaluated scenario, with the Phase 3 procedure and search space (config/phase3.yaml baselines); dev_choice = the Phase 3 choice on the Phase 3 scenarios, kept for reference"
-    }
-   }
-  },
   "bayes_opt": {
    "family": "baseline",
    "by_mech": {
@@ -3943,7 +3798,83 @@
    }
   }
  },
+ "hypotheses": {
+  "H1": {
+   "method": "dw",
+   "vs": "two_stage",
+   "metric": "total_cost_per_ue_min",
+   "mechs": [
+    "ltm",
+    "cho"
+   ],
+   "direction": "lower"
+  },
+  "H2": {
+   "method": "dw",
+   "vs": "two_stage",
+   "metric": "rlf_av_avoidable_per_ue_min",
+   "mechs": [
+    "ltm",
+    "cho"
+   ],
+   "direction": "lower"
+  },
+  "H3a": {
+   "method": "dw_shield",
+   "vs": "dw",
+   "metric": "rlf_av_avoidable_per_ue_min",
+   "mechs": [
+    "ltm",
+    "cho"
+   ],
+   "direction": "lower"
+  },
+  "H3b": {
+   "method": "dw_shield",
+   "vs": "dw",
+   "metric": "total_cost_per_ue_min",
+   "mechs": [
+    "ltm",
+    "cho"
+   ],
+   "direction": "lower"
+  },
+  "H4a": {
+   "method": "dw",
+   "vs": "bayes_opt",
+   "metric": "total_cost_per_ue_min",
+   "mechs": [
+    "ltm",
+    "cho",
+    "a3"
+   ],
+   "direction": "lower"
+  },
+  "H4b": {
+   "method": "dw_shield",
+   "vs": "bayes_opt",
+   "metric": "total_cost_per_ue_min",
+   "mechs": [
+    "ltm",
+    "cho",
+    "a3"
+   ],
+   "direction": "lower"
+  },
+  "H5": {
+   "method": "dw",
+   "vs": "dqn_nopred",
+   "metric": "total_cost_per_ue_min",
+   "mechs": [
+    "ltm",
+    "cho",
+    "a3"
+   ],
+   "direction": "lower"
+  }
+ },
  "matrix": {
+  "selected_design": "reduced",
   "scenarios": [
    {
     "index": 0,

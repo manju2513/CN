@@ -43,12 +43,9 @@ freeze:
     default:                        # fixed 3GPP parameters (sim_v2 defaults)
       family: baseline
       kind: fixed
-    oracle_static:                  # best fixed setting per scenario, grid search on TUNING seeds
-      family: baseline
-      kind: static
-      dev_choice: results/phase3/m2/{mech}/static_grid_chosen.json
-      per_scenario: true
-    bayes_opt:                      # GP-EI per scenario on TUNING seeds
+    # oracle_static (grid search per scenario) dropped at M0 (user decision 2026-12-17): BO was at least as good on
+    # every mechanism in Phase 3 and the grid would add ~70 % of the per-scenario tuning cost
+    bayes_opt:                      # GP-EI per scenario on TUNING seeds (the per-scenario tuned static baseline)
       family: baseline
       kind: static
       dev_choice: results/phase3/m2/{mech}/bayes_opt_chosen.json
@@ -92,8 +89,9 @@ matrix:
   n_ues: 50                         # as Phase 3 / 4
   # Designs (proposal; the user picks one at M0). Each lists, per mechanism, the scenario subset and the number
   # of final-test episodes per scenario. Scenario indices always refer to the full factorial (stable seeds).
+  selected_design: reduced          # user decision 2026-12-17 (with BO-only per-scenario re-tuning)
   designs:
-    full:                           # every mechanism, every scenario
+    full:                        # every mechanism, every scenario
       ltm: {subset: all, episodes: 5}
       cho: {subset: all, episodes: 5}
       a3:  {subset: all, episodes: 5}
@@ -115,8 +113,29 @@ matrix:
 # ------------------------------------------------------------------ statistics (milestone 1)
 stats:
   bootstrap: {n: 2000, seed: 0, level: 0.95}   # resampling unit: evaluation environment (scenario, seed)
-  multiple_comparisons: holm
+  multiple_comparisons: holm        # across every (hypothesis, mechanism, metric) test below
   alpha: 0.05
+  # Pre-registered at M0, before any final-test episode (results/phase5/m0/M0_PLAN.md §5). A hypothesis is
+  # SUPPORTED only if the Holm-corrected environment-level Wilcoxon test is significant in the stated direction
+  # AND the training-seed-level mean difference has the same sign; otherwise "not supported".
+  # bayes_opt = the per-scenario tuned static baseline (the only one left after M0). H4 tests BOTH DW variants
+  # (no selection of the better one on the test set).
+  hypotheses:
+    H1: {method: dw, vs: two_stage, metric: total_cost_per_ue_min, mechs: [ltm, cho], direction: lower}
+    H2: {method: dw, vs: two_stage, metric: rlf_av_avoidable_per_ue_min, mechs: [ltm, cho], direction: lower}
+    H3a: {method: dw_shield, vs: dw, metric: rlf_av_avoidable_per_ue_min, mechs: [ltm, cho], direction: lower}
+    H3b: {method: dw_shield, vs: dw, metric: total_cost_per_ue_min, mechs: [ltm, cho], direction: lower}
+    H4a: {method: dw, vs: bayes_opt, metric: total_cost_per_ue_min, mechs: [ltm, cho, a3], direction: lower}
+    H4b: {method: dw_shield, vs: bayes_opt, metric: total_cost_per_ue_min, mechs: [ltm, cho, a3], direction: lower}
+    H5: {method: dw, vs: dqn_nopred, metric: total_cost_per_ue_min, mechs: [ltm, cho, a3], direction: lower}
+
+# ------------------------------------------------------------------ milestone 1 runs
+m1:
+  workers: 11
+  cache_dir: results/phase5/job_cache   # one JSON per episode (key: method, files' SHA-256, config, scenario, seed)
+  out_dir: results/phase5/m1
+  bo_retune: true                   # bayes_opt re-tuned per evaluated scenario on TUNING seeds (Phase 3 procedure)
+  throughput_low_percentile: 5      # per episode: this percentile of the per-UE mean throughputs
 
 # ------------------------------------------------------------------ M0 runtime measurement
 timing:

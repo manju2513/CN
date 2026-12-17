@@ -221,7 +221,9 @@ def main() -> None:
         "simulator": {"package_dir": str(p3.simulator.package_dir), "overrides": p3.simulator.overrides.to_dict()},
         "predictor_for_two_stage_and_shield_data": file_entry(str(p4.predictor.controller_model)),
         "methods": methods,
-        "matrix": {"scenarios": [{k: v for k, v in sc.items()} for sc in scen],
+        "hypotheses": p5.stats.hypotheses.to_dict(),
+        "matrix": {"selected_design": str(p5.matrix.selected_design),
+                   "scenarios": [{k: v for k, v in sc.items()} for sc in scen],
                    "designs": {d: {mech: {"n_scenarios": len(v["scenarios"]), "episodes": v["episodes"]}
                                    for mech, v in design(p5, d).items()} for d in p5.matrix.designs.keys()}},
         "seeds": {"final_test": final, "blocks": blocks,

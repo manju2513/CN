@@ -113,3 +113,11 @@ The "core" subset (50 scenarios) is every speed × ISD × mobility at full load 
 - **M2 legacy scenario:** there is no "Table I" config in the repo. Phase 1's "legacy" means legacy A3 handover, not the base paper's scenario. The base paper's PDF and code are in `C:\cnnp\external\HO`. At M2 I would build a config overlay from its Table I and show it to you before running. Our agents would run on it zero-shot, since they were trained on the sim_v2 small-cell layout.
 - **M2 sensitivities:** the per-scenario baselines keep their nominal tuning, which is the robustness question being asked. Re-tuning BO under each perturbation would hide exactly the sensitivity being tested.
 - **M3 real data:** not started. M0 does not search for the dataset.
+
+## 7. Decisions (2026-12-17, after review)
+
+- **Design:** reduced, with BO-only per-scenario re-tuning (user). LTM: all 90 scenarios × 3 final-test seeds. CHO and A3: the 50 core scenarios × 5 seeds. About 40 h.
+- **Grid oracle static:** dropped from the frozen list (user, with BO-only re-tuning). BO is the per-scenario tuned static baseline.
+- **Shield variant:** late rule only, false-block rate 0.10, as proposed. The user picked the recommended option and named no change.
+- **Hypotheses:** fixed in `config/phase5.yaml` `stats.hypotheses` and copied into the manifest. H4 is now split into H4a (DW vs BO) and H4b (DW + shield vs BO), so neither DW variant is picked on the test set. H3 is split into avoidable RLFs (H3a) and cost (H3b).
+- **Re-freeze:** the manifest was rebuilt and the `phase5-freeze` tag moved to the commit holding it. The final-test seeds and trajectory fingerprints are unchanged.

@@ -26,3 +26,6 @@ results/phase4_smoke/
 results/phase4/**/feat.npz
 results/phase4/**/predictor_state.pt
 results/phase4/job_cache_joint/
+
+# Phase 5 episode caches and trajectories (regenerated from seeds)
+results/phase5/job_cache/
