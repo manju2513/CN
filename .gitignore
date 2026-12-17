@@ -29,3 +29,4 @@ results/phase4/job_cache_joint/
 
 # Phase 5 episode caches and trajectories (regenerated from seeds)
 results/phase5/job_cache/
+results/phase5_smoke/
