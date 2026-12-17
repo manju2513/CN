@@ -30,14 +30,14 @@ Results are in `results/phase4/m4/` (`M4.md`, `summary.md`, CSV tables, `plots/`
 
 - **Where:** DW is better on LTM and CHO when the evaluation environments are the unit. The 95 % bootstrap intervals exclude zero.
 - **Significance:** none of the joint methods is significant when the training seed is the unit (all p ≥ 0.31). The CHO gain comes mostly from one poor reference seed.
-- **Noise floor:** a second two-stage run, differing only in how its predictor was trained, also scores 0.31 better than the reference on LTM. So the LTM gain is within run-to-run variation.
+- **Noise floor:** on seeds 0–2, a second two-stage run, differing only in how its predictor was trained, scores 0.31 better than the reference on LTM. That is as large as the LTM gains of E2E and ALT, so those are within run-to-run variation. On the same seeds DW still beats this second two-stage run by 0.24 over environments, but not over seeds. DW's LTM gain is therefore only partly beyond run-to-run variation.
 - **A3:** no joint method helps on A3.
 
 **Where the gain comes from:**
 
 - **LTM:** DW makes fewer ping-pongs and handovers, at the price of slightly more avoidable radio-link failures.
 - **CHO and A3:** DW removes some avoidable failures (−0.09 and −0.12 per UE-minute).
-- **The predictor itself barely changes:** class probabilities shift by at most 0.011, and per-class recall by at most 0.02. The change that matters is the controller trained alongside it.
+- **The predictor itself barely changes:** class probabilities shift by at most 0.011, and per-class recall mostly by at most 0.02 (the largest change is A3 WRONG_CELL under DW, 0.27 → 0.22). The change that matters is the controller trained alongside it.
 - **Regret weighting:** DW only works with the controller's own Q-value regret. Weighting the predictor by the cost matrix does not help at any TOO_LATE cost (3, 5 or 10).
 - **E2E settings:** no setting beats the noise floor above. This covers λ 0.1–3, the predictor learning rate, class-weighted CE, and unfreezing only the head (which removes the gain entirely). Distilling the predictor from XGBoost made no difference.
 
@@ -50,7 +50,7 @@ Results are in `results/phase4/m4/` (`M4.md`, `summary.md`, CSV tables, `plots/`
 | Transfer A3 → LTM, zero-shot | +3.5 |
 | Transfer A3 → LTM, after 5 rounds of fine-tuning | +0.5 |
 
-All four are significant over environments, but not over the 3 training seeds. Tuning the predictor to the controller's training situations makes it less robust outside them.
+All four are significant over environments, but not over training seeds (3 seeds; 5 for zero-shot transfer). Tuning the predictor to the controller's training situations makes it less robust outside them.
 
 **Compute:** joint training adds no measurable training time (within ±1 % per round, dominated by simulation) and no inference time (about 2.5 ms per decision).
 
@@ -58,9 +58,9 @@ All four are significant over environments, but not over the 3 training seeds. T
 
 - **CHO:** the shield reduces avoidable radio-link failures with no cost penalty. For DW the reduction is −0.05 per UE-minute, and all 5 seeds improve (p 0.0009). This is the most consistent result in Phase 4.
 - **LTM:** cost is unchanged or slightly better (−0.11 for the reference).
-- **A3:** it costs +0.25 to +0.45. The "too early" rule fires on about a quarter of A3 decisions and pushes handovers late.
-- **Looser thresholds make every mechanism worse:** with 30 % false blocks, A3 cost rises by about 2 per UE-minute.
-- **The late-only shield** changes about 3 % of decisions and is cost-neutral everywhere.
+- **A3:** it costs +0.25 to +0.45. The "too early" rule fires on 18–26 % of A3 decisions and pushes handovers late.
+- **Looser thresholds mostly make things worse:** with 30 % false blocks, A3 cost rises by about 2 per UE-minute, and CHO and DW on LTM also get worse. Only the LTM reference does not suffer.
+- **The late-only shield** changes 3–6 % of decisions and costs +0.02 to +0.21. Only the +0.21 for DW on LTM is significant.
 - **Training with the shield on** gave the same final policy as training without it.
 - **Recommendation:** use the late rule only, at ≤ 10 % false blocks.
 
@@ -68,7 +68,7 @@ All four are significant over environments, but not over the 3 training seeds. T
 
 - **Sample size:** 5 training seeds (3 for the ablation, cost, transfer and generalisation studies) are too few to separate effects of 1–4 % from seed variation. Seed-level tests have low power.
 - **Training budget:** joint training ran only 5 rounds, starting from a two-stage checkpoint. Longer joint training, or joint training from scratch, was not tested.
-- **λ choice:** λ was chosen on LTM validation and reused for CHO and A3. On LTM test, λ 0.3 happened to be better, and was not re-picked.
+- **λ choice:** λ was chosen on LTM validation and reused for CHO and A3. The validation set is the Phase 3 one: 4 episodes, one per speed, at ISD 150 m only, so λ was never validated at ISD 100 m. On LTM test, λ 0.3 happened to be better, and was not re-picked.
 - **Avoidability:** these scenarios contain almost only avoidable failures (≈97 %). The avoidable/unavoidable split therefore says little here.
 - **Decision diagnostics:** only the DW agent's own outcome is observed. When the two agents disagree (87 % of decisions, mostly because of separately trained networks), we cannot say whose choice was better.
 - **Scope:** simulator results only (sim_v2: 30 small cells, one channel model). No real-network data.
