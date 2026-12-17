@@ -1,0 +1,101 @@
+{
+ "ok": true,
+ "final_min": 900000,
+ "final_max": 989004,
+ "checks": [
+  {
+   "against": "episode_indexes",
+   "n_dev_seeds": 312,
+   "min": 1000,
+   "max": 70129,
+   "n_shared": 0,
+   "examples": []
+  },
+  {
+   "against": "episode_csvs",
+   "n_dev_seeds": 352,
+   "min": 1000,
+   "max": 207004,
+   "n_shared": 0,
+   "examples": []
+  },
+  {
+   "against": "job_caches",
+   "n_dev_seeds": 66,
+   "min": 100000,
+   "max": 407007,
+   "n_shared": 0,
+   "examples": []
+  },
+  {
+   "against": "sim_v2 default seed",
+   "n_dev_seeds": 1,
+   "min": 12345,
+   "max": 12345,
+   "n_shared": 0,
+   "examples": []
+  },
+  {
+   "against": "p3_tuning",
+   "range": [
+    100000,
+    107001
+   ],
+   "n_shared": 0,
+   "examples": []
+  },
+  {
+   "against": "p3_p4_agent_training",
+   "range": [
+    150000,
+    190329
+   ],
+   "n_shared": 0,
+   "examples": []
+  },
+  {
+   "against": "p3_p4_evaluation",
+   "range": [
+    200000,
+    207004
+   ],
+   "n_shared": 0,
+   "examples": []
+  },
+  {
+   "against": "p3_normaliser",
+   "range": [
+    300000,
+    300003
+   ],
+   "n_shared": 0,
+   "examples": []
+  },
+  {
+   "against": "p3_validation",
+   "range": [
+    400000,
+    407003
+   ],
+   "n_shared": 0,
+   "examples": []
+  },
+  {
+   "against": "all observed development seeds < development_max (500000)",
+   "n_above": 0,
+   "examples": []
+  },
+  {
+   "against": "formula ranges < development_max",
+   "n_above": 0,
+   "examples": []
+  }
+ ],
+ "phase5_blocks_disjoint": true,
+ "trajectories": {
+  "n_final": 450,
+  "n_unique_final": 450,
+  "n_dev_checked": 56,
+  "n_shared_with_dev": 0
+ }
+}

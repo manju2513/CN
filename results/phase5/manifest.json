@@ -1,0 +1,6546 @@
+{
+ "phase": 5,
+ "milestone": 0,
+ "created": "2026-12-17 22:45:49",
+ "freeze_tag": "phase5-freeze",
+ "repo_head_when_built": "9cb47eb26c3197176746686dac56ec50aef6efcd",
+ "note": "The freeze commit is the one tagged freeze_tag (it contains this file). Checkpoint entries give the commit that last changed each file; SHA-256 values are what every Phase 5 run must load.",
+ "configs": {
+  "phase5": {
+   "path": "config/phase5.yaml",
+   "sha256": "19b0917e0299ba549ba61c98974702d1499e0681a379003d1fdf6ccbd57666cf",
+   "git_commit": null,
+   "tracked": false
+  },
+  "phase4": {
+   "path": "config/phase4.yaml",
+   "sha256": "c5f9c4b2306fc4834295c7b71ec5184b76780d936f5efe4d151f469b6454998f",
+   "git_commit": "f7a7e90fa36e81127da21ac64cea59d7c4a3799c",
+   "tracked": true
+  },
+  "phase3": {
+   "path": "config/phase3.yaml",
+   "sha256": "0678cf0d0af387c32a74bf6ffa24968b8538db80094ea8a76b37808f016066d8",
+   "git_commit": "2cc9b445b3568029cc5e19139eb9a5f63c0f4091",
+   "tracked": true
+  },
+  "sim_v2_default": {
+   "path": "sim_v2/config/default.yaml",
+   "sha256": "ec9bd01626a94dd41d128c4daab0c5458392bdf67ff8b89b0dc4f98947ebf384",
+   "git_commit": "3e847f30448e7a3e0e294868b66deb5d292ba100",
+   "tracked": true
+  },
+  "sim_v2_corrected": {
+   "path": "sim_v2/config/corrected.yaml",
+   "sha256": "3c168f77f4aa78930e204644c82a02075914ed50336fc0b6c2c3b33c13581471",
+   "git_commit": "b402ee607fa095278202fd24239fb27b43fbc59e",
+   "tracked": true
+  }
+ },
+ "simulator": {
+  "package_dir": "sim_v2",
+  "overrides": {
+   "handover": {
+    "command_delivery": "bler_curve"
+   },
+   "logging": {
+    "record_windows": false
+   }
+  }
+ },
+ "predictor_for_two_stage_and_shield_data": {
+  "path": "results/phase4/m1/predictor/mlp_distill_s0.pt",
+  "sha256": "98b55e8d84d6eb4363e1f1fe6f20a3d41532d72088de0c01543155e3a50f7d28",
+  "git_commit": "e352b5dedd432898974196f0763d873a5a716e90",
+  "tracked": true
+ },
+ "methods": {
+  "dw": {
+   "family": "learned",
+   "harness": "joint",
+   "runs": {
+    "ltm": [
+     {
+      "training_seed": 0,
+      "agent": {
+       "path": "results/phase4/joint/dw/ltm/seed0/final.pt",
+       "sha256": "8d082873181b655307479c49c133db4384ed670631acfcd913794538e1bc92bc",
+       "git_commit": "6f136a8a9f29c97391669a0668f937a86cc10dc1",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 22,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 0
+      },
+      "normalizer_sha256": "86024fb31b7f25e0cfbe2a223c0eb81ef4dbea185cecc68cec72325f00db6b04",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/joint/dw/ltm/seed0/predictor.pt",
+       "sha256": "e72f79824bb9bfc246ce3450d88b2b92321dad85afbfcdd0392ec3c20ba078d9",
+       "git_commit": "6f136a8a9f29c97391669a0668f937a86cc10dc1",
+       "tracked": true
+      }
+     },
+     {
+      "training_seed": 1,
+      "agent": {
+       "path": "results/phase4/joint/dw/ltm/seed1/final.pt",
+       "sha256": "316e3aac57f1c53b826db3fd469765a9d3d0d931e0fa505f1eb219ba302b980c",
+       "git_commit": "6f136a8a9f29c97391669a0668f937a86cc10dc1",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 22,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 1
+      },
+      "normalizer_sha256": "86024fb31b7f25e0cfbe2a223c0eb81ef4dbea185cecc68cec72325f00db6b04",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/joint/dw/ltm/seed1/predictor.pt",
+       "sha256": "35bad079bbbba6aec94b8372dd98ad416e866f0f5c9205238f96fd823c116495",
+       "git_commit": "6f136a8a9f29c97391669a0668f937a86cc10dc1",
+       "tracked": true
+      }
+     },
+     {
+      "training_seed": 2,
+      "agent": {
+       "path": "results/phase4/joint/dw/ltm/seed2/final.pt",
+       "sha256": "89c7c636793d288eb0cc1690fbb572491d38dfc74b7223dee8263323ddc0b350",
+       "git_commit": "6f136a8a9f29c97391669a0668f937a86cc10dc1",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 22,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 2
+      },
+      "normalizer_sha256": "86024fb31b7f25e0cfbe2a223c0eb81ef4dbea185cecc68cec72325f00db6b04",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/joint/dw/ltm/seed2/predictor.pt",
+       "sha256": "7e5d64746fc04590d7871240c8525e4bd29a4647e22593e383fd73bddc2c2738",
+       "git_commit": "6f136a8a9f29c97391669a0668f937a86cc10dc1",
+       "tracked": true
+      }
+     },
+     {
+      "training_seed": 3,
+      "agent": {
+       "path": "results/phase4/joint/dw/ltm/seed3/final.pt",
+       "sha256": "2e1ba2b4dec1aa20a7665059bd0cb20c0598fb098816b3e72ed10932e5c530ad",
+       "git_commit": "6f136a8a9f29c97391669a0668f937a86cc10dc1",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 22,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 3
+      },
+      "normalizer_sha256": "86024fb31b7f25e0cfbe2a223c0eb81ef4dbea185cecc68cec72325f00db6b04",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/joint/dw/ltm/seed3/predictor.pt",
+       "sha256": "112cbc9166e0a185526f34ac5ca6ee1a9f5bdf9662022587322a1c92df4c8b7b",
+       "git_commit": "6f136a8a9f29c97391669a0668f937a86cc10dc1",
+       "tracked": true
+      }
+     },
+     {
+      "training_seed": 4,
+      "agent": {
+       "path": "results/phase4/joint/dw/ltm/seed4/final.pt",
+       "sha256": "a77fb3f3709227262c11efd55e8854975f57efe2b9e0469aa55fdbb3a63e1677",
+       "git_commit": "6f136a8a9f29c97391669a0668f937a86cc10dc1",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 22,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 4
+      },
+      "normalizer_sha256": "86024fb31b7f25e0cfbe2a223c0eb81ef4dbea185cecc68cec72325f00db6b04",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/joint/dw/ltm/seed4/predictor.pt",
+       "sha256": "c9625aba1a3f789575144e97ad67fb2aceebebe010038d0a1a6d27a4c6f58709",
+       "git_commit": "6f136a8a9f29c97391669a0668f937a86cc10dc1",
+       "tracked": true
+      }
+     }
+    ],
+    "cho": [
+     {
+      "training_seed": 0,
+      "agent": {
+       "path": "results/phase4/joint/dw/cho/seed0/final.pt",
+       "sha256": "8ee09a724ef7720374067d457159e350049aee61c52ff2cc21802cb259a16ada",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 23,
+       "n_actions": 60,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 0
+      },
+      "normalizer_sha256": "60dd1d9bd04dc6d19104462f7a12078627a5c14fc91c24ea7fa6e58e4d64b600",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/joint/dw/cho/seed0/predictor.pt",
+       "sha256": "b73bd4450c945e6fee18621a685125c7ee4a93258a05ceb3411d1fdc2a50e85c",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      }
+     },
+     {
+      "training_seed": 1,
+      "agent": {
+       "path": "results/phase4/joint/dw/cho/seed1/final.pt",
+       "sha256": "a474cb5ce54332f6b1d4b0071c82a69eec94e2f6c817f7d4440101f272ded61b",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 23,
+       "n_actions": 60,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 1
+      },
+      "normalizer_sha256": "60dd1d9bd04dc6d19104462f7a12078627a5c14fc91c24ea7fa6e58e4d64b600",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/joint/dw/cho/seed1/predictor.pt",
+       "sha256": "abf6d71081fa869e062e03520d02f2581e4ce7004c834801bfb2bf7b01d516f0",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      }
+     },
+     {
+      "training_seed": 2,
+      "agent": {
+       "path": "results/phase4/joint/dw/cho/seed2/final.pt",
+       "sha256": "6abe170a67a03849f8f5d8d76e54d88c112543697c9d71b31ad6aad2188fff6a",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 23,
+       "n_actions": 60,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 2
+      },
+      "normalizer_sha256": "60dd1d9bd04dc6d19104462f7a12078627a5c14fc91c24ea7fa6e58e4d64b600",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/joint/dw/cho/seed2/predictor.pt",
+       "sha256": "fa39690d742dd358e16d58e5bea695d0aae4eb70e4af788f6438627389a93cf8",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      }
+     },
+     {
+      "training_seed": 3,
+      "agent": {
+       "path": "results/phase4/joint/dw/cho/seed3/final.pt",
+       "sha256": "9db04ac039605d99e1616a20ea183e8ac596407593bb15f5e4eba7be49b8079c",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 23,
+       "n_actions": 60,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 3
+      },
+      "normalizer_sha256": "60dd1d9bd04dc6d19104462f7a12078627a5c14fc91c24ea7fa6e58e4d64b600",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/joint/dw/cho/seed3/predictor.pt",
+       "sha256": "e8606286e217b58b7665f5c2427114d6a9db5c36ddfba80e4b9ae932da878c00",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      }
+     },
+     {
+      "training_seed": 4,
+      "agent": {
+       "path": "results/phase4/joint/dw/cho/seed4/final.pt",
+       "sha256": "0ec8bc97ef404454136e99bc55bad4eafb74af6ec6155f73618a2cb3ae423061",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 23,
+       "n_actions": 60,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 4
+      },
+      "normalizer_sha256": "60dd1d9bd04dc6d19104462f7a12078627a5c14fc91c24ea7fa6e58e4d64b600",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/joint/dw/cho/seed4/predictor.pt",
+       "sha256": "e3faad254426c0073c2bd8601693520d1e075018ea53c94bae6a391e067f20ad",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      }
+     }
+    ],
+    "a3": [
+     {
+      "training_seed": 0,
+      "agent": {
+       "path": "results/phase4/joint/dw/a3/seed0/final.pt",
+       "sha256": "9e1e05c4fb3dc4d2665c01eb9212bc8d9a27b9ef489a765ca3b5278fea67b29b",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 22,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 0
+      },
+      "normalizer_sha256": "4da9d2c079ac2ed16ac9ef2b5febdda117f868993034c6fd370be80dbf5b7279",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/joint/dw/a3/seed0/predictor.pt",
+       "sha256": "089ec146946be18848564da7e829a57535d12a040259dd0c4b9c073a0c54bfe4",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      }
+     },
+     {
+      "training_seed": 1,
+      "agent": {
+       "path": "results/phase4/joint/dw/a3/seed1/final.pt",
+       "sha256": "c35e04768e5671f5ccda13cd759d2c1d9a6b4089496830b0a62dcc8db4bc69a9",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 22,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 1
+      },
+      "normalizer_sha256": "4da9d2c079ac2ed16ac9ef2b5febdda117f868993034c6fd370be80dbf5b7279",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/joint/dw/a3/seed1/predictor.pt",
+       "sha256": "36c557025461cf4316b4827ec3ade466fa6d71514680ad9b1298146a250d4fce",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      }
+     },
+     {
+      "training_seed": 2,
+      "agent": {
+       "path": "results/phase4/joint/dw/a3/seed2/final.pt",
+       "sha256": "93dc75f58fe8d711954ffcdc0dcd36566208d7a4ae990ee0dad770c2cadad56e",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 22,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 2
+      },
+      "normalizer_sha256": "4da9d2c079ac2ed16ac9ef2b5febdda117f868993034c6fd370be80dbf5b7279",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/joint/dw/a3/seed2/predictor.pt",
+       "sha256": "4e0e2f376abd1de296641364b027e0b33d9c1c21e5c37d94bb60483ec4688d1c",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      }
+     },
+     {
+      "training_seed": 3,
+      "agent": {
+       "path": "results/phase4/joint/dw/a3/seed3/final.pt",
+       "sha256": "50b1b367b38f3a3d5551d60a60eb74d05edeed2d1ca99211214be59775e1203e",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 22,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 3
+      },
+      "normalizer_sha256": "4da9d2c079ac2ed16ac9ef2b5febdda117f868993034c6fd370be80dbf5b7279",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/joint/dw/a3/seed3/predictor.pt",
+       "sha256": "a11ec7db26c076273009303baf0ed86a7c788017aaaec1ad724784f5b15ab77c",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      }
+     },
+     {
+      "training_seed": 4,
+      "agent": {
+       "path": "results/phase4/joint/dw/a3/seed4/final.pt",
+       "sha256": "bf9853ab1e4e97d95b4dcb294ad69c365f886c1454561aa63263f64901d97d09",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 22,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 4
+      },
+      "normalizer_sha256": "4da9d2c079ac2ed16ac9ef2b5febdda117f868993034c6fd370be80dbf5b7279",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/joint/dw/a3/seed4/predictor.pt",
+       "sha256": "501339ebdc7cdb11283bd6de75258d5ee409dc6d31c5e907ea36912df66d8daa",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      }
+     }
+    ]
+   }
+  },
+  "dw_shield": {
+   "family": "learned",
+   "harness": "joint",
+   "shield_rules": [
+    "late"
+   ],
+   "runs": {
+    "ltm": [
+     {
+      "training_seed": 0,
+      "agent": {
+       "path": "results/phase4/joint/dw/ltm/seed0/final.pt",
+       "sha256": "8d082873181b655307479c49c133db4384ed670631acfcd913794538e1bc92bc",
+       "git_commit": "6f136a8a9f29c97391669a0668f937a86cc10dc1",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 22,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 0
+      },
+      "normalizer_sha256": "86024fb31b7f25e0cfbe2a223c0eb81ef4dbea185cecc68cec72325f00db6b04",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/joint/dw/ltm/seed0/predictor.pt",
+       "sha256": "e72f79824bb9bfc246ce3450d88b2b92321dad85afbfcdd0392ec3c20ba078d9",
+       "git_commit": "6f136a8a9f29c97391669a0668f937a86cc10dc1",
+       "tracked": true
+      },
+      "shield": {
+       "rules": [
+        "late"
+       ],
+       "thresholds": {
+        "theta_late": 0.6174677416682248,
+        "theta_early": Infinity,
+        "false_block_rate": 0.1,
+        "val_fire_late_pos": 0.4737265415549598,
+        "val_fire_early_pos": 0.35054347826086957
+       },
+       "timing_params": [
+        "ltm_offset_dB",
+        "ltm_time_to_trigger_ms"
+       ]
+      }
+     },
+     {
+      "training_seed": 1,
+      "agent": {
+       "path": "results/phase4/joint/dw/ltm/seed1/final.pt",
+       "sha256": "316e3aac57f1c53b826db3fd469765a9d3d0d931e0fa505f1eb219ba302b980c",
+       "git_commit": "6f136a8a9f29c97391669a0668f937a86cc10dc1",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 22,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 1
+      },
+      "normalizer_sha256": "86024fb31b7f25e0cfbe2a223c0eb81ef4dbea185cecc68cec72325f00db6b04",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/joint/dw/ltm/seed1/predictor.pt",
+       "sha256": "35bad079bbbba6aec94b8372dd98ad416e866f0f5c9205238f96fd823c116495",
+       "git_commit": "6f136a8a9f29c97391669a0668f937a86cc10dc1",
+       "tracked": true
+      },
+      "shield": {
+       "rules": [
+        "late"
+       ],
+       "thresholds": {
+        "theta_late": 0.6169408433139324,
+        "theta_early": Infinity,
+        "false_block_rate": 0.1,
+        "val_fire_late_pos": 0.4739946380697051,
+        "val_fire_early_pos": 0.35054347826086957
+       },
+       "timing_params": [
+        "ltm_offset_dB",
+        "ltm_time_to_trigger_ms"
+       ]
+      }
+     },
+     {
+      "training_seed": 2,
+      "agent": {
+       "path": "results/phase4/joint/dw/ltm/seed2/final.pt",
+       "sha256": "89c7c636793d288eb0cc1690fbb572491d38dfc74b7223dee8263323ddc0b350",
+       "git_commit": "6f136a8a9f29c97391669a0668f937a86cc10dc1",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 22,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 2
+      },
+      "normalizer_sha256": "86024fb31b7f25e0cfbe2a223c0eb81ef4dbea185cecc68cec72325f00db6b04",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/joint/dw/ltm/seed2/predictor.pt",
+       "sha256": "7e5d64746fc04590d7871240c8525e4bd29a4647e22593e383fd73bddc2c2738",
+       "git_commit": "6f136a8a9f29c97391669a0668f937a86cc10dc1",
+       "tracked": true
+      },
+      "shield": {
+       "rules": [
+        "late"
+       ],
+       "thresholds": {
+        "theta_late": 0.6067004516720772,
+        "theta_early": Infinity,
+        "false_block_rate": 0.1,
+        "val_fire_late_pos": 0.4772117962466488,
+        "val_fire_early_pos": 0.327445652173913
+       },
+       "timing_params": [
+        "ltm_offset_dB",
+        "ltm_time_to_trigger_ms"
+       ]
+      }
+     },
+     {
+      "training_seed": 3,
+      "agent": {
+       "path": "results/phase4/joint/dw/ltm/seed3/final.pt",
+       "sha256": "2e1ba2b4dec1aa20a7665059bd0cb20c0598fb098816b3e72ed10932e5c530ad",
+       "git_commit": "6f136a8a9f29c97391669a0668f937a86cc10dc1",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 22,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 3
+      },
+      "normalizer_sha256": "86024fb31b7f25e0cfbe2a223c0eb81ef4dbea185cecc68cec72325f00db6b04",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/joint/dw/ltm/seed3/predictor.pt",
+       "sha256": "112cbc9166e0a185526f34ac5ca6ee1a9f5bdf9662022587322a1c92df4c8b7b",
+       "git_commit": "6f136a8a9f29c97391669a0668f937a86cc10dc1",
+       "tracked": true
+      },
+      "shield": {
+       "rules": [
+        "late"
+       ],
+       "thresholds": {
+        "theta_late": 0.6165889889001848,
+        "theta_early": Infinity,
+        "false_block_rate": 0.1,
+        "val_fire_late_pos": 0.47560321715817694,
+        "val_fire_early_pos": 0.3233695652173913
+       },
+       "timing_params": [
+        "ltm_offset_dB",
+        "ltm_time_to_trigger_ms"
+       ]
+      }
+     },
+     {
+      "training_seed": 4,
+      "agent": {
+       "path": "results/phase4/joint/dw/ltm/seed4/final.pt",
+       "sha256": "a77fb3f3709227262c11efd55e8854975f57efe2b9e0469aa55fdbb3a63e1677",
+       "git_commit": "6f136a8a9f29c97391669a0668f937a86cc10dc1",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 22,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 4
+      },
+      "normalizer_sha256": "86024fb31b7f25e0cfbe2a223c0eb81ef4dbea185cecc68cec72325f00db6b04",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/joint/dw/ltm/seed4/predictor.pt",
+       "sha256": "c9625aba1a3f789575144e97ad67fb2aceebebe010038d0a1a6d27a4c6f58709",
+       "git_commit": "6f136a8a9f29c97391669a0668f937a86cc10dc1",
+       "tracked": true
+      },
+      "shield": {
+       "rules": [
+        "late"
+       ],
+       "thresholds": {
+        "theta_late": 0.6044269021600486,
+        "theta_early": Infinity,
+        "false_block_rate": 0.1,
+        "val_fire_late_pos": 0.4780160857908847,
+        "val_fire_early_pos": 0.33967391304347827
+       },
+       "timing_params": [
+        "ltm_offset_dB",
+        "ltm_time_to_trigger_ms"
+       ]
+      }
+     }
+    ],
+    "cho": [
+     {
+      "training_seed": 0,
+      "agent": {
+       "path": "results/phase4/joint/dw/cho/seed0/final.pt",
+       "sha256": "8ee09a724ef7720374067d457159e350049aee61c52ff2cc21802cb259a16ada",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 23,
+       "n_actions": 60,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 0
+      },
+      "normalizer_sha256": "60dd1d9bd04dc6d19104462f7a12078627a5c14fc91c24ea7fa6e58e4d64b600",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/joint/dw/cho/seed0/predictor.pt",
+       "sha256": "b73bd4450c945e6fee18621a685125c7ee4a93258a05ceb3411d1fdc2a50e85c",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      },
+      "shield": {
+       "rules": [
+        "late"
+       ],
+       "thresholds": {
+        "theta_late": 0.5431535348296166,
+        "theta_early": Infinity,
+        "false_block_rate": 0.1,
+        "val_fire_late_pos": 0.6504455106237149,
+        "val_fire_early_pos": 0.28115015974440893
+       },
+       "timing_params": [
+        "exec_offset_dB",
+        "prep_offset_dB"
+       ]
+      }
+     },
+     {
+      "training_seed": 1,
+      "agent": {
+       "path": "results/phase4/joint/dw/cho/seed1/final.pt",
+       "sha256": "a474cb5ce54332f6b1d4b0071c82a69eec94e2f6c817f7d4440101f272ded61b",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 23,
+       "n_actions": 60,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 1
+      },
+      "normalizer_sha256": "60dd1d9bd04dc6d19104462f7a12078627a5c14fc91c24ea7fa6e58e4d64b600",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/joint/dw/cho/seed1/predictor.pt",
+       "sha256": "abf6d71081fa869e062e03520d02f2581e4ce7004c834801bfb2bf7b01d516f0",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      },
+      "shield": {
+       "rules": [
+        "late"
+       ],
+       "thresholds": {
+        "theta_late": 0.543819937855005,
+        "theta_early": Infinity,
+        "false_block_rate": 0.1,
+        "val_fire_late_pos": 0.6525017135023989,
+        "val_fire_early_pos": 0.29073482428115016
+       },
+       "timing_params": [
+        "exec_offset_dB",
+        "prep_offset_dB"
+       ]
+      }
+     },
+     {
+      "training_seed": 2,
+      "agent": {
+       "path": "results/phase4/joint/dw/cho/seed2/final.pt",
+       "sha256": "6abe170a67a03849f8f5d8d76e54d88c112543697c9d71b31ad6aad2188fff6a",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 23,
+       "n_actions": 60,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 2
+      },
+      "normalizer_sha256": "60dd1d9bd04dc6d19104462f7a12078627a5c14fc91c24ea7fa6e58e4d64b600",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/joint/dw/cho/seed2/predictor.pt",
+       "sha256": "fa39690d742dd358e16d58e5bea695d0aae4eb70e4af788f6438627389a93cf8",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      },
+      "shield": {
+       "rules": [
+        "late"
+       ],
+       "thresholds": {
+        "theta_late": 0.5467437963932752,
+        "theta_early": Infinity,
+        "false_block_rate": 0.1,
+        "val_fire_late_pos": 0.6525017135023989,
+        "val_fire_early_pos": 0.2747603833865815
+       },
+       "timing_params": [
+        "exec_offset_dB",
+        "prep_offset_dB"
+       ]
+      }
+     },
+     {
+      "training_seed": 3,
+      "agent": {
+       "path": "results/phase4/joint/dw/cho/seed3/final.pt",
+       "sha256": "9db04ac039605d99e1616a20ea183e8ac596407593bb15f5e4eba7be49b8079c",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 23,
+       "n_actions": 60,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 3
+      },
+      "normalizer_sha256": "60dd1d9bd04dc6d19104462f7a12078627a5c14fc91c24ea7fa6e58e4d64b600",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/joint/dw/cho/seed3/predictor.pt",
+       "sha256": "e8606286e217b58b7665f5c2427114d6a9db5c36ddfba80e4b9ae932da878c00",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      },
+      "shield": {
+       "rules": [
+        "late"
+       ],
+       "thresholds": {
+        "theta_late": 0.5479769475758075,
+        "theta_early": Infinity,
+        "false_block_rate": 0.1,
+        "val_fire_late_pos": 0.6511309115832762,
+        "val_fire_early_pos": 0.2779552715654952
+       },
+       "timing_params": [
+        "exec_offset_dB",
+        "prep_offset_dB"
+       ]
+      }
+     },
+     {
+      "training_seed": 4,
+      "agent": {
+       "path": "results/phase4/joint/dw/cho/seed4/final.pt",
+       "sha256": "0ec8bc97ef404454136e99bc55bad4eafb74af6ec6155f73618a2cb3ae423061",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 23,
+       "n_actions": 60,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 4
+      },
+      "normalizer_sha256": "60dd1d9bd04dc6d19104462f7a12078627a5c14fc91c24ea7fa6e58e4d64b600",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/joint/dw/cho/seed4/predictor.pt",
+       "sha256": "e3faad254426c0073c2bd8601693520d1e075018ea53c94bae6a391e067f20ad",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      },
+      "shield": {
+       "rules": [
+        "late"
+       ],
+       "thresholds": {
+        "theta_late": 0.5448102392256258,
+        "theta_early": Infinity,
+        "false_block_rate": 0.1,
+        "val_fire_late_pos": 0.6518163125428376,
+        "val_fire_early_pos": 0.268370607028754
+       },
+       "timing_params": [
+        "exec_offset_dB",
+        "prep_offset_dB"
+       ]
+      }
+     }
+    ],
+    "a3": [
+     {
+      "training_seed": 0,
+      "agent": {
+       "path": "results/phase4/joint/dw/a3/seed0/final.pt",
+       "sha256": "9e1e05c4fb3dc4d2665c01eb9212bc8d9a27b9ef489a765ca3b5278fea67b29b",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 22,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 0
+      },
+      "normalizer_sha256": "4da9d2c079ac2ed16ac9ef2b5febdda117f868993034c6fd370be80dbf5b7279",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/joint/dw/a3/seed0/predictor.pt",
+       "sha256": "089ec146946be18848564da7e829a57535d12a040259dd0c4b9c073a0c54bfe4",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      },
+      "shield": {
+       "rules": [
+        "late"
+       ],
+       "thresholds": {
+        "theta_late": 0.6230174204334618,
+        "theta_early": Infinity,
+        "false_block_rate": 0.1,
+        "val_fire_late_pos": 0.6144842721287491,
+        "val_fire_early_pos": 0.47246376811594204
+       },
+       "timing_params": [
+        "a3_offset_dB",
+        "time_to_trigger_ms"
+       ]
+      }
+     },
+     {
+      "training_seed": 1,
+      "agent": {
+       "path": "results/phase4/joint/dw/a3/seed1/final.pt",
+       "sha256": "c35e04768e5671f5ccda13cd759d2c1d9a6b4089496830b0a62dcc8db4bc69a9",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 22,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 1
+      },
+      "normalizer_sha256": "4da9d2c079ac2ed16ac9ef2b5febdda117f868993034c6fd370be80dbf5b7279",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/joint/dw/a3/seed1/predictor.pt",
+       "sha256": "36c557025461cf4316b4827ec3ade466fa6d71514680ad9b1298146a250d4fce",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      },
+      "shield": {
+       "rules": [
+        "late"
+       ],
+       "thresholds": {
+        "theta_late": 0.6291726842522622,
+        "theta_early": Infinity,
+        "false_block_rate": 0.1,
+        "val_fire_late_pos": 0.6283833211411851,
+        "val_fire_early_pos": 0.48405797101449277
+       },
+       "timing_params": [
+        "a3_offset_dB",
+        "time_to_trigger_ms"
+       ]
+      }
+     },
+     {
+      "training_seed": 2,
+      "agent": {
+       "path": "results/phase4/joint/dw/a3/seed2/final.pt",
+       "sha256": "93dc75f58fe8d711954ffcdc0dcd36566208d7a4ae990ee0dad770c2cadad56e",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 22,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 2
+      },
+      "normalizer_sha256": "4da9d2c079ac2ed16ac9ef2b5febdda117f868993034c6fd370be80dbf5b7279",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/joint/dw/a3/seed2/predictor.pt",
+       "sha256": "4e0e2f376abd1de296641364b027e0b33d9c1c21e5c37d94bb60483ec4688d1c",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      },
+      "shield": {
+       "rules": [
+        "late"
+       ],
+       "thresholds": {
+        "theta_late": 0.6356766790151597,
+        "theta_early": Infinity,
+        "false_block_rate": 0.1,
+        "val_fire_late_pos": 0.6166788588149232,
+        "val_fire_early_pos": 0.48985507246376814
+       },
+       "timing_params": [
+        "a3_offset_dB",
+        "time_to_trigger_ms"
+       ]
+      }
+     },
+     {
+      "training_seed": 3,
+      "agent": {
+       "path": "results/phase4/joint/dw/a3/seed3/final.pt",
+       "sha256": "50b1b367b38f3a3d5551d60a60eb74d05edeed2d1ca99211214be59775e1203e",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 22,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 3
+      },
+      "normalizer_sha256": "4da9d2c079ac2ed16ac9ef2b5febdda117f868993034c6fd370be80dbf5b7279",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/joint/dw/a3/seed3/predictor.pt",
+       "sha256": "a11ec7db26c076273009303baf0ed86a7c788017aaaec1ad724784f5b15ab77c",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      },
+      "shield": {
+       "rules": [
+        "late"
+       ],
+       "thresholds": {
+        "theta_late": 0.6339622408151627,
+        "theta_early": Infinity,
+        "false_block_rate": 0.1,
+        "val_fire_late_pos": 0.6280175566934894,
+        "val_fire_early_pos": 0.4434782608695652
+       },
+       "timing_params": [
+        "a3_offset_dB",
+        "time_to_trigger_ms"
+       ]
+      }
+     },
+     {
+      "training_seed": 4,
+      "agent": {
+       "path": "results/phase4/joint/dw/a3/seed4/final.pt",
+       "sha256": "bf9853ab1e4e97d95b4dcb294ad69c365f886c1454561aa63263f64901d97d09",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 22,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 4
+      },
+      "normalizer_sha256": "4da9d2c079ac2ed16ac9ef2b5febdda117f868993034c6fd370be80dbf5b7279",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/joint/dw/a3/seed4/predictor.pt",
+       "sha256": "501339ebdc7cdb11283bd6de75258d5ee409dc6d31c5e907ea36912df66d8daa",
+       "git_commit": "edd3751640feabe78d6dfe776f282bdb79223482",
+       "tracked": true
+      },
+      "shield": {
+       "rules": [
+        "late"
+       ],
+       "thresholds": {
+        "theta_late": 0.6113261099904777,
+        "theta_early": Infinity,
+        "false_block_rate": 0.1,
+        "val_fire_late_pos": 0.6221653255303584,
+        "val_fire_early_pos": 0.48985507246376814
+       },
+       "timing_params": [
+        "a3_offset_dB",
+        "time_to_trigger_ms"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "two_stage": {
+   "family": "learned",
+   "harness": "joint",
+   "runs": {
+    "ltm": [
+     {
+      "training_seed": 0,
+      "agent": {
+       "path": "results/phase4/two_stage/ref/ltm/seed0/final.pt",
+       "sha256": "5666dde946c5e2b0eaae06959a5437f1caebf475d7f26688d1fdca4b01b9e6c9",
+       "git_commit": "96a4abc13af4173ee7055ac93567a41add18f771",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 22,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 0
+      },
+      "normalizer_sha256": "86024fb31b7f25e0cfbe2a223c0eb81ef4dbea185cecc68cec72325f00db6b04",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/m1/predictor/mlp_distill_s0.pt",
+       "sha256": "98b55e8d84d6eb4363e1f1fe6f20a3d41532d72088de0c01543155e3a50f7d28",
+       "git_commit": "e352b5dedd432898974196f0763d873a5a716e90",
+       "tracked": true
+      }
+     },
+     {
+      "training_seed": 1,
+      "agent": {
+       "path": "results/phase4/two_stage/ref/ltm/seed1/final.pt",
+       "sha256": "71ddb9c38c3a1f59d9bb2b12d451499104262d361c14cf117f4d8ca2190c55b0",
+       "git_commit": "96a4abc13af4173ee7055ac93567a41add18f771",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 22,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 1
+      },
+      "normalizer_sha256": "86024fb31b7f25e0cfbe2a223c0eb81ef4dbea185cecc68cec72325f00db6b04",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/m1/predictor/mlp_distill_s0.pt",
+       "sha256": "98b55e8d84d6eb4363e1f1fe6f20a3d41532d72088de0c01543155e3a50f7d28",
+       "git_commit": "e352b5dedd432898974196f0763d873a5a716e90",
+       "tracked": true
+      }
+     },
+     {
+      "training_seed": 2,
+      "agent": {
+       "path": "results/phase4/two_stage/ref/ltm/seed2/final.pt",
+       "sha256": "0967960adba8645eb92f3b500bbef4b962313648fd23a2f7cceb3b68a3be57fb",
+       "git_commit": "96a4abc13af4173ee7055ac93567a41add18f771",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 22,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 2
+      },
+      "normalizer_sha256": "86024fb31b7f25e0cfbe2a223c0eb81ef4dbea185cecc68cec72325f00db6b04",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/m1/predictor/mlp_distill_s0.pt",
+       "sha256": "98b55e8d84d6eb4363e1f1fe6f20a3d41532d72088de0c01543155e3a50f7d28",
+       "git_commit": "e352b5dedd432898974196f0763d873a5a716e90",
+       "tracked": true
+      }
+     },
+     {
+      "training_seed": 3,
+      "agent": {
+       "path": "results/phase4/two_stage/ref/ltm/seed3/final.pt",
+       "sha256": "4e2dcc49f75fd4dab8334dfdadc652bb122a027e0bb26a768b9fef8c0f733e1e",
+       "git_commit": "96a4abc13af4173ee7055ac93567a41add18f771",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 22,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 3
+      },
+      "normalizer_sha256": "86024fb31b7f25e0cfbe2a223c0eb81ef4dbea185cecc68cec72325f00db6b04",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/m1/predictor/mlp_distill_s0.pt",
+       "sha256": "98b55e8d84d6eb4363e1f1fe6f20a3d41532d72088de0c01543155e3a50f7d28",
+       "git_commit": "e352b5dedd432898974196f0763d873a5a716e90",
+       "tracked": true
+      }
+     },
+     {
+      "training_seed": 4,
+      "agent": {
+       "path": "results/phase4/two_stage/ref/ltm/seed4/final.pt",
+       "sha256": "769d9fca4622047467a3797b7e87680a3c2e8ac99b02e5994a5c2ee938b31cf1",
+       "git_commit": "96a4abc13af4173ee7055ac93567a41add18f771",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 22,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 4
+      },
+      "normalizer_sha256": "86024fb31b7f25e0cfbe2a223c0eb81ef4dbea185cecc68cec72325f00db6b04",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/m1/predictor/mlp_distill_s0.pt",
+       "sha256": "98b55e8d84d6eb4363e1f1fe6f20a3d41532d72088de0c01543155e3a50f7d28",
+       "git_commit": "e352b5dedd432898974196f0763d873a5a716e90",
+       "tracked": true
+      }
+     }
+    ],
+    "cho": [
+     {
+      "training_seed": 0,
+      "agent": {
+       "path": "results/phase4/two_stage/ref/cho/seed0/final.pt",
+       "sha256": "ebbb851ad665eb5b8399958fe80789d7d08237ba0cf4672b14e84a021bbf8597",
+       "git_commit": "96a4abc13af4173ee7055ac93567a41add18f771",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 23,
+       "n_actions": 60,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 0
+      },
+      "normalizer_sha256": "60dd1d9bd04dc6d19104462f7a12078627a5c14fc91c24ea7fa6e58e4d64b600",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/m1/predictor/mlp_distill_s0.pt",
+       "sha256": "98b55e8d84d6eb4363e1f1fe6f20a3d41532d72088de0c01543155e3a50f7d28",
+       "git_commit": "e352b5dedd432898974196f0763d873a5a716e90",
+       "tracked": true
+      }
+     },
+     {
+      "training_seed": 1,
+      "agent": {
+       "path": "results/phase4/two_stage/ref/cho/seed1/final.pt",
+       "sha256": "04b1b33a60115796cc77cf56514290d0ebdf4de6b09ddf47840050b1b0b2fc50",
+       "git_commit": "96a4abc13af4173ee7055ac93567a41add18f771",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 23,
+       "n_actions": 60,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 1
+      },
+      "normalizer_sha256": "60dd1d9bd04dc6d19104462f7a12078627a5c14fc91c24ea7fa6e58e4d64b600",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/m1/predictor/mlp_distill_s0.pt",
+       "sha256": "98b55e8d84d6eb4363e1f1fe6f20a3d41532d72088de0c01543155e3a50f7d28",
+       "git_commit": "e352b5dedd432898974196f0763d873a5a716e90",
+       "tracked": true
+      }
+     },
+     {
+      "training_seed": 2,
+      "agent": {
+       "path": "results/phase4/two_stage/ref/cho/seed2/final.pt",
+       "sha256": "373d9344765b0fe2762ba167724ec7e0bde3b741687ef45c4686768eb288714a",
+       "git_commit": "96a4abc13af4173ee7055ac93567a41add18f771",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 23,
+       "n_actions": 60,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 2
+      },
+      "normalizer_sha256": "60dd1d9bd04dc6d19104462f7a12078627a5c14fc91c24ea7fa6e58e4d64b600",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/m1/predictor/mlp_distill_s0.pt",
+       "sha256": "98b55e8d84d6eb4363e1f1fe6f20a3d41532d72088de0c01543155e3a50f7d28",
+       "git_commit": "e352b5dedd432898974196f0763d873a5a716e90",
+       "tracked": true
+      }
+     },
+     {
+      "training_seed": 3,
+      "agent": {
+       "path": "results/phase4/two_stage/ref/cho/seed3/final.pt",
+       "sha256": "a965c343b4d7bae3ec7baa74841609b8a64f7a508025b1e5e52b36bb1fe7bf8e",
+       "git_commit": "96a4abc13af4173ee7055ac93567a41add18f771",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 23,
+       "n_actions": 60,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 3
+      },
+      "normalizer_sha256": "60dd1d9bd04dc6d19104462f7a12078627a5c14fc91c24ea7fa6e58e4d64b600",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/m1/predictor/mlp_distill_s0.pt",
+       "sha256": "98b55e8d84d6eb4363e1f1fe6f20a3d41532d72088de0c01543155e3a50f7d28",
+       "git_commit": "e352b5dedd432898974196f0763d873a5a716e90",
+       "tracked": true
+      }
+     },
+     {
+      "training_seed": 4,
+      "agent": {
+       "path": "results/phase4/two_stage/ref/cho/seed4/final.pt",
+       "sha256": "16141b578690c0cd6cbd2985a0a730baa3c212ab5bdf8235092e7cb12b594c3c",
+       "git_commit": "96a4abc13af4173ee7055ac93567a41add18f771",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 23,
+       "n_actions": 60,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 4
+      },
+      "normalizer_sha256": "60dd1d9bd04dc6d19104462f7a12078627a5c14fc91c24ea7fa6e58e4d64b600",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/m1/predictor/mlp_distill_s0.pt",
+       "sha256": "98b55e8d84d6eb4363e1f1fe6f20a3d41532d72088de0c01543155e3a50f7d28",
+       "git_commit": "e352b5dedd432898974196f0763d873a5a716e90",
+       "tracked": true
+      }
+     }
+    ],
+    "a3": [
+     {
+      "training_seed": 0,
+      "agent": {
+       "path": "results/phase4/two_stage/ref/a3/seed0/final.pt",
+       "sha256": "720954a5f0c6e8b8630e5faedf2a0118c685b11e51a78479520ce8e3bc606287",
+       "git_commit": "96a4abc13af4173ee7055ac93567a41add18f771",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 22,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 0
+      },
+      "normalizer_sha256": "4da9d2c079ac2ed16ac9ef2b5febdda117f868993034c6fd370be80dbf5b7279",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/m1/predictor/mlp_distill_s0.pt",
+       "sha256": "98b55e8d84d6eb4363e1f1fe6f20a3d41532d72088de0c01543155e3a50f7d28",
+       "git_commit": "e352b5dedd432898974196f0763d873a5a716e90",
+       "tracked": true
+      }
+     },
+     {
+      "training_seed": 1,
+      "agent": {
+       "path": "results/phase4/two_stage/ref/a3/seed1/final.pt",
+       "sha256": "539f4803627a7aef9a02715db822a8c6ad7b0a15999210c5e1950a01de003682",
+       "git_commit": "96a4abc13af4173ee7055ac93567a41add18f771",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 22,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 1
+      },
+      "normalizer_sha256": "4da9d2c079ac2ed16ac9ef2b5febdda117f868993034c6fd370be80dbf5b7279",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/m1/predictor/mlp_distill_s0.pt",
+       "sha256": "98b55e8d84d6eb4363e1f1fe6f20a3d41532d72088de0c01543155e3a50f7d28",
+       "git_commit": "e352b5dedd432898974196f0763d873a5a716e90",
+       "tracked": true
+      }
+     },
+     {
+      "training_seed": 2,
+      "agent": {
+       "path": "results/phase4/two_stage/ref/a3/seed2/final.pt",
+       "sha256": "5d4b2ee008cb05cf22800e7fee9dd6300d47f9db9a2fb1f85f5f3ec225c93759",
+       "git_commit": "96a4abc13af4173ee7055ac93567a41add18f771",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 22,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 2
+      },
+      "normalizer_sha256": "4da9d2c079ac2ed16ac9ef2b5febdda117f868993034c6fd370be80dbf5b7279",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/m1/predictor/mlp_distill_s0.pt",
+       "sha256": "98b55e8d84d6eb4363e1f1fe6f20a3d41532d72088de0c01543155e3a50f7d28",
+       "git_commit": "e352b5dedd432898974196f0763d873a5a716e90",
+       "tracked": true
+      }
+     },
+     {
+      "training_seed": 3,
+      "agent": {
+       "path": "results/phase4/two_stage/ref/a3/seed3/final.pt",
+       "sha256": "1b03d68dc27ec174a32fc2c3db880a4abe4225052a6f0dc27536542b8dba6f0c",
+       "git_commit": "96a4abc13af4173ee7055ac93567a41add18f771",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 22,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 3
+      },
+      "normalizer_sha256": "4da9d2c079ac2ed16ac9ef2b5febdda117f868993034c6fd370be80dbf5b7279",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/m1/predictor/mlp_distill_s0.pt",
+       "sha256": "98b55e8d84d6eb4363e1f1fe6f20a3d41532d72088de0c01543155e3a50f7d28",
+       "git_commit": "e352b5dedd432898974196f0763d873a5a716e90",
+       "tracked": true
+      }
+     },
+     {
+      "training_seed": 4,
+      "agent": {
+       "path": "results/phase4/two_stage/ref/a3/seed4/final.pt",
+       "sha256": "699b1e7b4c1eb7e4160a63cf23829193e79873ed721297e3454eb15d66dbb3ae",
+       "git_commit": "96a4abc13af4173ee7055ac93567a41add18f771",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": true,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "two_stage",
+       "predictor": "mlp"
+      },
+      "agent_cfg": {
+       "state_dim": 22,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 4
+      },
+      "normalizer_sha256": "4da9d2c079ac2ed16ac9ef2b5febdda117f868993034c6fd370be80dbf5b7279",
+      "final_round": 19,
+      "predictor": {
+       "path": "results/phase4/m1/predictor/mlp_distill_s0.pt",
+       "sha256": "98b55e8d84d6eb4363e1f1fe6f20a3d41532d72088de0c01543155e3a50f7d28",
+       "git_commit": "e352b5dedd432898974196f0763d873a5a716e90",
+       "tracked": true
+      }
+     }
+    ]
+   }
+  },
+  "dqn_nopred": {
+   "family": "learned",
+   "harness": "phase3",
+   "runs": {
+    "ltm": [
+     {
+      "training_seed": 0,
+      "agent": {
+       "path": "results/phase3/m3/ltm/dqn_nopred/seed0/final.pt",
+       "sha256": "8c652f7691517e28529b58721c167760ce514e8709d79f63801cc16526fb6dc7",
+       "git_commit": "dad01c13a0138dce2a52c49bb81e8304b7099365",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": false,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "dqn_nopred"
+      },
+      "agent_cfg": {
+       "state_dim": 17,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 0
+      },
+      "normalizer_sha256": "031a35e8b41e346a01e0fa0825f3b85239d19ce6c41810c7e1814792c8397a38",
+      "final_round": 19
+     },
+     {
+      "training_seed": 1,
+      "agent": {
+       "path": "results/phase3/m3/ltm/dqn_nopred/seed1/final.pt",
+       "sha256": "ab64173600ba01d751b0c0a40307ba8533654414fde457563970e3ac8c5332d1",
+       "git_commit": "dad01c13a0138dce2a52c49bb81e8304b7099365",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": false,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "dqn_nopred"
+      },
+      "agent_cfg": {
+       "state_dim": 17,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 1
+      },
+      "normalizer_sha256": "031a35e8b41e346a01e0fa0825f3b85239d19ce6c41810c7e1814792c8397a38",
+      "final_round": 19
+     },
+     {
+      "training_seed": 2,
+      "agent": {
+       "path": "results/phase3/m3/ltm/dqn_nopred/seed2/final.pt",
+       "sha256": "d3118d3a6d562921b00c2d678469dd27a3a473bd7716404570eead637958fc22",
+       "git_commit": "dad01c13a0138dce2a52c49bb81e8304b7099365",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": false,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "dqn_nopred"
+      },
+      "agent_cfg": {
+       "state_dim": 17,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 2
+      },
+      "normalizer_sha256": "031a35e8b41e346a01e0fa0825f3b85239d19ce6c41810c7e1814792c8397a38",
+      "final_round": 19
+     },
+     {
+      "training_seed": 3,
+      "agent": {
+       "path": "results/phase3/m3/ltm/dqn_nopred/seed3/final.pt",
+       "sha256": "6e0ef56295a151b89a8d590286c8d5a69e00d1e792daa9f6e6056afb61d515e5",
+       "git_commit": "dad01c13a0138dce2a52c49bb81e8304b7099365",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": false,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "dqn_nopred"
+      },
+      "agent_cfg": {
+       "state_dim": 17,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 3
+      },
+      "normalizer_sha256": "031a35e8b41e346a01e0fa0825f3b85239d19ce6c41810c7e1814792c8397a38",
+      "final_round": 19
+     },
+     {
+      "training_seed": 4,
+      "agent": {
+       "path": "results/phase3/m3/ltm/dqn_nopred/seed4/final.pt",
+       "sha256": "0d775cd65b4444bfde6bed9eeafe42c005e2df2b8a4ec2a8b4901a2fb0f9a63c",
+       "git_commit": "dad01c13a0138dce2a52c49bb81e8304b7099365",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": false,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "dqn_nopred"
+      },
+      "agent_cfg": {
+       "state_dim": 17,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 4
+      },
+      "normalizer_sha256": "031a35e8b41e346a01e0fa0825f3b85239d19ce6c41810c7e1814792c8397a38",
+      "final_round": 19
+     }
+    ],
+    "cho": [
+     {
+      "training_seed": 0,
+      "agent": {
+       "path": "results/phase3/m3/cho/dqn_nopred/seed0/final.pt",
+       "sha256": "0bfa9112ac34607de87a31f4bc33918a69de05acca3db70cefb728cc83421fae",
+       "git_commit": "dad01c13a0138dce2a52c49bb81e8304b7099365",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": false,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "dqn_nopred"
+      },
+      "agent_cfg": {
+       "state_dim": 18,
+       "n_actions": 60,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 0
+      },
+      "normalizer_sha256": "8fd3fe46725ef23f2a85ff04fcdbe8a2b1943ce65cadccfa8b8cabb8a4c344de",
+      "final_round": 19
+     },
+     {
+      "training_seed": 1,
+      "agent": {
+       "path": "results/phase3/m3/cho/dqn_nopred/seed1/final.pt",
+       "sha256": "fdeb2c7bb57547594089b013f4cf783b7a9ab894f618892cc7d5619c548dd4d8",
+       "git_commit": "dad01c13a0138dce2a52c49bb81e8304b7099365",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": false,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "dqn_nopred"
+      },
+      "agent_cfg": {
+       "state_dim": 18,
+       "n_actions": 60,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 1
+      },
+      "normalizer_sha256": "8fd3fe46725ef23f2a85ff04fcdbe8a2b1943ce65cadccfa8b8cabb8a4c344de",
+      "final_round": 19
+     },
+     {
+      "training_seed": 2,
+      "agent": {
+       "path": "results/phase3/m3/cho/dqn_nopred/seed2/final.pt",
+       "sha256": "ae0d24583c4513f4876614622d02d212712d07e8bead867c6b0ba3de36bd4b5c",
+       "git_commit": "dad01c13a0138dce2a52c49bb81e8304b7099365",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": false,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "dqn_nopred"
+      },
+      "agent_cfg": {
+       "state_dim": 18,
+       "n_actions": 60,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 2
+      },
+      "normalizer_sha256": "8fd3fe46725ef23f2a85ff04fcdbe8a2b1943ce65cadccfa8b8cabb8a4c344de",
+      "final_round": 19
+     },
+     {
+      "training_seed": 3,
+      "agent": {
+       "path": "results/phase3/m3/cho/dqn_nopred/seed3/final.pt",
+       "sha256": "84b58532bcc15bb6c9d1cd47f3d236621f5432317f809cfabd2a4f78c13350fa",
+       "git_commit": "dad01c13a0138dce2a52c49bb81e8304b7099365",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": false,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "dqn_nopred"
+      },
+      "agent_cfg": {
+       "state_dim": 18,
+       "n_actions": 60,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 3
+      },
+      "normalizer_sha256": "8fd3fe46725ef23f2a85ff04fcdbe8a2b1943ce65cadccfa8b8cabb8a4c344de",
+      "final_round": 19
+     },
+     {
+      "training_seed": 4,
+      "agent": {
+       "path": "results/phase3/m3/cho/dqn_nopred/seed4/final.pt",
+       "sha256": "96796fe28a461a62adeb648d6f3f4efc543eb842f8b49a71be0d5794ca6cf2ee",
+       "git_commit": "dad01c13a0138dce2a52c49bb81e8304b7099365",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": false,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "dqn_nopred"
+      },
+      "agent_cfg": {
+       "state_dim": 18,
+       "n_actions": 60,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 4
+      },
+      "normalizer_sha256": "8fd3fe46725ef23f2a85ff04fcdbe8a2b1943ce65cadccfa8b8cabb8a4c344de",
+      "final_round": 19
+     }
+    ],
+    "a3": [
+     {
+      "training_seed": 0,
+      "agent": {
+       "path": "results/phase3/m3/a3/dqn_nopred/seed0/final.pt",
+       "sha256": "424a206d8bd3c4c99103a6533eaede2e490f14f2c70e7be2950b891766725fab",
+       "git_commit": "dad01c13a0138dce2a52c49bb81e8304b7099365",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": false,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "dqn_nopred"
+      },
+      "agent_cfg": {
+       "state_dim": 17,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 0
+      },
+      "normalizer_sha256": "59d154c1d403d26d27fd17962dd791b75f0d90534f2b963a85128ed8db421458",
+      "final_round": 19
+     },
+     {
+      "training_seed": 1,
+      "agent": {
+       "path": "results/phase3/m3/a3/dqn_nopred/seed1/final.pt",
+       "sha256": "c27ff87da4b0d08f7ee9feff1d8be3e3bc88aaa512c004099f5a1aa2161dc9d4",
+       "git_commit": "dad01c13a0138dce2a52c49bb81e8304b7099365",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": false,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "dqn_nopred"
+      },
+      "agent_cfg": {
+       "state_dim": 17,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 1
+      },
+      "normalizer_sha256": "59d154c1d403d26d27fd17962dd791b75f0d90534f2b963a85128ed8db421458",
+      "final_round": 19
+     },
+     {
+      "training_seed": 2,
+      "agent": {
+       "path": "results/phase3/m3/a3/dqn_nopred/seed2/final.pt",
+       "sha256": "38ab0b8a05ad7c62143d919fdb31f9ee8a96968a455cf0f83d7c8bd280e82d37",
+       "git_commit": "dad01c13a0138dce2a52c49bb81e8304b7099365",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": false,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "dqn_nopred"
+      },
+      "agent_cfg": {
+       "state_dim": 17,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 2
+      },
+      "normalizer_sha256": "59d154c1d403d26d27fd17962dd791b75f0d90534f2b963a85128ed8db421458",
+      "final_round": 19
+     },
+     {
+      "training_seed": 3,
+      "agent": {
+       "path": "results/phase3/m3/a3/dqn_nopred/seed3/final.pt",
+       "sha256": "28d7e18181e9eb2092f2731d4dac5e21fbb5da2ad9417b98d381edd16aedf4ec",
+       "git_commit": "dad01c13a0138dce2a52c49bb81e8304b7099365",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": false,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "dqn_nopred"
+      },
+      "agent_cfg": {
+       "state_dim": 17,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 3
+      },
+      "normalizer_sha256": "59d154c1d403d26d27fd17962dd791b75f0d90534f2b963a85128ed8db421458",
+      "final_round": 19
+     },
+     {
+      "training_seed": 4,
+      "agent": {
+       "path": "results/phase3/m3/a3/dqn_nopred/seed4/final.pt",
+       "sha256": "c547992c7b840c52099f54bf70e4b62e3eb5cc833a515e8a704b48976474056b",
+       "git_commit": "dad01c13a0138dce2a52c49bb81e8304b7099365",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "lr": 0.0001,
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "main",
+       "actions": "main",
+       "use_predictor": false,
+       "double": true,
+       "dueling": true,
+       "hidden": [
+        128,
+        128
+       ],
+       "name": "dqn_nopred"
+      },
+      "agent_cfg": {
+       "state_dim": 17,
+       "n_actions": 15,
+       "hidden": [
+        128,
+        128
+       ],
+       "gamma": 0.9,
+       "lr": 0.0001,
+       "double": true,
+       "dueling": true,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 4
+      },
+      "normalizer_sha256": "59d154c1d403d26d27fd17962dd791b75f0d90534f2b963a85128ed8db421458",
+      "final_round": 19
+     }
+    ]
+   }
+  },
+  "base_paper_fix": {
+   "family": "learned",
+   "harness": "phase3",
+   "runs": {
+    "a3": [
+     {
+      "training_seed": 0,
+      "agent": {
+       "path": "results/phase3/m3/a3/base_paper_fix/seed0/final.pt",
+       "sha256": "ec5ea0a658709fee2938c07e5abc3c2ebd56e2189486b59b93d6743e07cde61f",
+       "git_commit": "dad01c13a0138dce2a52c49bb81e8304b7099365",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "mechs": [
+        "a3"
+       ],
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "base_paper",
+       "actions": "base_paper",
+       "use_predictor": true,
+       "double": false,
+       "dueling": false,
+       "hidden": [
+        64
+       ],
+       "name": "base_paper_fix"
+      },
+      "agent_cfg": {
+       "state_dim": 12,
+       "n_actions": 102,
+       "hidden": [
+        64
+       ],
+       "gamma": 0.9,
+       "lr": 0.001,
+       "double": false,
+       "dueling": false,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 0
+      },
+      "normalizer_sha256": "17f811385a58ca34410c1eed7667aefcdd75b484a22469f4c0f54f1b5680b797",
+      "final_round": 19
+     },
+     {
+      "training_seed": 1,
+      "agent": {
+       "path": "results/phase3/m3/a3/base_paper_fix/seed1/final.pt",
+       "sha256": "a31ac0915a3e3574f3247634a5f4074be5e6d5cf40ef70755428ede3b78985f1",
+       "git_commit": "dad01c13a0138dce2a52c49bb81e8304b7099365",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "mechs": [
+        "a3"
+       ],
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "base_paper",
+       "actions": "base_paper",
+       "use_predictor": true,
+       "double": false,
+       "dueling": false,
+       "hidden": [
+        64
+       ],
+       "name": "base_paper_fix"
+      },
+      "agent_cfg": {
+       "state_dim": 12,
+       "n_actions": 102,
+       "hidden": [
+        64
+       ],
+       "gamma": 0.9,
+       "lr": 0.001,
+       "double": false,
+       "dueling": false,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 1
+      },
+      "normalizer_sha256": "17f811385a58ca34410c1eed7667aefcdd75b484a22469f4c0f54f1b5680b797",
+      "final_round": 19
+     },
+     {
+      "training_seed": 2,
+      "agent": {
+       "path": "results/phase3/m3/a3/base_paper_fix/seed2/final.pt",
+       "sha256": "05cce8accc71cd27aa1271bbbd0d4a6eff484c447e1dc5faa6c565b85dd8c249",
+       "git_commit": "dad01c13a0138dce2a52c49bb81e8304b7099365",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "mechs": [
+        "a3"
+       ],
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "base_paper",
+       "actions": "base_paper",
+       "use_predictor": true,
+       "double": false,
+       "dueling": false,
+       "hidden": [
+        64
+       ],
+       "name": "base_paper_fix"
+      },
+      "agent_cfg": {
+       "state_dim": 12,
+       "n_actions": 102,
+       "hidden": [
+        64
+       ],
+       "gamma": 0.9,
+       "lr": 0.001,
+       "double": false,
+       "dueling": false,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 2
+      },
+      "normalizer_sha256": "17f811385a58ca34410c1eed7667aefcdd75b484a22469f4c0f54f1b5680b797",
+      "final_round": 19
+     },
+     {
+      "training_seed": 3,
+      "agent": {
+       "path": "results/phase3/m3/a3/base_paper_fix/seed3/final.pt",
+       "sha256": "729dd9e3c5eeae90aa7551787185f095e184c5ad09109467cbaf6ae2808395fc",
+       "git_commit": "dad01c13a0138dce2a52c49bb81e8304b7099365",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "mechs": [
+        "a3"
+       ],
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "base_paper",
+       "actions": "base_paper",
+       "use_predictor": true,
+       "double": false,
+       "dueling": false,
+       "hidden": [
+        64
+       ],
+       "name": "base_paper_fix"
+      },
+      "agent_cfg": {
+       "state_dim": 12,
+       "n_actions": 102,
+       "hidden": [
+        64
+       ],
+       "gamma": 0.9,
+       "lr": 0.001,
+       "double": false,
+       "dueling": false,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 3
+      },
+      "normalizer_sha256": "17f811385a58ca34410c1eed7667aefcdd75b484a22469f4c0f54f1b5680b797",
+      "final_round": 19
+     },
+     {
+      "training_seed": 4,
+      "agent": {
+       "path": "results/phase3/m3/a3/base_paper_fix/seed4/final.pt",
+       "sha256": "fab1bb29cd8f128a004cb84e90b9e530537736f180f324087394f5f1ff626f78",
+       "git_commit": "dad01c13a0138dce2a52c49bb81e8304b7099365",
+       "tracked": true
+      },
+      "acfg": {
+       "algo": "dqn",
+       "mechs": [
+        "a3"
+       ],
+       "rounds": 20,
+       "huber_delta": 10.0,
+       "discount": "time",
+       "state": "base_paper",
+       "actions": "base_paper",
+       "use_predictor": true,
+       "double": false,
+       "dueling": false,
+       "hidden": [
+        64
+       ],
+       "name": "base_paper_fix"
+      },
+      "agent_cfg": {
+       "state_dim": 12,
+       "n_actions": 102,
+       "hidden": [
+        64
+       ],
+       "gamma": 0.9,
+       "lr": 0.001,
+       "double": false,
+       "dueling": false,
+       "huber_delta": 10.0,
+       "grad_clip": 10.0,
+       "target_update_steps": 1000,
+       "seed": 4
+      },
+      "normalizer_sha256": "17f811385a58ca34410c1eed7667aefcdd75b484a22469f4c0f54f1b5680b797",
+      "final_round": 19
+     }
+    ]
+   }
+  },
+  "default": {
+   "family": "baseline",
+   "by_mech": {
+    "ltm": {
+     "kind": "fixed"
+    },
+    "cho": {
+     "kind": "fixed"
+    },
+    "a3": {
+     "kind": "fixed"
+    }
+   }
+  },
+  "oracle_static": {
+   "family": "baseline",
+   "by_mech": {
+    "ltm": {
+     "kind": "static",
+     "dev_choice": {
+      "path": "results/phase3/m2/ltm/static_grid_chosen.json",
+      "sha256": "828f1e96852ce4ee04fadcbd07481cbf0d8d585efed109652b4dba47413f0bfa",
+      "git_commit": "dad01c13a0138dce2a52c49bb81e8304b7099365",
+      "tracked": true,
+      "content": {
+       "v120_isd100": {
+        "ltm_offset_dB": 6.0,
+        "ltm_time_to_trigger_ms": 0.0
+       },
+       "v120_isd150": {
+        "ltm_offset_dB": 8.0,
+        "ltm_time_to_trigger_ms": 0.0
+       },
+       "v30_isd100": {
+        "ltm_offset_dB": 7.0,
+        "ltm_time_to_trigger_ms": 0.0
+       },
+       "v30_isd150": {
+        "ltm_offset_dB": 8.0,
+        "ltm_time_to_trigger_ms": 0.0
+       },
+       "v3_isd100": {
+        "ltm_offset_dB": 3.0,
+        "ltm_time_to_trigger_ms": 160.0
+       },
+       "v3_isd150": {
+        "ltm_offset_dB": 4.0,
+        "ltm_time_to_trigger_ms": 80.0
+       },
+       "v60_isd100": {
+        "ltm_offset_dB": 6.0,
+        "ltm_time_to_trigger_ms": 0.0
+       },
+       "v60_isd150": {
+        "ltm_offset_dB": 8.0,
+        "ltm_time_to_trigger_ms": 0.0
+       }
+      }
+     },
+     "per_scenario": "re-tuned on Phase 5 TUNING seeds for every evaluated scenario, with the Phase 3 procedure and search space (config/phase3.yaml baselines); dev_choice = the Phase 3 choice on the Phase 3 scenarios, kept for reference"
+    },
+    "cho": {
+     "kind": "static",
+     "dev_choice": {
+      "path": "results/phase3/m2/cho/static_grid_chosen.json",
+      "sha256": "4a6f560cf9555bdb3a68079a9965b2c28613b1197101ecd3b23d53d85086697f",
+      "git_commit": "dad01c13a0138dce2a52c49bb81e8304b7099365",
+      "tracked": true,
+      "content": {
+       "v120_isd100": {
+        "exec_offset_dB": 6.0,
+        "prep_offset_dB": -2.0,
+        "max_candidates": 4.0
+       },
+       "v120_isd150": {
+        "exec_offset_dB": 8.0,
+        "prep_offset_dB": -2.0,
+        "max_candidates": 4.0
+       },
+       "v30_isd100": {
+        "exec_offset_dB": 4.0,
+        "prep_offset_dB": -2.0,
+        "max_candidates": 4.0
+       },
+       "v30_isd150": {
+        "exec_offset_dB": 4.0,
+        "prep_offset_dB": -2.0,
+        "max_candidates": 4.0
+       },
+       "v3_isd100": {
+        "exec_offset_dB": 1.0,
+        "prep_offset_dB": -2.0,
+        "max_candidates": 4.0
+       },
+       "v3_isd150": {
+        "exec_offset_dB": 1.0,
+        "prep_offset_dB": 2.0,
+        "max_candidates": 2.0
+       },
+       "v60_isd100": {
+        "exec_offset_dB": 6.0,
+        "prep_offset_dB": -2.0,
+        "max_candidates": 4.0
+       },
+       "v60_isd150": {
+        "exec_offset_dB": 8.0,
+        "prep_offset_dB": -2.0,
+        "max_candidates": 4.0
+       }
+      }
+     },
+     "per_scenario": "re-tuned on Phase 5 TUNING seeds for every evaluated scenario, with the Phase 3 procedure and search space (config/phase3.yaml baselines); dev_choice = the Phase 3 choice on the Phase 3 scenarios, kept for reference"
+    },
+    "a3": {
+     "kind": "static",
+     "dev_choice": {
+      "path": "results/phase3/m2/a3/static_grid_chosen.json",
+      "sha256": "81455c4f1f3dd9639892e1ec449d1dd8dd0358cb90b984f44d08db662a007cd2",
+      "git_commit": "55eccb2e75da470d32d0bde35e427e8b8f5dddd7",
+      "tracked": true,
+      "content": {
+       "v120_isd100": {
+        "a3_offset_dB": 0.0,
+        "time_to_trigger_ms": 40.0
+       },
+       "v120_isd150": {
+        "a3_offset_dB": 4.0,
+        "time_to_trigger_ms": 40.0
+       },
+       "v30_isd100": {
+        "a3_offset_dB": 1.0,
+        "time_to_trigger_ms": 40.0
+       },
+       "v30_isd150": {
+        "a3_offset_dB": 0.0,
+        "time_to_trigger_ms": 40.0
+       },
+       "v3_isd100": {
+        "a3_offset_dB": 0.0,
+        "time_to_trigger_ms": 320.0
+       },
+       "v3_isd150": {
+        "a3_offset_dB": 1.0,
+        "time_to_trigger_ms": 320.0
+       },
+       "v60_isd100": {
+        "a3_offset_dB": 1.0,
+        "time_to_trigger_ms": 40.0
+       },
+       "v60_isd150": {
+        "a3_offset_dB": 2.0,
+        "time_to_trigger_ms": 40.0
+       }
+      }
+     },
+     "per_scenario": "re-tuned on Phase 5 TUNING seeds for every evaluated scenario, with the Phase 3 procedure and search space (config/phase3.yaml baselines); dev_choice = the Phase 3 choice on the Phase 3 scenarios, kept for reference"
+    }
+   }
+  },
+  "bayes_opt": {
+   "family": "baseline",
+   "by_mech": {
+    "ltm": {
+     "kind": "static",
+     "dev_choice": {
+      "path": "results/phase3/m2/ltm/bayes_opt_chosen.json",
+      "sha256": "1ec25269022069fbc015ebf01da4ee6acf114bb8d7ccc9ed2a3ae5762c49f9a6",
+      "git_commit": "dad01c13a0138dce2a52c49bb81e8304b7099365",
+      "tracked": true,
+      "content": {
+       "v3_isd150": {
+        "ltm_offset_dB": 0.0,
+        "ltm_time_to_trigger_ms": 480.0
+       },
+       "v30_isd150": {
+        "ltm_offset_dB": 8.0,
+        "ltm_time_to_trigger_ms": 0.0
+       },
+       "v60_isd150": {
+        "ltm_offset_dB": 8.0,
+        "ltm_time_to_trigger_ms": 0.0
+       },
+       "v120_isd150": {
+        "ltm_offset_dB": 8.0,
+        "ltm_time_to_trigger_ms": 0.0
+       },
+       "v3_isd100": {
+        "ltm_offset_dB": 3.0,
+        "ltm_time_to_trigger_ms": 120.0
+       },
+       "v30_isd100": {
+        "ltm_offset_dB": 7.0,
+        "ltm_time_to_trigger_ms": 0.0
+       },
+       "v60_isd100": {
+        "ltm_offset_dB": 7.0,
+        "ltm_time_to_trigger_ms": 0.0
+       },
+       "v120_isd100": {
+        "ltm_offset_dB": 6.0,
+        "ltm_time_to_trigger_ms": 0.0
+       }
+      }
+     },
+     "per_scenario": "re-tuned on Phase 5 TUNING seeds for every evaluated scenario, with the Phase 3 procedure and search space (config/phase3.yaml baselines); dev_choice = the Phase 3 choice on the Phase 3 scenarios, kept for reference"
+    },
+    "cho": {
+     "kind": "static",
+     "dev_choice": {
+      "path": "results/phase3/m2/cho/bayes_opt_chosen.json",
+      "sha256": "10893a083ab2f0faa3d6a6fa8b47892dd96ee384e2b048e6cb1605dd3404e874",
+      "git_commit": "dad01c13a0138dce2a52c49bb81e8304b7099365",
+      "tracked": true,
+      "content": {
+       "v3_isd150": {
+        "exec_offset_dB": 0.5,
+        "prep_offset_dB": 0.0,
+        "max_candidates": 3.0
+       },
+       "v30_isd150": {
+        "exec_offset_dB": 4.5,
+        "prep_offset_dB": -4.0,
+        "max_candidates": 4.0
+       },
+       "v60_isd150": {
+        "exec_offset_dB": 6.0,
+        "prep_offset_dB": -4.0,
+        "max_candidates": 4.0
+       },
+       "v120_isd150": {
+        "exec_offset_dB": 8.0,
+        "prep_offset_dB": -4.0,
+        "max_candidates": 4.0
+       },
+       "v3_isd100": {
+        "exec_offset_dB": 1.0,
+        "prep_offset_dB": 1.0,
+        "max_candidates": 4.0
+       },
+       "v30_isd100": {
+        "exec_offset_dB": 3.0,
+        "prep_offset_dB": -4.0,
+        "max_candidates": 4.0
+       },
+       "v60_isd100": {
+        "exec_offset_dB": 5.0,
+        "prep_offset_dB": -4.0,
+        "max_candidates": 4.0
+       },
+       "v120_isd100": {
+        "exec_offset_dB": 5.5,
+        "prep_offset_dB": -4.0,
+        "max_candidates": 4.0
+       }
+      }
+     },
+     "per_scenario": "re-tuned on Phase 5 TUNING seeds for every evaluated scenario, with the Phase 3 procedure and search space (config/phase3.yaml baselines); dev_choice = the Phase 3 choice on the Phase 3 scenarios, kept for reference"
+    },
+    "a3": {
+     "kind": "static",
+     "dev_choice": {
+      "path": "results/phase3/m2/a3/bayes_opt_chosen.json",
+      "sha256": "7fc9022af16557846c02200860a2ccbd579041ff33cf2badee73dcd9db63312d",
+      "git_commit": "55eccb2e75da470d32d0bde35e427e8b8f5dddd7",
+      "tracked": true,
+      "content": {
+       "v3_isd150": {
+        "a3_offset_dB": 1.5,
+        "time_to_trigger_ms": 128.0
+       },
+       "v30_isd150": {
+        "a3_offset_dB": 0.0,
+        "time_to_trigger_ms": 40.0
+       },
+       "v60_isd150": {
+        "a3_offset_dB": 2.5,
+        "time_to_trigger_ms": 40.0
+       },
+       "v120_isd150": {
+        "a3_offset_dB": 4.5,
+        "time_to_trigger_ms": 40.0
+       },
+       "v3_isd100": {
+        "a3_offset_dB": 1.0,
+        "time_to_trigger_ms": 160.0
+       },
+       "v30_isd100": {
+        "a3_offset_dB": 1.0,
+        "time_to_trigger_ms": 40.0
+       },
+       "v60_isd100": {
+        "a3_offset_dB": 1.0,
+        "time_to_trigger_ms": 40.0
+       },
+       "v120_isd100": {
+        "a3_offset_dB": 0.5,
+        "time_to_trigger_ms": 40.0
+       }
+      }
+     },
+     "per_scenario": "re-tuned on Phase 5 TUNING seeds for every evaluated scenario, with the Phase 3 procedure and search space (config/phase3.yaml baselines); dev_choice = the Phase 3 choice on the Phase 3 scenarios, kept for reference"
+    }
+   }
+  },
+  "mro": {
+   "family": "baseline",
+   "by_mech": {
+    "ltm": {
+     "kind": "mro",
+     "settings": {
+      "path": "results/phase3/m2/ltm/mro_chosen.json",
+      "sha256": "8d9f1eaac48f6ff177ef19f272e88e97e6e84cd96a4554c68c05cfcf4d25a0f4",
+      "git_commit": "dad01c13a0138dce2a52c49bb81e8304b7099365",
+      "tracked": true,
+      "content": {
+       "period_s": 5.0,
+       "offset_step_dB": 0.5,
+       "ttt_steps": 0
+      }
+     }
+    },
+    "cho": {
+     "kind": "mro",
+     "settings": {
+      "path": "results/phase3/m2/cho/mro_chosen.json",
+      "sha256": "8d9f1eaac48f6ff177ef19f272e88e97e6e84cd96a4554c68c05cfcf4d25a0f4",
+      "git_commit": "dad01c13a0138dce2a52c49bb81e8304b7099365",
+      "tracked": true,
+      "content": {
+       "period_s": 5.0,
+       "offset_step_dB": 0.5,
+       "ttt_steps": 0
+      }
+     }
+    },
+    "a3": {
+     "kind": "mro",
+     "settings": {
+      "path": "results/phase3/m2/a3/mro_chosen.json",
+      "sha256": "bf6feee2c65b573f87460a036c435b046a1a23110e115dc363b8b1d49b6818d6",
+      "git_commit": "55eccb2e75da470d32d0bde35e427e8b8f5dddd7",
+      "tracked": true,
+      "content": {
+       "period_s": 1.0,
+       "offset_step_dB": 0.5,
+       "ttt_steps": 1
+      }
+     }
+    }
+   }
+  },
+  "predictor_rule": {
+   "family": "baseline",
+   "by_mech": {
+    "ltm": {
+     "kind": "predictor_rule",
+     "settings": {
+      "path": "results/phase3/m2/ltm/prule_chosen.json",
+      "sha256": "5b7feb69a0a1b5c91d8c861ab76dc9aba59331f5d0c408c0a71f3dc3801bb8de",
+      "git_commit": "dad01c13a0138dce2a52c49bb81e8304b7099365",
+      "tracked": true,
+      "content": {
+       "offset_step_dB": 1.0,
+       "ttt_steps": 0
+      }
+     }
+    },
+    "cho": {
+     "kind": "predictor_rule",
+     "settings": {
+      "path": "results/phase3/m2/cho/prule_chosen.json",
+      "sha256": "90061d732513e8220b7e49e83d0cd35ed88ba8a3d00ba1b2cfec13259e9c1c9e",
+      "git_commit": "dad01c13a0138dce2a52c49bb81e8304b7099365",
+      "tracked": true,
+      "content": {
+       "offset_step_dB": 2.0,
+       "ttt_steps": 0
+      }
+     }
+    },
+    "a3": {
+     "kind": "predictor_rule",
+     "settings": {
+      "path": "results/phase3/m2/a3/prule_chosen.json",
+      "sha256": "d79b70fa071091383dfd1a4da6564dde5439f2feabfcdd3f93bda16f5ccca5dd",
+      "git_commit": "55eccb2e75da470d32d0bde35e427e8b8f5dddd7",
+      "tracked": true,
+      "content": {
+       "offset_step_dB": 1.0,
+       "ttt_steps": 1
+      }
+     }
+    }
+   }
+  },
+  "huang": {
+   "family": "baseline",
+   "by_mech": {
+    "cho": {
+     "kind": "huang",
+     "settings": {
+      "path": "results/phase3/m2/cho/huang_chosen.json",
+      "sha256": "d553d47cf4cc1c38284c90f490db9eaac44a0ae5f4f622fb524ff221ba65ed88",
+      "git_commit": "dad01c13a0138dce2a52c49bb81e8304b7099365",
+      "tracked": true,
+      "content": {
+       "threshold": 0.7,
+       "step_dB": 2.0
+      }
+     }
+    }
+   }
+  }
+ },
+ "matrix": {
+  "scenarios": [
+   {
+    "index": 0,
+    "name": "v3_isd100_load0.5_rwp",
+    "speed_kmh": 3.0,
+    "speed": 3.0,
+    "isd_m": 100.0,
+    "cell_load": 0.5,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.5
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 1,
+    "name": "v30_isd100_load0.5_rwp",
+    "speed_kmh": 30.0,
+    "speed": 30.0,
+    "isd_m": 100.0,
+    "cell_load": 0.5,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.5
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 2,
+    "name": "v60_isd100_load0.5_rwp",
+    "speed_kmh": 60.0,
+    "speed": 60.0,
+    "isd_m": 100.0,
+    "cell_load": 0.5,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.5
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 3,
+    "name": "v120_isd100_load0.5_rwp",
+    "speed_kmh": 120.0,
+    "speed": 120.0,
+    "isd_m": 100.0,
+    "cell_load": 0.5,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.5
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 4,
+    "name": "mixed_isd100_load0.5_rwp",
+    "speed_kmh": null,
+    "speed": "mixed",
+    "isd_m": 100.0,
+    "cell_load": 0.5,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.5
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 5,
+    "name": "v3_isd150_load0.5_rwp",
+    "speed_kmh": 3.0,
+    "speed": 3.0,
+    "isd_m": 150.0,
+    "cell_load": 0.5,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.5
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 6,
+    "name": "v30_isd150_load0.5_rwp",
+    "speed_kmh": 30.0,
+    "speed": 30.0,
+    "isd_m": 150.0,
+    "cell_load": 0.5,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.5
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 7,
+    "name": "v60_isd150_load0.5_rwp",
+    "speed_kmh": 60.0,
+    "speed": 60.0,
+    "isd_m": 150.0,
+    "cell_load": 0.5,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.5
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 8,
+    "name": "v120_isd150_load0.5_rwp",
+    "speed_kmh": 120.0,
+    "speed": 120.0,
+    "isd_m": 150.0,
+    "cell_load": 0.5,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.5
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 9,
+    "name": "mixed_isd150_load0.5_rwp",
+    "speed_kmh": null,
+    "speed": "mixed",
+    "isd_m": 150.0,
+    "cell_load": 0.5,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.5
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 10,
+    "name": "v3_isd200_load0.5_rwp",
+    "speed_kmh": 3.0,
+    "speed": 3.0,
+    "isd_m": 200.0,
+    "cell_load": 0.5,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.5
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 11,
+    "name": "v30_isd200_load0.5_rwp",
+    "speed_kmh": 30.0,
+    "speed": 30.0,
+    "isd_m": 200.0,
+    "cell_load": 0.5,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.5
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 12,
+    "name": "v60_isd200_load0.5_rwp",
+    "speed_kmh": 60.0,
+    "speed": 60.0,
+    "isd_m": 200.0,
+    "cell_load": 0.5,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.5
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 13,
+    "name": "v120_isd200_load0.5_rwp",
+    "speed_kmh": 120.0,
+    "speed": 120.0,
+    "isd_m": 200.0,
+    "cell_load": 0.5,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.5
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 14,
+    "name": "mixed_isd200_load0.5_rwp",
+    "speed_kmh": null,
+    "speed": "mixed",
+    "isd_m": 200.0,
+    "cell_load": 0.5,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.5
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 15,
+    "name": "v3_isd100_load0.75_rwp",
+    "speed_kmh": 3.0,
+    "speed": 3.0,
+    "isd_m": 100.0,
+    "cell_load": 0.75,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.75
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 16,
+    "name": "v30_isd100_load0.75_rwp",
+    "speed_kmh": 30.0,
+    "speed": 30.0,
+    "isd_m": 100.0,
+    "cell_load": 0.75,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.75
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 17,
+    "name": "v60_isd100_load0.75_rwp",
+    "speed_kmh": 60.0,
+    "speed": 60.0,
+    "isd_m": 100.0,
+    "cell_load": 0.75,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.75
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 18,
+    "name": "v120_isd100_load0.75_rwp",
+    "speed_kmh": 120.0,
+    "speed": 120.0,
+    "isd_m": 100.0,
+    "cell_load": 0.75,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.75
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 19,
+    "name": "mixed_isd100_load0.75_rwp",
+    "speed_kmh": null,
+    "speed": "mixed",
+    "isd_m": 100.0,
+    "cell_load": 0.75,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.75
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 20,
+    "name": "v3_isd150_load0.75_rwp",
+    "speed_kmh": 3.0,
+    "speed": 3.0,
+    "isd_m": 150.0,
+    "cell_load": 0.75,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.75
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 21,
+    "name": "v30_isd150_load0.75_rwp",
+    "speed_kmh": 30.0,
+    "speed": 30.0,
+    "isd_m": 150.0,
+    "cell_load": 0.75,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.75
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 22,
+    "name": "v60_isd150_load0.75_rwp",
+    "speed_kmh": 60.0,
+    "speed": 60.0,
+    "isd_m": 150.0,
+    "cell_load": 0.75,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.75
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 23,
+    "name": "v120_isd150_load0.75_rwp",
+    "speed_kmh": 120.0,
+    "speed": 120.0,
+    "isd_m": 150.0,
+    "cell_load": 0.75,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.75
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 24,
+    "name": "mixed_isd150_load0.75_rwp",
+    "speed_kmh": null,
+    "speed": "mixed",
+    "isd_m": 150.0,
+    "cell_load": 0.75,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.75
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 25,
+    "name": "v3_isd200_load0.75_rwp",
+    "speed_kmh": 3.0,
+    "speed": 3.0,
+    "isd_m": 200.0,
+    "cell_load": 0.75,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.75
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 26,
+    "name": "v30_isd200_load0.75_rwp",
+    "speed_kmh": 30.0,
+    "speed": 30.0,
+    "isd_m": 200.0,
+    "cell_load": 0.75,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.75
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 27,
+    "name": "v60_isd200_load0.75_rwp",
+    "speed_kmh": 60.0,
+    "speed": 60.0,
+    "isd_m": 200.0,
+    "cell_load": 0.75,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.75
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 28,
+    "name": "v120_isd200_load0.75_rwp",
+    "speed_kmh": 120.0,
+    "speed": 120.0,
+    "isd_m": 200.0,
+    "cell_load": 0.75,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.75
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 29,
+    "name": "mixed_isd200_load0.75_rwp",
+    "speed_kmh": null,
+    "speed": "mixed",
+    "isd_m": 200.0,
+    "cell_load": 0.75,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.75
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 30,
+    "name": "v3_isd100_load1_rwp",
+    "speed_kmh": 3.0,
+    "speed": 3.0,
+    "isd_m": 100.0,
+    "cell_load": 1.0,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 1.0
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 31,
+    "name": "v30_isd100_load1_rwp",
+    "speed_kmh": 30.0,
+    "speed": 30.0,
+    "isd_m": 100.0,
+    "cell_load": 1.0,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 1.0
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 32,
+    "name": "v60_isd100_load1_rwp",
+    "speed_kmh": 60.0,
+    "speed": 60.0,
+    "isd_m": 100.0,
+    "cell_load": 1.0,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 1.0
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 33,
+    "name": "v120_isd100_load1_rwp",
+    "speed_kmh": 120.0,
+    "speed": 120.0,
+    "isd_m": 100.0,
+    "cell_load": 1.0,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 1.0
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 34,
+    "name": "mixed_isd100_load1_rwp",
+    "speed_kmh": null,
+    "speed": "mixed",
+    "isd_m": 100.0,
+    "cell_load": 1.0,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 1.0
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 35,
+    "name": "v3_isd150_load1_rwp",
+    "speed_kmh": 3.0,
+    "speed": 3.0,
+    "isd_m": 150.0,
+    "cell_load": 1.0,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 1.0
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 36,
+    "name": "v30_isd150_load1_rwp",
+    "speed_kmh": 30.0,
+    "speed": 30.0,
+    "isd_m": 150.0,
+    "cell_load": 1.0,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 1.0
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 37,
+    "name": "v60_isd150_load1_rwp",
+    "speed_kmh": 60.0,
+    "speed": 60.0,
+    "isd_m": 150.0,
+    "cell_load": 1.0,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 1.0
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 38,
+    "name": "v120_isd150_load1_rwp",
+    "speed_kmh": 120.0,
+    "speed": 120.0,
+    "isd_m": 150.0,
+    "cell_load": 1.0,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 1.0
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 39,
+    "name": "mixed_isd150_load1_rwp",
+    "speed_kmh": null,
+    "speed": "mixed",
+    "isd_m": 150.0,
+    "cell_load": 1.0,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 1.0
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 40,
+    "name": "v3_isd200_load1_rwp",
+    "speed_kmh": 3.0,
+    "speed": 3.0,
+    "isd_m": 200.0,
+    "cell_load": 1.0,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 1.0
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 41,
+    "name": "v30_isd200_load1_rwp",
+    "speed_kmh": 30.0,
+    "speed": 30.0,
+    "isd_m": 200.0,
+    "cell_load": 1.0,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 1.0
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 42,
+    "name": "v60_isd200_load1_rwp",
+    "speed_kmh": 60.0,
+    "speed": 60.0,
+    "isd_m": 200.0,
+    "cell_load": 1.0,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 1.0
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 43,
+    "name": "v120_isd200_load1_rwp",
+    "speed_kmh": 120.0,
+    "speed": 120.0,
+    "isd_m": 200.0,
+    "cell_load": 1.0,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 1.0
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 44,
+    "name": "mixed_isd200_load1_rwp",
+    "speed_kmh": null,
+    "speed": "mixed",
+    "isd_m": 200.0,
+    "cell_load": 1.0,
+    "mobility": "random_waypoint",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 1.0
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 1.0,
+       "manhattan": 0.0
+      }
+     }
+    }
+   },
+   {
+    "index": 45,
+    "name": "v3_isd100_load0.5_manh",
+    "speed_kmh": 3.0,
+    "speed": 3.0,
+    "isd_m": 100.0,
+    "cell_load": 0.5,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.5
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 46,
+    "name": "v30_isd100_load0.5_manh",
+    "speed_kmh": 30.0,
+    "speed": 30.0,
+    "isd_m": 100.0,
+    "cell_load": 0.5,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.5
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 47,
+    "name": "v60_isd100_load0.5_manh",
+    "speed_kmh": 60.0,
+    "speed": 60.0,
+    "isd_m": 100.0,
+    "cell_load": 0.5,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.5
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 48,
+    "name": "v120_isd100_load0.5_manh",
+    "speed_kmh": 120.0,
+    "speed": 120.0,
+    "isd_m": 100.0,
+    "cell_load": 0.5,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.5
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 49,
+    "name": "mixed_isd100_load0.5_manh",
+    "speed_kmh": null,
+    "speed": "mixed",
+    "isd_m": 100.0,
+    "cell_load": 0.5,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.5
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 50,
+    "name": "v3_isd150_load0.5_manh",
+    "speed_kmh": 3.0,
+    "speed": 3.0,
+    "isd_m": 150.0,
+    "cell_load": 0.5,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.5
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 51,
+    "name": "v30_isd150_load0.5_manh",
+    "speed_kmh": 30.0,
+    "speed": 30.0,
+    "isd_m": 150.0,
+    "cell_load": 0.5,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.5
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 52,
+    "name": "v60_isd150_load0.5_manh",
+    "speed_kmh": 60.0,
+    "speed": 60.0,
+    "isd_m": 150.0,
+    "cell_load": 0.5,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.5
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 53,
+    "name": "v120_isd150_load0.5_manh",
+    "speed_kmh": 120.0,
+    "speed": 120.0,
+    "isd_m": 150.0,
+    "cell_load": 0.5,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.5
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 54,
+    "name": "mixed_isd150_load0.5_manh",
+    "speed_kmh": null,
+    "speed": "mixed",
+    "isd_m": 150.0,
+    "cell_load": 0.5,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.5
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 55,
+    "name": "v3_isd200_load0.5_manh",
+    "speed_kmh": 3.0,
+    "speed": 3.0,
+    "isd_m": 200.0,
+    "cell_load": 0.5,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.5
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 56,
+    "name": "v30_isd200_load0.5_manh",
+    "speed_kmh": 30.0,
+    "speed": 30.0,
+    "isd_m": 200.0,
+    "cell_load": 0.5,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.5
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 57,
+    "name": "v60_isd200_load0.5_manh",
+    "speed_kmh": 60.0,
+    "speed": 60.0,
+    "isd_m": 200.0,
+    "cell_load": 0.5,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.5
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 58,
+    "name": "v120_isd200_load0.5_manh",
+    "speed_kmh": 120.0,
+    "speed": 120.0,
+    "isd_m": 200.0,
+    "cell_load": 0.5,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.5
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 59,
+    "name": "mixed_isd200_load0.5_manh",
+    "speed_kmh": null,
+    "speed": "mixed",
+    "isd_m": 200.0,
+    "cell_load": 0.5,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.5
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 60,
+    "name": "v3_isd100_load0.75_manh",
+    "speed_kmh": 3.0,
+    "speed": 3.0,
+    "isd_m": 100.0,
+    "cell_load": 0.75,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.75
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 61,
+    "name": "v30_isd100_load0.75_manh",
+    "speed_kmh": 30.0,
+    "speed": 30.0,
+    "isd_m": 100.0,
+    "cell_load": 0.75,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.75
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 62,
+    "name": "v60_isd100_load0.75_manh",
+    "speed_kmh": 60.0,
+    "speed": 60.0,
+    "isd_m": 100.0,
+    "cell_load": 0.75,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.75
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 63,
+    "name": "v120_isd100_load0.75_manh",
+    "speed_kmh": 120.0,
+    "speed": 120.0,
+    "isd_m": 100.0,
+    "cell_load": 0.75,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.75
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 64,
+    "name": "mixed_isd100_load0.75_manh",
+    "speed_kmh": null,
+    "speed": "mixed",
+    "isd_m": 100.0,
+    "cell_load": 0.75,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.75
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 65,
+    "name": "v3_isd150_load0.75_manh",
+    "speed_kmh": 3.0,
+    "speed": 3.0,
+    "isd_m": 150.0,
+    "cell_load": 0.75,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.75
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 66,
+    "name": "v30_isd150_load0.75_manh",
+    "speed_kmh": 30.0,
+    "speed": 30.0,
+    "isd_m": 150.0,
+    "cell_load": 0.75,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.75
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 67,
+    "name": "v60_isd150_load0.75_manh",
+    "speed_kmh": 60.0,
+    "speed": 60.0,
+    "isd_m": 150.0,
+    "cell_load": 0.75,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.75
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 68,
+    "name": "v120_isd150_load0.75_manh",
+    "speed_kmh": 120.0,
+    "speed": 120.0,
+    "isd_m": 150.0,
+    "cell_load": 0.75,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.75
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 69,
+    "name": "mixed_isd150_load0.75_manh",
+    "speed_kmh": null,
+    "speed": "mixed",
+    "isd_m": 150.0,
+    "cell_load": 0.75,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.75
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 70,
+    "name": "v3_isd200_load0.75_manh",
+    "speed_kmh": 3.0,
+    "speed": 3.0,
+    "isd_m": 200.0,
+    "cell_load": 0.75,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.75
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 71,
+    "name": "v30_isd200_load0.75_manh",
+    "speed_kmh": 30.0,
+    "speed": 30.0,
+    "isd_m": 200.0,
+    "cell_load": 0.75,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.75
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 72,
+    "name": "v60_isd200_load0.75_manh",
+    "speed_kmh": 60.0,
+    "speed": 60.0,
+    "isd_m": 200.0,
+    "cell_load": 0.75,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.75
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 73,
+    "name": "v120_isd200_load0.75_manh",
+    "speed_kmh": 120.0,
+    "speed": 120.0,
+    "isd_m": 200.0,
+    "cell_load": 0.75,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.75
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 74,
+    "name": "mixed_isd200_load0.75_manh",
+    "speed_kmh": null,
+    "speed": "mixed",
+    "isd_m": 200.0,
+    "cell_load": 0.75,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 0.75
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 75,
+    "name": "v3_isd100_load1_manh",
+    "speed_kmh": 3.0,
+    "speed": 3.0,
+    "isd_m": 100.0,
+    "cell_load": 1.0,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 1.0
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 76,
+    "name": "v30_isd100_load1_manh",
+    "speed_kmh": 30.0,
+    "speed": 30.0,
+    "isd_m": 100.0,
+    "cell_load": 1.0,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 1.0
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 77,
+    "name": "v60_isd100_load1_manh",
+    "speed_kmh": 60.0,
+    "speed": 60.0,
+    "isd_m": 100.0,
+    "cell_load": 1.0,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 1.0
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 78,
+    "name": "v120_isd100_load1_manh",
+    "speed_kmh": 120.0,
+    "speed": 120.0,
+    "isd_m": 100.0,
+    "cell_load": 1.0,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 1.0
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 79,
+    "name": "mixed_isd100_load1_manh",
+    "speed_kmh": null,
+    "speed": "mixed",
+    "isd_m": 100.0,
+    "cell_load": 1.0,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 1.0
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 80,
+    "name": "v3_isd150_load1_manh",
+    "speed_kmh": 3.0,
+    "speed": 3.0,
+    "isd_m": 150.0,
+    "cell_load": 1.0,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 1.0
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 81,
+    "name": "v30_isd150_load1_manh",
+    "speed_kmh": 30.0,
+    "speed": 30.0,
+    "isd_m": 150.0,
+    "cell_load": 1.0,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 1.0
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 82,
+    "name": "v60_isd150_load1_manh",
+    "speed_kmh": 60.0,
+    "speed": 60.0,
+    "isd_m": 150.0,
+    "cell_load": 1.0,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 1.0
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 83,
+    "name": "v120_isd150_load1_manh",
+    "speed_kmh": 120.0,
+    "speed": 120.0,
+    "isd_m": 150.0,
+    "cell_load": 1.0,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 1.0
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 84,
+    "name": "mixed_isd150_load1_manh",
+    "speed_kmh": null,
+    "speed": "mixed",
+    "isd_m": 150.0,
+    "cell_load": 1.0,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 1.0
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 85,
+    "name": "v3_isd200_load1_manh",
+    "speed_kmh": 3.0,
+    "speed": 3.0,
+    "isd_m": 200.0,
+    "cell_load": 1.0,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 1.0
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 86,
+    "name": "v30_isd200_load1_manh",
+    "speed_kmh": 30.0,
+    "speed": 30.0,
+    "isd_m": 200.0,
+    "cell_load": 1.0,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 1.0
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 87,
+    "name": "v60_isd200_load1_manh",
+    "speed_kmh": 60.0,
+    "speed": 60.0,
+    "isd_m": 200.0,
+    "cell_load": 1.0,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 1.0
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 88,
+    "name": "v120_isd200_load1_manh",
+    "speed_kmh": 120.0,
+    "speed": 120.0,
+    "isd_m": 200.0,
+    "cell_load": 1.0,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 1.0
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   },
+   {
+    "index": 89,
+    "name": "mixed_isd200_load1_manh",
+    "speed_kmh": null,
+    "speed": "mixed",
+    "isd_m": 200.0,
+    "cell_load": 1.0,
+    "mobility": "manhattan",
+    "sim_overrides": {
+     "deployment": {
+      "cell_load": 1.0
+     },
+     "mobility": {
+      "model_mix": {
+       "straight_line": 0.0,
+       "random_waypoint": 0.0,
+       "manhattan": 1.0
+      }
+     }
+    }
+   }
+  ],
+  "designs": {
+   "full": {
+    "ltm": {
+     "n_scenarios": 90,
+     "episodes": 5
+    },
+    "cho": {
+     "n_scenarios": 90,
+     "episodes": 5
+    },
+    "a3": {
+     "n_scenarios": 90,
+     "episodes": 5
+    }
+   },
+   "reduced": {
+    "ltm": {
+     "n_scenarios": 90,
+     "episodes": 3
+    },
+    "cho": {
+     "n_scenarios": 50,
+     "episodes": 5
+    },
+    "a3": {
+     "n_scenarios": 50,
+     "episodes": 5
+    }
+   },
+   "minimal": {
+    "ltm": {
+     "n_scenarios": 50,
+     "episodes": 5
+    },
+    "cho": {
+     "n_scenarios": 30,
+     "episodes": 5
+    },
+    "a3": {
+     "n_scenarios": 30,
+     "episodes": 5
+    }
+   }
+  }
+ },
+ "seeds": {
+  "final_test": {
+   "v3_isd100_load0.5_rwp": [
+    900000,
+    900001,
+    900002,
+    900003,
+    900004
+   ],
+   "v30_isd100_load0.5_rwp": [
+    901000,
+    901001,
+    901002,
+    901003,
+    901004
+   ],
+   "v60_isd100_load0.5_rwp": [
+    902000,
+    902001,
+    902002,
+    902003,
+    902004
+   ],
+   "v120_isd100_load0.5_rwp": [
+    903000,
+    903001,
+    903002,
+    903003,
+    903004
+   ],
+   "mixed_isd100_load0.5_rwp": [
+    904000,
+    904001,
+    904002,
+    904003,
+    904004
+   ],
+   "v3_isd150_load0.5_rwp": [
+    905000,
+    905001,
+    905002,
+    905003,
+    905004
+   ],
+   "v30_isd150_load0.5_rwp": [
+    906000,
+    906001,
+    906002,
+    906003,
+    906004
+   ],
+   "v60_isd150_load0.5_rwp": [
+    907000,
+    907001,
+    907002,
+    907003,
+    907004
+   ],
+   "v120_isd150_load0.5_rwp": [
+    908000,
+    908001,
+    908002,
+    908003,
+    908004
+   ],
+   "mixed_isd150_load0.5_rwp": [
+    909000,
+    909001,
+    909002,
+    909003,
+    909004
+   ],
+   "v3_isd200_load0.5_rwp": [
+    910000,
+    910001,
+    910002,
+    910003,
+    910004
+   ],
+   "v30_isd200_load0.5_rwp": [
+    911000,
+    911001,
+    911002,
+    911003,
+    911004
+   ],
+   "v60_isd200_load0.5_rwp": [
+    912000,
+    912001,
+    912002,
+    912003,
+    912004
+   ],
+   "v120_isd200_load0.5_rwp": [
+    913000,
+    913001,
+    913002,
+    913003,
+    913004
+   ],
+   "mixed_isd200_load0.5_rwp": [
+    914000,
+    914001,
+    914002,
+    914003,
+    914004
+   ],
+   "v3_isd100_load0.75_rwp": [
+    915000,
+    915001,
+    915002,
+    915003,
+    915004
+   ],
+   "v30_isd100_load0.75_rwp": [
+    916000,
+    916001,
+    916002,
+    916003,
+    916004
+   ],
+   "v60_isd100_load0.75_rwp": [
+    917000,
+    917001,
+    917002,
+    917003,
+    917004
+   ],
+   "v120_isd100_load0.75_rwp": [
+    918000,
+    918001,
+    918002,
+    918003,
+    918004
+   ],
+   "mixed_isd100_load0.75_rwp": [
+    919000,
+    919001,
+    919002,
+    919003,
+    919004
+   ],
+   "v3_isd150_load0.75_rwp": [
+    920000,
+    920001,
+    920002,
+    920003,
+    920004
+   ],
+   "v30_isd150_load0.75_rwp": [
+    921000,
+    921001,
+    921002,
+    921003,
+    921004
+   ],
+   "v60_isd150_load0.75_rwp": [
+    922000,
+    922001,
+    922002,
+    922003,
+    922004
+   ],
+   "v120_isd150_load0.75_rwp": [
+    923000,
+    923001,
+    923002,
+    923003,
+    923004
+   ],
+   "mixed_isd150_load0.75_rwp": [
+    924000,
+    924001,
+    924002,
+    924003,
+    924004
+   ],
+   "v3_isd200_load0.75_rwp": [
+    925000,
+    925001,
+    925002,
+    925003,
+    925004
+   ],
+   "v30_isd200_load0.75_rwp": [
+    926000,
+    926001,
+    926002,
+    926003,
+    926004
+   ],
+   "v60_isd200_load0.75_rwp": [
+    927000,
+    927001,
+    927002,
+    927003,
+    927004
+   ],
+   "v120_isd200_load0.75_rwp": [
+    928000,
+    928001,
+    928002,
+    928003,
+    928004
+   ],
+   "mixed_isd200_load0.75_rwp": [
+    929000,
+    929001,
+    929002,
+    929003,
+    929004
+   ],
+   "v3_isd100_load1_rwp": [
+    930000,
+    930001,
+    930002,
+    930003,
+    930004
+   ],
+   "v30_isd100_load1_rwp": [
+    931000,
+    931001,
+    931002,
+    931003,
+    931004
+   ],
+   "v60_isd100_load1_rwp": [
+    932000,
+    932001,
+    932002,
+    932003,
+    932004
+   ],
+   "v120_isd100_load1_rwp": [
+    933000,
+    933001,
+    933002,
+    933003,
+    933004
+   ],
+   "mixed_isd100_load1_rwp": [
+    934000,
+    934001,
+    934002,
+    934003,
+    934004
+   ],
+   "v3_isd150_load1_rwp": [
+    935000,
+    935001,
+    935002,
+    935003,
+    935004
+   ],
+   "v30_isd150_load1_rwp": [
+    936000,
+    936001,
+    936002,
+    936003,
+    936004
+   ],
+   "v60_isd150_load1_rwp": [
+    937000,
+    937001,
+    937002,
+    937003,
+    937004
+   ],
+   "v120_isd150_load1_rwp": [
+    938000,
+    938001,
+    938002,
+    938003,
+    938004
+   ],
+   "mixed_isd150_load1_rwp": [
+    939000,
+    939001,
+    939002,
+    939003,
+    939004
+   ],
+   "v3_isd200_load1_rwp": [
+    940000,
+    940001,
+    940002,
+    940003,
+    940004
+   ],
+   "v30_isd200_load1_rwp": [
+    941000,
+    941001,
+    941002,
+    941003,
+    941004
+   ],
+   "v60_isd200_load1_rwp": [
+    942000,
+    942001,
+    942002,
+    942003,
+    942004
+   ],
+   "v120_isd200_load1_rwp": [
+    943000,
+    943001,
+    943002,
+    943003,
+    943004
+   ],
+   "mixed_isd200_load1_rwp": [
+    944000,
+    944001,
+    944002,
+    944003,
+    944004
+   ],
+   "v3_isd100_load0.5_manh": [
+    945000,
+    945001,
+    945002,
+    945003,
+    945004
+   ],
+   "v30_isd100_load0.5_manh": [
+    946000,
+    946001,
+    946002,
+    946003,
+    946004
+   ],
+   "v60_isd100_load0.5_manh": [
+    947000,
+    947001,
+    947002,
+    947003,
+    947004
+   ],
+   "v120_isd100_load0.5_manh": [
+    948000,
+    948001,
+    948002,
+    948003,
+    948004
+   ],
+   "mixed_isd100_load0.5_manh": [
+    949000,
+    949001,
+    949002,
+    949003,
+    949004
+   ],
+   "v3_isd150_load0.5_manh": [
+    950000,
+    950001,
+    950002,
+    950003,
+    950004
+   ],
+   "v30_isd150_load0.5_manh": [
+    951000,
+    951001,
+    951002,
+    951003,
+    951004
+   ],
+   "v60_isd150_load0.5_manh": [
+    952000,
+    952001,
+    952002,
+    952003,
+    952004
+   ],
+   "v120_isd150_load0.5_manh": [
+    953000,
+    953001,
+    953002,
+    953003,
+    953004
+   ],
+   "mixed_isd150_load0.5_manh": [
+    954000,
+    954001,
+    954002,
+    954003,
+    954004
+   ],
+   "v3_isd200_load0.5_manh": [
+    955000,
+    955001,
+    955002,
+    955003,
+    955004
+   ],
+   "v30_isd200_load0.5_manh": [
+    956000,
+    956001,
+    956002,
+    956003,
+    956004
+   ],
+   "v60_isd200_load0.5_manh": [
+    957000,
+    957001,
+    957002,
+    957003,
+    957004
+   ],
+   "v120_isd200_load0.5_manh": [
+    958000,
+    958001,
+    958002,
+    958003,
+    958004
+   ],
+   "mixed_isd200_load0.5_manh": [
+    959000,
+    959001,
+    959002,
+    959003,
+    959004
+   ],
+   "v3_isd100_load0.75_manh": [
+    960000,
+    960001,
+    960002,
+    960003,
+    960004
+   ],
+   "v30_isd100_load0.75_manh": [
+    961000,
+    961001,
+    961002,
+    961003,
+    961004
+   ],
+   "v60_isd100_load0.75_manh": [
+    962000,
+    962001,
+    962002,
+    962003,
+    962004
+   ],
+   "v120_isd100_load0.75_manh": [
+    963000,
+    963001,
+    963002,
+    963003,
+    963004
+   ],
+   "mixed_isd100_load0.75_manh": [
+    964000,
+    964001,
+    964002,
+    964003,
+    964004
+   ],
+   "v3_isd150_load0.75_manh": [
+    965000,
+    965001,
+    965002,
+    965003,
+    965004
+   ],
+   "v30_isd150_load0.75_manh": [
+    966000,
+    966001,
+    966002,
+    966003,
+    966004
+   ],
+   "v60_isd150_load0.75_manh": [
+    967000,
+    967001,
+    967002,
+    967003,
+    967004
+   ],
+   "v120_isd150_load0.75_manh": [
+    968000,
+    968001,
+    968002,
+    968003,
+    968004
+   ],
+   "mixed_isd150_load0.75_manh": [
+    969000,
+    969001,
+    969002,
+    969003,
+    969004
+   ],
+   "v3_isd200_load0.75_manh": [
+    970000,
+    970001,
+    970002,
+    970003,
+    970004
+   ],
+   "v30_isd200_load0.75_manh": [
+    971000,
+    971001,
+    971002,
+    971003,
+    971004
+   ],
+   "v60_isd200_load0.75_manh": [
+    972000,
+    972001,
+    972002,
+    972003,
+    972004
+   ],
+   "v120_isd200_load0.75_manh": [
+    973000,
+    973001,
+    973002,
+    973003,
+    973004
+   ],
+   "mixed_isd200_load0.75_manh": [
+    974000,
+    974001,
+    974002,
+    974003,
+    974004
+   ],
+   "v3_isd100_load1_manh": [
+    975000,
+    975001,
+    975002,
+    975003,
+    975004
+   ],
+   "v30_isd100_load1_manh": [
+    976000,
+    976001,
+    976002,
+    976003,
+    976004
+   ],
+   "v60_isd100_load1_manh": [
+    977000,
+    977001,
+    977002,
+    977003,
+    977004
+   ],
+   "v120_isd100_load1_manh": [
+    978000,
+    978001,
+    978002,
+    978003,
+    978004
+   ],
+   "mixed_isd100_load1_manh": [
+    979000,
+    979001,
+    979002,
+    979003,
+    979004
+   ],
+   "v3_isd150_load1_manh": [
+    980000,
+    980001,
+    980002,
+    980003,
+    980004
+   ],
+   "v30_isd150_load1_manh": [
+    981000,
+    981001,
+    981002,
+    981003,
+    981004
+   ],
+   "v60_isd150_load1_manh": [
+    982000,
+    982001,
+    982002,
+    982003,
+    982004
+   ],
+   "v120_isd150_load1_manh": [
+    983000,
+    983001,
+    983002,
+    983003,
+    983004
+   ],
+   "mixed_isd150_load1_manh": [
+    984000,
+    984001,
+    984002,
+    984003,
+    984004
+   ],
+   "v3_isd200_load1_manh": [
+    985000,
+    985001,
+    985002,
+    985003,
+    985004
+   ],
+   "v30_isd200_load1_manh": [
+    986000,
+    986001,
+    986002,
+    986003,
+    986004
+   ],
+   "v60_isd200_load1_manh": [
+    987000,
+    987001,
+    987002,
+    987003,
+    987004
+   ],
+   "v120_isd200_load1_manh": [
+    988000,
+    988001,
+    988002,
+    988003,
+    988004
+   ],
+   "mixed_isd200_load1_manh": [
+    989000,
+    989001,
+    989002,
+    989003,
+    989004
+   ]
+  },
+  "blocks": {
+   "final_test": [
+    900000,
+    989004
+   ],
+   "tuning": [
+    800000,
+    889001
+   ],
+   "timing": [
+    700000,
+    789004
+   ],
+   "legacy": [
+    990000,
+    990004
+   ]
+  },
+  "rule": "final_test_base + scenario_stride * scenario_index + e",
+  "check": {
+   "ok": true,
+   "report": "results/phase5/m0/seed_check.md"
+  }
+ },
+ "trajectories": {
+  "fingerprints": "results/phase5/final_test/fingerprints.csv",
+  "fingerprints_sha256": "d4da9634da07f71c6dbd2e9112d9e977fe869ec0d8ea1f95bba037429ed09e02",
+  "sample_s": 1.0
+ }
+}

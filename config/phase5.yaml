@@ -1,0 +1,131 @@
+# Phase 5: final evaluation of FROZEN methods on a NEW final test set (no new methods, no tuning on the final test).
+# Every Phase 5 setting lives here. Simulator: sim_v2 corrected (config/phase3.yaml simulator.overrides:
+# handover.command_delivery = bler_curve). Scenario factors are applied as extra simulator overrides per job.
+
+version: {phase: 5, simulator: sim_v2_corrected}
+output_dir: results/phase5
+
+# ------------------------------------------------------------------ milestone 0: freeze
+freeze:
+  tag: phase5-freeze                # git tag on the commit that holds manifest.json
+  manifest: results/phase5/manifest.json
+  mechs: [ltm, cho, a3]
+  training_seeds: [0, 1, 2, 3, 4]   # every learned method: the 5 Phase 3 / Phase 4 training seeds
+  shield_false_block_rate: 0.10     # Phase 4 default; thresholds fixed now from each agent's predictor on the
+                                    #   Phase 2 validation rows of its mechanism (stored in the manifest)
+  # The frozen method list (proposal at M0; see results/phase5/m0/M0_PLAN.md). Paths: {mech}, {seed} substituted.
+  methods:
+    dw:                             # best joint variant (Phase 4: best on LTM and CHO, about even on A3)
+      family: learned
+      harness: joint                # joint.rollout (Q-network + its own predictor)
+      agent: results/phase4/joint/dw/{mech}/seed{seed}/final.pt
+      predictor: results/phase4/joint/dw/{mech}/seed{seed}/predictor.pt
+    dw_shield:                      # DW + shield, LATE rule only (Phase 4 recommendation: the early rule hurt A3)
+      family: learned
+      harness: joint
+      agent: results/phase4/joint/dw/{mech}/seed{seed}/final.pt
+      predictor: results/phase4/joint/dw/{mech}/seed{seed}/predictor.pt
+      shield: {rules: [late]}
+    two_stage:                      # two-stage reference: same pipeline as DW, frozen M1 MLP predictor
+      family: learned
+      harness: joint
+      agent: results/phase4/two_stage/ref/{mech}/seed{seed}/final.pt
+      predictor: results/phase4/m1/predictor/mlp_distill_s0.pt
+    dqn_nopred:                     # no-predictor RL (Phase 3)
+      family: learned
+      harness: phase3
+      agent: results/phase3/m3/{mech}/dqn_nopred/seed{seed}/final.pt
+    base_paper_fix:                 # corrected base-paper DQN (Sun et al.), A3 only
+      family: learned
+      harness: phase3
+      mechs: [a3]
+      agent: results/phase3/m3/a3/base_paper_fix/seed{seed}/final.pt
+    default:                        # fixed 3GPP parameters (sim_v2 defaults)
+      family: baseline
+      kind: fixed
+    oracle_static:                  # best fixed setting per scenario, grid search on TUNING seeds
+      family: baseline
+      kind: static
+      dev_choice: results/phase3/m2/{mech}/static_grid_chosen.json
+      per_scenario: true
+    bayes_opt:                      # GP-EI per scenario on TUNING seeds
+      family: baseline
+      kind: static
+      dev_choice: results/phase3/m2/{mech}/bayes_opt_chosen.json
+      per_scenario: true
+    mro:                            # counter-based MRO rule (one global setting, Phase 3 M2)
+      family: baseline
+      kind: mro
+      settings: results/phase3/m2/{mech}/mro_chosen.json
+    predictor_rule:                 # predictor + hand rule (one global setting)
+      family: baseline
+      kind: predictor_rule
+      settings: results/phase3/m2/{mech}/prule_chosen.json
+    huang:                          # Huang et al. 2023 style, CHO only
+      family: baseline
+      kind: huang
+      mechs: [cho]
+      settings: results/phase3/m2/cho/huang_chosen.json
+
+# ------------------------------------------------------------------ seeds
+# Simulator root seeds. Development (Phases 1-4) used seeds < development_max (inventory: scripts/phase5_freeze.py
+# reads every episode index / episode CSV / job cache plus the Phase 3 seed formulas). Phase 5 blocks:
+seeds:
+  development_max: 500000           # every Phase 1-4 seed is below this (checked, not assumed)
+  default_sim_seed: 12345           # sim_v2 simulation.seed (used when no seed is given): counted as development
+  final_test_base: 900000           # FINAL test: final_test_base + scenario_stride * scenario_index + e
+  scenario_stride: 1000
+  final_test_episodes: 5            # e < this, for every scenario of the full factorial (designs use the first k)
+  tuning_base: 800000               # Phase 5 tuning seeds (development side) for per-scenario baselines on NEW
+  tuning_episodes: 2                #   scenarios: tuning_base + scenario_stride * scenario_index + e (= Phase 3's 2)
+  timing_base: 700000               # M0 runtime measurement only (development side, never evaluated)
+  legacy_base: 990000               # M2 legacy (base paper Table I) scenario, final test side
+  legacy_episodes: 5
+
+# ------------------------------------------------------------------ evaluation matrix
+matrix:
+  speeds_kmh: [3, 30, 60, 120, mixed]   # mixed = sim_v2 default speed mix (3/30/60/120 km/h, 25 % each, per UE)
+  isd_m: [100, 150, 200]
+  cell_load: [0.5, 0.75, 1.0]
+  mobility: [random_waypoint, manhattan]  # each UE of the scenario uses this model (training used the sim_v2 mix
+                                          #   straight_line 0.34 / random_waypoint 0.33 / manhattan 0.33)
+  n_ues: 50                         # as Phase 3 / 4
+  # Designs (proposal; the user picks one at M0). Each lists, per mechanism, the scenario subset and the number
+  # of final-test episodes per scenario. Scenario indices always refer to the full factorial (stable seeds).
+  designs:
+    full:                           # every mechanism, every scenario
+      ltm: {subset: all, episodes: 5}
+      cho: {subset: all, episodes: 5}
+      a3:  {subset: all, episodes: 5}
+    reduced:                        # recommended: full factorial for LTM, core subset for CHO and A3
+      ltm: {subset: all, episodes: 3}
+      cho: {subset: core, episodes: 5}
+      a3:  {subset: core, episodes: 5}
+    minimal:
+      ltm: {subset: core, episodes: 5}
+      cho: {subset: core_load1, episodes: 5}
+      a3:  {subset: core_load1, episodes: 5}
+  subsets:
+    core:                           # speed x ISD x mobility at full load, + the two lower loads at ISD 150
+      - {cell_load: [1.0]}
+      - {isd_m: [150], cell_load: [0.5, 0.75]}
+    core_load1:
+      - {cell_load: [1.0]}
+
+# ------------------------------------------------------------------ statistics (milestone 1)
+stats:
+  bootstrap: {n: 2000, seed: 0, level: 0.95}   # resampling unit: evaluation environment (scenario, seed)
+  multiple_comparisons: holm
+  alpha: 0.05
+
+# ------------------------------------------------------------------ M0 runtime measurement
+timing:
+  workers: 11                       # parallel episode processes (12 logical CPUs, one left for the system)
+  mechs: [ltm, cho, a3]
+  methods: [dw, dw_shield, default, mro]   # one per harness / cost class (learned joint, shielded, static, MRO)
+  scenarios:                        # representative new conditions
+    - {speed_kmh: 120, isd_m: 200, cell_load: 1.0, mobility: manhattan}
+    - {speed_kmh: mixed, isd_m: 150, cell_load: 0.5, mobility: random_waypoint}
+  episodes_per_cell: 1
+  # tuning cost of per-scenario baselines on one NEW scenario is derived from config/phase3.yaml
+  # (static_grid size, bayes_opt n_init + n_iter, tuning_episodes_per_scenario)
