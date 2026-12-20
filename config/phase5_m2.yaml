@@ -27,3 +27,21 @@ m2:
   workers: 11
   out_dir: results/phase5/m2
   cache_dir: results/phase5/job_cache/eval     # shared with M1: the nominal cells reuse M1's episodes
+
+legacy:                              # base paper (Sun et al., IEEE TWC 2025) Table I, approximated by config only
+                                     # (user approval 2026-12-20). A3 only, as in the base paper.
+  mech: a3
+  speeds_kmh: [36, 72, 120]          # Table I lists 10-120 km/h; 10 / 20 / 33.3 m/s
+  episodes: 5                        # seeds: phase5 legacy block 990000+ (seeds.legacy_seeds)
+  methods: [base_paper_fix, dw, dw_shield, two_stage, default]
+  scenario_overrides:
+    deployment: {layout: hex, hex_n_cols: 5, hex_n_rows: 10, inter_site_distance_m: 150.0, cell_load: 1.0,
+                 tx_power_dBm: 30.0, carrier_frequency_GHz: 3.5, bs_height_m: 10.0, ue_height_m: 1.5,
+                 thermal_noise_dBm_per_Hz: -174.0}   # 50 BSs (Table I: 49 / 50 / 100; 49 cannot tile the torus)
+    channel:
+      los: {mode: all_nlos}          # log-distance exponent 3.67 approximated by UMi NLOS (exponent 3.53)
+      shadowing: {std_dB: {UMi_street_canyon: {NLOS: 4.0}}}   # Table I: N(0, 4) dB
+    rlf: {sinr_qout_dB: -12.0}       # Table I: SINR threshold Qout = -12 dB
+    mobility: {model_mix: {straight_line: 0.5, random_waypoint: 0.0, manhattan: 0.5}}
+                                     # "straight line, random move (one of 8 directions every 6 s)" approximated
+                                     # by straight line + Manhattan (75 m blocks)
