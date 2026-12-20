@@ -1,0 +1,69 @@
+# Phase 5 M3: real-data predictor transfer on NUWiNS trip2 (CC BY 4.0, Zenodo 10.5281/zenodo.23677824).
+# Label mapping approved by the user on 20 Dec 2026 (results/phase5/m3/TRIP2_LABEL_PROPOSAL.md).
+data:
+  compact: data_external/nuwins/extracted/trip2_2023_compact.parquet   # scripts/phase5_m3_extract_nuwins.py
+  source_sha256: 74844795ad0d8986e2d0c5675938224ff2a7a1867d6e8adf84885df66b45f05f
+  technology: 5G                  # 5G handovers (Handover_5G): the only leg with neighbour KPIs every 0.2 s
+
+labels:                           # same windows as the simulator (config/default.yaml labeling)
+  t_store_s: 1.0
+  t_pingpong_s: 1.0
+  failure_merge_s: 1.0            # failure events closer than this are one failure
+  reconnect_horizon_s: 10.0       # look this far after a failure for the next 5G serving cell
+  too_late_lookback_s: 2.0        # last measurement before the failure must be this recent
+  failure_events:                 # approved: handover failure, T310 expiry, re-establishment, SCG failure
+    - Handover Failure
+    - NR MCG Handover Failure
+    - NR Intrafreq Handover Failure
+    - t310-Expiry
+    - RRC Reestablishment Request
+    - RRE_rrcConnectionReestablishment
+    - RRE_handoverFailure
+    - RRE_otherFailure
+    - synchReconfigFailureSCG
+    - NR SCG Modification Failure
+    - NR SCG Addition Failure
+
+features:                         # rebuilt Phase 2 history features (phase2_v2.yaml history_features)
+  window_s: 2.0
+  slope_recent_s: 0.5
+  ho_count_window_s: 5.0
+  time_since_ho_cap_s: 10.0
+  speed_lookback_s: 10.0
+  reference: models/phase2_predictor/predictor.json
+
+predictors:                       # frozen Phase 4/5 predictors, seed k paired with split seed k
+  two_stage: results/phase4/m1/predictor/mlp_distill_s{seed}.pt
+  dw_a3: results/phase4/joint/dw/a3/seed{seed}/predictor.pt
+  dw_ltm: results/phase4/joint/dw/ltm/seed{seed}/predictor.pt
+  dw_cho: results/phase4/joint/dw/cho/seed{seed}/predictor.pt
+  calibration: bias_temperature
+
+split:
+  seeds: [0, 1, 2, 3, 4]
+  test_frac: 0.5                  # of runs with at least one labelled sample; fixed per split seed
+  val_frac: 0.1                   # for early stopping, drawn from the non-test runs
+  train_fracs: [0.10, 0.25]       # of all such runs, drawn from the remaining non-test runs
+
+finetune:
+  arms: [two_stage, dw_a3, scratch]
+  lr_finetune: 0.0001
+  lr_scratch: 0.001
+  weight_decay: 0.0001
+  batch_size: 256
+  max_epochs: 60
+  patience: 8                     # on validation macro-F1
+  class_weighting: balanced
+
+eval:
+  bootstrap: 2000                 # cluster bootstrap over runs
+  ci_level: 0.95
+  cost_matrix_from: config/phase2_v2.yaml
+
+replay:                           # supporting evidence only
+  a3_offset_dB: 3.0
+  hysteresis_dB: 1.0
+  ttt_s: 0.32
+  veto_threshold: 0.5             # suppress a replayed handover if p(PING_PONG)+p(failures) >= this
+
+out_dir: results/phase5/m3

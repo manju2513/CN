@@ -1,0 +1,66 @@
+[2026-12-20 20:21:49] M3 start {"git": "116b29b34e21f0884a360f133c5a6245edb87562", "config": "config/phase5_m3.yaml", "config_sha1": "31ac8d4285f4b14f60a7705863ff55de28e1e33d", "data": "data_external/nuwins/extracted/trip2_2023_compact.parquet", "data_source_sha256": "74844795ad0d8986e2d0c5675938224ff2a7a1867d6e8adf84885df66b45f05f", "started": "2026-12-20 20:21:49"}
+[2026-12-20 20:22:00] M3 start {"git": "116b29b34e21f0884a360f133c5a6245edb87562", "config": "config/phase5_m3.yaml", "config_sha1": "31ac8d4285f4b14f60a7705863ff55de28e1e33d", "data": "data_external/nuwins/extracted/trip2_2023_compact.parquet", "data_source_sha256": "74844795ad0d8986e2d0c5675938224ff2a7a1867d6e8adf84885df66b45f05f", "started": "2026-12-20 20:22:00"}
+[2026-12-20 20:22:09] M3 start {"git": "116b29b34e21f0884a360f133c5a6245edb87562", "config": "config/phase5_m3.yaml", "config_sha1": "31ac8d4285f4b14f60a7705863ff55de28e1e33d", "data": "data_external/nuwins/extracted/trip2_2023_compact.parquet", "data_source_sha256": "74844795ad0d8986e2d0c5675938224ff2a7a1867d6e8adf84885df66b45f05f", "started": "2026-12-20 20:22:09"}
+[2026-12-20 20:22:10] compact table: 1652375 rows, 1000 runs
+[2026-12-20 20:22:26] M3 start {"git": "116b29b34e21f0884a360f133c5a6245edb87562", "config": "config/phase5_m3.yaml", "config_sha1": "31ac8d4285f4b14f60a7705863ff55de28e1e33d", "data": "data_external/nuwins/extracted/trip2_2023_compact.parquet", "data_source_sha256": "74844795ad0d8986e2d0c5675938224ff2a7a1867d6e8adf84885df66b45f05f", "started": "2026-12-20 20:22:26"}
+[2026-12-20 20:22:26] compact table: 1652375 rows, 1000 runs
+[2026-12-20 20:22:28] labels: {'FAIL_NO_STRONGER_NEIGHBOUR': 97, 'FAIL_RECONNECT_TARGET': 116, 'FAIL_RECONNECT_UNKNOWN': 2, 'PING_PONG': 83, 'SUCCESS': 2739, 'TOO_EARLY': 3, 'TOO_LATE': 41, 'WRONG_CELL': 4}
+[2026-12-20 20:22:40] M3 start {"git": "116b29b34e21f0884a360f133c5a6245edb87562", "config": "config/phase5_m3.yaml", "config_sha1": "31ac8d4285f4b14f60a7705863ff55de28e1e33d", "data": "data_external/nuwins/extracted/trip2_2023_compact.parquet", "data_source_sha256": "74844795ad0d8986e2d0c5675938224ff2a7a1867d6e8adf84885df66b45f05f", "started": "2026-12-20 20:22:40"}
+[2026-12-20 20:22:41] compact table: 1652375 rows, 1000 runs
+[2026-12-20 20:23:03] features: (3085, 181), columns never available: 60 of 181
+[2026-12-20 20:23:15] zeroshot two_stage s0: macroF1 0.196 auroc_pp 0.801
+[2026-12-20 20:23:27] zeroshot two_stage s1: macroF1 0.190 auroc_pp 0.698
+[2026-12-20 20:23:38] zeroshot two_stage s2: macroF1 0.213 auroc_pp 0.707
+[2026-12-20 20:23:49] zeroshot two_stage s3: macroF1 0.194 auroc_pp 0.725
+[2026-12-20 20:24:02] zeroshot two_stage s4: macroF1 0.202 auroc_pp 0.768
+[2026-12-20 20:24:13] zeroshot dw_a3 s0: macroF1 0.194 auroc_pp 0.779
+[2026-12-20 20:24:25] zeroshot dw_a3 s1: macroF1 0.194 auroc_pp 0.725
+[2026-12-20 20:24:36] zeroshot dw_a3 s2: macroF1 0.207 auroc_pp 0.733
+[2026-12-20 20:24:48] zeroshot dw_a3 s3: macroF1 0.208 auroc_pp 0.715
+[2026-12-20 20:25:00] zeroshot dw_a3 s4: macroF1 0.196 auroc_pp 0.768
+[2026-12-20 20:25:11] zeroshot dw_ltm s0: macroF1 0.193 auroc_pp 0.804
+[2026-12-20 20:25:23] zeroshot dw_ltm s1: macroF1 0.196 auroc_pp 0.761
+[2026-12-20 20:25:34] zeroshot dw_ltm s2: macroF1 0.202 auroc_pp 0.720
+[2026-12-20 20:25:45] zeroshot dw_ltm s3: macroF1 0.209 auroc_pp 0.712
+[2026-12-20 20:25:58] zeroshot dw_ltm s4: macroF1 0.198 auroc_pp 0.775
+[2026-12-20 20:26:09] zeroshot dw_cho s0: macroF1 0.194 auroc_pp 0.795
+[2026-12-20 20:26:21] zeroshot dw_cho s1: macroF1 0.193 auroc_pp 0.753
+[2026-12-20 20:26:32] zeroshot dw_cho s2: macroF1 0.207 auroc_pp 0.719
+[2026-12-20 20:26:44] zeroshot dw_cho s3: macroF1 0.202 auroc_pp 0.722
+[2026-12-20 20:26:56] zeroshot dw_cho s4: macroF1 0.201 auroc_pp 0.755
+[2026-12-20 20:26:56] M3 done
+[2026-12-20 20:27:14] M3 start {"git": "116b29b34e21f0884a360f133c5a6245edb87562", "config": "config/phase5_m3.yaml", "config_sha1": "31ac8d4285f4b14f60a7705863ff55de28e1e33d", "data": "data_external/nuwins/extracted/trip2_2023_compact.parquet", "data_source_sha256": "74844795ad0d8986e2d0c5675938224ff2a7a1867d6e8adf84885df66b45f05f", "started": "2026-12-20 20:27:14"}
+[2026-12-20 20:27:14] compact table: 1652375 rows, 1000 runs
+[2026-12-20 20:27:35] finetune two_stage f0.1 s0: macroF1 0.197 (val 0.230, 9 ep)
+[2026-12-20 20:27:47] finetune dw_a3 f0.1 s0: macroF1 0.201 (val 0.259, 15 ep)
+[2026-12-20 20:27:59] finetune scratch f0.1 s0: macroF1 0.242 (val 0.274, 25 ep)
+[2026-12-20 20:28:11] finetune two_stage f0.25 s0: macroF1 0.196 (val 0.230, 9 ep)
+[2026-12-20 20:28:24] finetune dw_a3 f0.25 s0: macroF1 0.212 (val 0.295, 21 ep)
+[2026-12-20 20:28:36] finetune scratch f0.25 s0: macroF1 0.216 (val 0.342, 16 ep)
+[2026-12-20 20:28:48] finetune two_stage f0.1 s1: macroF1 0.205 (val 0.349, 25 ep)
+[2026-12-20 20:29:00] finetune dw_a3 f0.1 s1: macroF1 0.197 (val 0.332, 9 ep)
+[2026-12-20 20:29:13] finetune scratch f0.1 s1: macroF1 0.223 (val 0.377, 17 ep)
+[2026-12-20 20:29:25] finetune two_stage f0.25 s1: macroF1 0.244 (val 0.449, 25 ep)
+[2026-12-20 20:29:38] finetune dw_a3 f0.25 s1: macroF1 0.246 (val 0.390, 19 ep)
+[2026-12-20 20:29:51] finetune scratch f0.25 s1: macroF1 0.241 (val 0.414, 29 ep)
+[2026-12-20 20:30:03] finetune two_stage f0.1 s2: macroF1 0.255 (val 0.239, 22 ep)
+[2026-12-20 20:30:15] finetune dw_a3 f0.1 s2: macroF1 0.267 (val 0.265, 19 ep)
+[2026-12-20 20:30:26] finetune scratch f0.1 s2: macroF1 0.234 (val 0.263, 11 ep)
+[2026-12-20 20:30:38] finetune two_stage f0.25 s2: macroF1 0.213 (val 0.207, 9 ep)
+[2026-12-20 20:30:50] finetune dw_a3 f0.25 s2: macroF1 0.206 (val 0.199, 9 ep)
+[2026-12-20 20:31:02] finetune scratch f0.25 s2: macroF1 0.261 (val 0.215, 24 ep)
+[2026-12-20 20:31:14] finetune two_stage f0.1 s3: macroF1 0.238 (val 0.344, 29 ep)
+[2026-12-20 20:31:26] finetune dw_a3 f0.1 s3: macroF1 0.263 (val 0.344, 27 ep)
+[2026-12-20 20:31:37] finetune scratch f0.1 s3: macroF1 0.227 (val 0.367, 13 ep)
+[2026-12-20 20:31:49] finetune two_stage f0.25 s3: macroF1 0.220 (val 0.335, 19 ep)
+[2026-12-20 20:32:01] finetune dw_a3 f0.25 s3: macroF1 0.253 (val 0.342, 19 ep)
+[2026-12-20 20:32:13] finetune scratch f0.25 s3: macroF1 0.242 (val 0.350, 10 ep)
+[2026-12-20 20:32:25] finetune two_stage f0.1 s4: macroF1 0.201 (val 0.325, 14 ep)
+[2026-12-20 20:32:38] finetune dw_a3 f0.1 s4: macroF1 0.205 (val 0.325, 23 ep)
+[2026-12-20 20:32:50] finetune scratch f0.1 s4: macroF1 0.244 (val 0.389, 19 ep)
+[2026-12-20 20:33:03] finetune two_stage f0.25 s4: macroF1 0.202 (val 0.324, 10 ep)
+[2026-12-20 20:33:16] finetune dw_a3 f0.25 s4: macroF1 0.258 (val 0.374, 35 ep)
+[2026-12-20 20:33:29] finetune scratch f0.25 s4: macroF1 0.255 (val 0.316, 16 ep)
+[2026-12-20 20:34:28] replay {'policy': 'a3_replay+veto_two_stage_s0', 'hours': np.float64(26.81122222099039), 'handovers': 1880, 'ping_pongs': 13, 'vetoed': 402, 'ho_per_h': np.float64(70.11989175667479), 'pp_per_h': np.float64(0.48487159193445334), 'pp_share': 0.006914893617021276}
+[2026-12-20 20:35:21] replay {'policy': 'a3_replay+veto_dw_a3_s0', 'hours': np.float64(26.81122222099039), 'handovers': 1907, 'ping_pongs': 13, 'vetoed': 363, 'ho_per_h': np.float64(71.12693275530788), 'pp_per_h': np.float64(0.48487159193445334), 'pp_share': 0.0068169900367068695}
+[2026-12-20 20:35:21] M3 done

@@ -1,0 +1,34 @@
+{
+ "meta": {
+  "git": "116b29b34e21f0884a360f133c5a6245edb87562",
+  "config": "config/phase5_m3.yaml",
+  "config_sha1": "31ac8d4285f4b14f60a7705863ff55de28e1e33d",
+  "data": "data_external/nuwins/extracted/trip2_2023_compact.parquet",
+  "data_source_sha256": "74844795ad0d8986e2d0c5675938224ff2a7a1867d6e8adf84885df66b45f05f",
+  "started": "2026-12-20 20:22:26"
+ },
+ "handovers": 2947,
+ "dropped_unknown_source": 1581,
+ "dropped_same_cell": 1815,
+ "failures": 313,
+ "failure_events": {
+  "NR SCG Modification Failure": 161,
+  "RRE_rrcConnectionReestablishment": 72,
+  "NR SCG Addition Failure": 45,
+  "synchReconfigFailureSCG": 17,
+  "Handover Failure": 10,
+  "t310-Expiry": 4,
+  "RRC Reestablishment Request": 3,
+  "NR Intrafreq Handover Failure": 1
+ },
+ "labels": {
+  "FAIL_NO_STRONGER_NEIGHBOUR": 97,
+  "FAIL_RECONNECT_TARGET": 116,
+  "FAIL_RECONNECT_UNKNOWN": 2,
+  "PING_PONG": 83,
+  "SUCCESS": 2739,
+  "TOO_EARLY": 3,
+  "TOO_LATE": 41,
+  "WRONG_CELL": 4
+ }
+}
