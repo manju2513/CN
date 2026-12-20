@@ -1,0 +1,208 @@
+"""Phase 5 milestone 2 report: sensitivity ranking changes and the base-paper legacy scenario.
+
+  python scripts/phase5_m2_report.py [--sens results/phase5/m2/sensitivity_episodes.csv]
+                                     [--legacy results/phase5/m2/legacy_episodes.csv] [--out results/phase5/m2]
+
+Unit: environment (scenario x final-test seed; learned methods averaged over training seeds), as in M1.
+Writes
+  sens_means.csv       cost and avoidable RLFs per mechanism x setting x method (mean [95 % bootstrap CI])
+  sens_pairs.csv       per mechanism x setting: DW + shield vs two-stage, DW + shield vs BO, BO vs two-stage
+                       (diff, rel % [CI], Wilcoxon, Holm over all rows of the metric; seed-level differences)
+  sens_ranking.csv/md  method ranking per setting, change vs nominal, and whether each adjacent ordering is
+                       significant
+  sens_degradation.csv each method's paired cost change vs its own nominal environment
+  legacy_*.csv/md      legacy scenario: per speed and pooled, every method vs the corrected base-paper DQN
+  plots/sens_forest.{pdf,png}
+"""
+
+from __future__ import annotations
+
+import argparse
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+import controller  # noqa: E402,F401
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+import yaml  # noqa: E402
+
+from phase5 import analysis as A  # noqa: E402
+from phase5.config import load_phase5_config  # noqa: E402
+
+PAIRS = [("dw_shield", "two_stage"), ("dw_shield", "bayes_opt"), ("bayes_opt", "two_stage")]
+METRICS = ["total_cost_per_ue_min", "rlf_av_avoidable_per_ue_min"]
+
+
+def per_setting(df: pd.DataFrame, setting: str) -> pd.DataFrame:
+    return df[df.setting == setting]
+
+
+def ranking(df, mech, setting, methods, boot, alpha):
+    d = per_setting(df, setting)
+    means = {m: A.env_values(d, mech, m, "total_cost_per_ue_min").mean() for m in methods}
+    order = sorted(methods, key=lambda m: means[m])
+    links = []
+    for a, b in zip(order, order[1:]):
+        r = A.paired(d, mech, a, b, "total_cost_per_ue_min", boot)
+        links.append("<" if r["wilcoxon_p"] < alpha else "~")      # unadjusted here; Holm in sens_pairs.csv
+    s = order[0]
+    for l, m in zip(links, order[1:]):
+        s += f" {l} {m}"
+    return order, s
+
+
+def forest(pairs: pd.DataFrame, settings, rc, out: pathlib.Path) -> None:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    p = pairs[pairs.metric == "total_cost_per_ue_min"]
+    mechs = list(dict.fromkeys(p.mech))
+    comps = [("dw_shield", "two_stage"), ("bayes_opt", "two_stage")]
+    colors = {"dw_shield": "#257de0", "bayes_opt": "#f47230"}
+    fig, axes = plt.subplots(1, len(mechs), figsize=(7.0, 3.6), sharey=True, squeeze=False, constrained_layout=True)
+    for k, mech in enumerate(mechs):
+        ax = axes[0, k]
+        for off, (a, b) in zip((-0.15, 0.15), comps):
+            g = p[(p.mech == mech) & (p.method == a) & (p.vs == b)].set_index("setting").reindex(settings)
+            y = np.arange(len(settings)) + off
+            ax.errorbar(g.rel_pct, y, xerr=[g.rel_pct - g.rel_lo, g.rel_hi - g.rel_pct], fmt="o", ms=4,
+                        color=colors[a], elinewidth=1.2, capsize=0,
+                        label=f"{rc['method_labels'][a]} vs {rc['method_labels'][b]}" if k == 0 else None)
+        ax.axvline(0, color="#9c9c9c", linewidth=0.8)
+        ax.set_yticks(range(len(settings)), settings, fontsize=7)
+        if k == 0:
+            ax.invert_yaxis()                          # shared y axis: invert once (nominal on top)
+        ax.set_title(rc["mech_labels"][mech], fontsize=8)
+        ax.set_xlabel("cost change vs two-stage % (negative = lower cost)", fontsize=7)
+        ax.tick_params(axis="x", labelsize=7)
+        ax.grid(axis="x", color="#e6e6e6", linewidth=0.6)
+        for s in ("top", "right"):
+            ax.spines[s].set_visible(False)
+    fig.legend(loc="outside upper center", ncol=2, fontsize=7, frameon=False)
+    for ext in ("png", "pdf"):
+        fig.savefig(out / "plots" / f"sens_forest.{ext}", dpi=rc["plots"]["dpi"])
+    plt.close(fig)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--sens", default="results/phase5/m2/sensitivity_episodes.csv")
+    ap.add_argument("--legacy", default="results/phase5/m2/legacy_episodes.csv")
+    ap.add_argument("--out", default="results/phase5/m2")
+    a = ap.parse_args()
+    p5 = load_phase5_config()
+    boot, alpha = p5.stats.bootstrap, float(p5.stats.alpha)
+    rc = yaml.safe_load((ROOT / "config" / "phase5_report.yaml").read_text(encoding="utf-8"))
+    cfg = yaml.safe_load((ROOT / "config" / "phase5_m2.yaml").read_text(encoding="utf-8"))
+    out = ROOT / a.out
+    (out / "plots").mkdir(parents=True, exist_ok=True)
+    md = ["# Phase 5 M2: sensitivity and legacy scenario (generated by scripts/phase5_m2_report.py)", ""]
+
+    sp = ROOT / a.sens
+    if sp.exists():
+        df = pd.read_csv(sp)
+        settings = [s for s in cfg["sensitivity"]["settings"] if s in set(df.setting)]
+        methods = cfg["sensitivity"]["methods"]
+        means, pairs, rank, deg = [], [], [], []
+        for mech in cfg["sensitivity"]["mechs"]:
+            nom = per_setting(df, "nominal")
+            for s in settings:
+                d = per_setting(df, s)
+                for m in methods:
+                    for met in METRICS:
+                        e = A.env_summary(d, mech, m, met, boot)
+                        means.append({"mech": mech, "setting": s, "method": m, "metric": met, **e})
+                    if s != "nominal":                      # paired change vs the method's own nominal environment
+                        va = A.env_values(d, mech, m, "total_cost_per_ue_min")
+                        vb = A.env_values(nom, mech, m, "total_cost_per_ue_min")
+                        j = va.index.intersection(vb.index)
+                        x, y = va.loc[j].to_numpy(), vb.loc[j].to_numpy()
+                        deg.append({"mech": mech, "setting": s, "method": m, "n_env": len(j),
+                                    "nominal": y.mean(), "perturbed": x.mean(), "rel_pct": 100 * (x.mean() / y.mean() - 1),
+                                    "wilcoxon_p": A.wilcoxon(x - y)})
+                for met in METRICS:
+                    for ma, mb in PAIRS:
+                        pairs.append({"setting": s, **A.paired(d, mech, ma, mb, met, boot)})
+                order, txt = ranking(df, mech, s, methods, boot, alpha)
+                rank.append({"mech": mech, "setting": s, "order": " < ".join(order), "detail": txt})
+        means, pairs, rank, deg = map(pd.DataFrame, (means, pairs, rank, deg))
+        pairs["p_holm"] = np.nan
+        for _, g in pairs.groupby("metric"):
+            pairs.loc[g.index, "p_holm"] = A.holm(g.wilcoxon_p.to_numpy())
+        pairs["significant"] = pairs.p_holm < alpha
+        for mech in rank.mech.unique():
+            r = rank[rank.mech == mech]
+            nominal = r[r.setting == "nominal"].order.iloc[0]
+            rank.loc[r.index, "changed_vs_nominal"] = r.order != nominal
+        means.to_csv(out / "sens_means.csv", index=False)
+        pairs.to_csv(out / "sens_pairs.csv", index=False)
+        rank.to_csv(out / "sens_ranking.csv", index=False)
+        deg.to_csv(out / "sens_degradation.csv", index=False)
+        forest(pairs, settings, rc, out)
+        lab = rc["method_labels"]
+        md += ["## Sensitivity: cost per UE-min (mean over environments) and ranking", "",
+               "Ranking detail: `<` = paired Wilcoxon p < 0.05 (unadjusted) between neighbours, `~` = not "
+               "significant. Holm-adjusted pairwise tests are in the next table.", ""]
+        for mech in rank.mech.unique():
+            md += [f"### {rc['mech_labels'][mech]}", "",
+                   "| Setting | " + " | ".join(lab[m] for m in methods) + " | Ranking | Changed vs nominal |",
+                   "|---|" + "---|" * (len(methods) + 2)]
+            for s in settings:
+                c = means[(means.mech == mech) & (means.setting == s) & (means.metric == METRICS[0])].set_index("method")
+                r = rank[(rank.mech == mech) & (rank.setting == s)].iloc[0]
+                md.append(f"| {s} | " + " | ".join(f"{c.loc[m, 'mean']:.2f}" for m in methods)
+                          + f" | {r.detail} | {'**yes**' if r.changed_vs_nominal else 'no'} |")
+            md.append("")
+        md += ["## Sensitivity: paired comparisons (Holm over all settings, mechanisms and pairs of a metric)", "",
+               "| Mech | Setting | Comparison | Metric | Rel % [CI] | Holm p | Seed diffs |", "|---|---|---|---|---|---|---|"]
+        for r in pairs.itertuples():
+            md.append(f"| {r.mech} | {r.setting} | {lab[r.method]} vs {lab[r.vs]} | {r.metric} | "
+                      f"{r.rel_pct:+.1f} [{r.rel_lo:+.1f}, {r.rel_hi:+.1f}] | "
+                      f"{'<1e-4' if r.p_holm < 1e-4 else f'{r.p_holm:.3g}'}{'' if r.significant else ' (n.s.)'} | "
+                      f"{r.seed_diffs if isinstance(r.seed_diffs, str) else ''} |")
+        md.append("")
+
+    lp = ROOT / a.legacy
+    if lp.exists():
+        lg = pd.read_csv(lp)
+        ref = "base_paper_fix"
+        rows = []
+        for sp_ in ["all"] + sorted(lg.scenario.unique()):
+            d = lg if sp_ == "all" else lg[lg.scenario == sp_]
+            for m in [x for x in rc["method_order"] if x in set(d.method)]:
+                r = {"scenario": sp_, "method": m}
+                for met in METRICS + ["rlf_per_ue_min", "ping_pong_per_ue_min", "too_early_per_ue_min",
+                                      "wrong_cell_per_ue_min", "too_late_per_ue_min", "ho_per_ue_s"]:
+                    r[met] = A.env_values(d, "a3", m, met).mean()
+                if m != ref:
+                    c = A.paired(d, "a3", m, ref, "total_cost_per_ue_min", boot)
+                    r.update(rel_pct=c["rel_pct"], rel_lo=c.get("rel_lo"), rel_hi=c.get("rel_hi"),
+                             wilcoxon_p=c["wilcoxon_p"], n_env=c["n_env"], seed_diffs=c["seed_diffs"])
+                rows.append(r)
+        t = pd.DataFrame(rows)
+        t["p_holm"] = np.nan
+        m_ = t.wilcoxon_p.notna()
+        t.loc[m_, "p_holm"] = A.holm(t.loc[m_, "wilcoxon_p"].to_numpy())
+        t.to_csv(out / "legacy_table.csv", index=False)
+        md += ["## Legacy scenario (base-paper Table I, config-only approximation), A3", "",
+               "Rel % vs the corrected base-paper DQN over the same environments (5 legacy seeds per speed); "
+               "Holm over all rows. With 5 or 15 environments the tests have little power.", "",
+               "| Speed | Method | Cost / UE-min | Avoidable RLF | RLF | PP | TE | WC | TL | HO / UE-s | vs base-paper % [CI] | Holm p |",
+               "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+        for r in t.itertuples():
+            vs = "reference" if r.method == ref else f"{r.rel_pct:+.1f} [{r.rel_lo:+.1f}, {r.rel_hi:+.1f}]"
+            p = "" if r.method == ref else f"{r.p_holm:.3g}"
+            md.append(f"| {r.scenario} | {rc['method_labels'][r.method]} | {r.total_cost_per_ue_min:.3f} | "
+                      f"{r.rlf_av_avoidable_per_ue_min:.3f} | {r.rlf_per_ue_min:.3f} | {r.ping_pong_per_ue_min:.3f} | "
+                      f"{r.too_early_per_ue_min:.3f} | {r.wrong_cell_per_ue_min:.3f} | {r.too_late_per_ue_min:.3f} | "
+                      f"{r.ho_per_ue_s:.3f} | {vs} | {p} |")
+        md.append("")
+    (out / "tables.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    print("\n".join(md[:60]))
+
+
+if __name__ == "__main__":
+    main()
