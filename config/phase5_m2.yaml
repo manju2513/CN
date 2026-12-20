@@ -1,0 +1,29 @@
+# Phase 5 milestone 2: sensitivity re-runs (and, once approved, the base-paper legacy scenario).
+# Separate from config/phase5.yaml so that file's SHA-256 in the frozen manifest stays valid.
+# Every setting is a config override of sim_v2/config/default.yaml; no simulator code changes.
+
+sensitivity:
+  mechs: [ltm, cho]
+  speeds_kmh: [30, 60, 120]
+  isd_m: 150
+  cell_load: 1.0
+  mobility: [random_waypoint, manhattan]
+  episodes: 5                        # final-test seeds of the matching nominal M1 scenario (paired with nominal)
+  methods: [dw_shield, two_stage, bayes_opt]   # best joint + shield; two-stage; strongest baseline in M1 (BO)
+  # BO keeps the settings it was tuned to for the NOMINAL scenario (manifest_tuning.json): every method is frozen
+  # and meets the perturbation unprepared; re-tuning BO per perturbation would give only BO knowledge of it.
+  settings:                          # name -> overrides merged into the scenario's simulator overrides
+    nominal: {}
+    all_nlos: {channel: {los: {mode: all_nlos}}}
+    load_0.5: {deployment: {cell_load: 0.5}}
+    load_0.75: {deployment: {cell_load: 0.75}}
+    los_transition_30m: {channel: {los: {transition_distance_m: 30.0}}}
+    l3_k1: {measurement: {l3: {filter_coefficient_k: 1}}}
+    intersite_corr_0.5: {channel: {shadowing: {inter_site_correlation: 0.5}}}
+    legacy_cmd_minus8dB: {handover: {command_delivery: per_transmission, command_decoding_threshold_dB: -8.0}}
+    fast_fading_off: {channel: {fast_fading: {enabled: false}}}
+
+m2:
+  workers: 11
+  out_dir: results/phase5/m2
+  cache_dir: results/phase5/job_cache/eval     # shared with M1: the nominal cells reuse M1's episodes

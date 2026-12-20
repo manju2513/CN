@@ -58,6 +58,7 @@ def episode_job(job: dict) -> dict:
     row = {"method": job["method"], "mech": mech, "train_seed": int(job["train_seed"]), "scenario": sc["name"],
            "scenario_index": int(sc["index"]), "speed": sc["speed"], "isd_m": sc["isd_m"],
            "cell_load": sc["cell_load"], "mobility": sc["mobility"], "seed": int(job["seed"]),
+           "setting": job.get("setting", "nominal"),
            "total_cost_per_ue_min": res["total_cost_per_ue_min"], "hof_per_ue_min": res["hof_per_ue_min"],
            "signalling_per_ue_s": sum(float(k.get(c, 0.0) or 0.0) for c in
                                       ("mr_per_ue_s", "prep_per_ue_s", "rrc_reconfig_per_ue_s", "l1_reports_per_ue_s")),
