@@ -1,0 +1,57 @@
+[2026-12-20 16:41:13] M2 legacy: 120 frozen files match; speeds [36, 72, 120]; seeds [990000, 990001, 990002, 990003, 990004]; 315 episodes; git 6f0d16a6d4792b00df3990371e301b6184868013
+[2026-12-20 16:41:13] [legacy] 315 episodes, 0 cached, 315 to run on 11 workers
+[2026-12-20 16:42:16] [legacy] 6/315 episodes, 10.5 s/episode, ETA 0.9 h
+[2026-12-20 16:43:00] [legacy] 12/315 episodes, 9.0 s/episode, ETA 0.8 h
+[2026-12-20 16:43:05] [legacy] 18/315 episodes, 6.2 s/episode, ETA 0.5 h
+[2026-12-20 16:43:56] [legacy] 24/315 episodes, 6.8 s/episode, ETA 0.5 h
+[2026-12-20 16:43:59] [legacy] 30/315 episodes, 5.5 s/episode, ETA 0.4 h
+[2026-12-20 16:44:48] [legacy] 36/315 episodes, 6.0 s/episode, ETA 0.5 h
+[2026-12-20 16:44:52] [legacy] 42/315 episodes, 5.2 s/episode, ETA 0.4 h
+[2026-12-20 16:45:45] [legacy] 48/315 episodes, 5.7 s/episode, ETA 0.4 h
+[2026-12-20 16:46:07] [legacy] 54/315 episodes, 5.4 s/episode, ETA 0.4 h
+[2026-12-20 16:46:41] [legacy] 60/315 episodes, 5.5 s/episode, ETA 0.4 h
+[2026-12-20 16:47:04] [legacy] 66/315 episodes, 5.3 s/episode, ETA 0.4 h
+[2026-12-20 16:47:29] [legacy] 72/315 episodes, 5.2 s/episode, ETA 0.4 h
+[2026-12-20 16:48:15] [legacy] 78/315 episodes, 5.4 s/episode, ETA 0.4 h
+[2026-12-20 16:48:19] [legacy] 84/315 episodes, 5.1 s/episode, ETA 0.3 h
+[2026-12-20 16:49:07] [legacy] 90/315 episodes, 5.3 s/episode, ETA 0.3 h
+[2026-12-20 16:49:22] [legacy] 96/315 episodes, 5.1 s/episode, ETA 0.3 h
+[2026-12-20 16:49:59] [legacy] 102/315 episodes, 5.2 s/episode, ETA 0.3 h
+[2026-12-20 16:50:31] [legacy] 108/315 episodes, 5.2 s/episode, ETA 0.3 h
+[2026-12-20 16:50:55] [legacy] 114/315 episodes, 5.1 s/episode, ETA 0.3 h
+[2026-12-20 16:51:41] [legacy] 120/315 episodes, 5.2 s/episode, ETA 0.3 h
+[2026-12-20 16:51:51] [legacy] 126/315 episodes, 5.1 s/episode, ETA 0.3 h
+[2026-12-20 16:52:30] [legacy] 132/315 episodes, 5.1 s/episode, ETA 0.3 h
+[2026-12-20 16:52:41] [legacy] 138/315 episodes, 5.0 s/episode, ETA 0.2 h
+[2026-12-20 16:53:20] [legacy] 144/315 episodes, 5.1 s/episode, ETA 0.2 h
+[2026-12-20 16:53:52] [legacy] 150/315 episodes, 5.1 s/episode, ETA 0.2 h
+[2026-12-20 16:54:13] [legacy] 156/315 episodes, 5.0 s/episode, ETA 0.2 h
+[2026-12-20 16:54:50] [legacy] 162/315 episodes, 5.0 s/episode, ETA 0.2 h
+[2026-12-20 16:55:06] [legacy] 168/315 episodes, 5.0 s/episode, ETA 0.2 h
+[2026-12-20 16:55:49] [legacy] 174/315 episodes, 5.0 s/episode, ETA 0.2 h
+[2026-12-20 16:56:20] [legacy] 180/315 episodes, 5.0 s/episode, ETA 0.2 h
+[2026-12-20 16:56:47] [legacy] 186/315 episodes, 5.0 s/episode, ETA 0.2 h
+[2026-12-20 16:57:21] [legacy] 192/315 episodes, 5.0 s/episode, ETA 0.2 h
+[2026-12-20 16:57:34] [legacy] 198/315 episodes, 5.0 s/episode, ETA 0.2 h
+[2026-12-20 16:58:11] [legacy] 204/315 episodes, 5.0 s/episode, ETA 0.2 h
+[2026-12-20 16:58:23] [legacy] 210/315 episodes, 4.9 s/episode, ETA 0.1 h
+[2026-12-20 16:59:05] [legacy] 216/315 episodes, 5.0 s/episode, ETA 0.1 h
+[2026-12-20 16:59:25] [legacy] 222/315 episodes, 4.9 s/episode, ETA 0.1 h
+[2026-12-20 16:59:56] [legacy] 228/315 episodes, 4.9 s/episode, ETA 0.1 h
+[2026-12-20 17:00:32] [legacy] 234/315 episodes, 5.0 s/episode, ETA 0.1 h
+[2026-12-20 17:00:50] [legacy] 240/315 episodes, 4.9 s/episode, ETA 0.1 h
+[2026-12-20 17:01:39] [legacy] 246/315 episodes, 5.0 s/episode, ETA 0.1 h
+[2026-12-20 17:01:45] [legacy] 252/315 episodes, 4.9 s/episode, ETA 0.1 h
+[2026-12-20 17:02:26] [legacy] 258/315 episodes, 4.9 s/episode, ETA 0.1 h
+[2026-12-20 17:02:32] [legacy] 264/315 episodes, 4.8 s/episode, ETA 0.1 h
+[2026-12-20 17:03:13] [legacy] 270/315 episodes, 4.9 s/episode, ETA 0.1 h
+[2026-12-20 17:03:45] [legacy] 276/315 episodes, 4.9 s/episode, ETA 0.1 h
+[2026-12-20 17:04:04] [legacy] 282/315 episodes, 4.9 s/episode, ETA 0.0 h
+[2026-12-20 17:04:47] [legacy] 288/315 episodes, 4.9 s/episode, ETA 0.0 h
+[2026-12-20 17:04:54] [legacy] 294/315 episodes, 4.8 s/episode, ETA 0.0 h
+[2026-12-20 17:05:42] [legacy] 300/315 episodes, 4.9 s/episode, ETA 0.0 h
+[2026-12-20 17:06:05] [legacy] 306/315 episodes, 4.9 s/episode, ETA 0.0 h
+[2026-12-20 17:06:29] [legacy] 312/315 episodes, 4.9 s/episode, ETA 0.0 h
+[2026-12-20 17:06:30] [legacy] 315/315 episodes, 4.8 s/episode, ETA 0.0 h
+[2026-12-20 17:06:32] legacy_episodes.csv: 315 rows
+[2026-12-20 17:06:32] done

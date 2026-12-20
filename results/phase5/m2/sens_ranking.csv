@@ -1,0 +1,19 @@
+mech,setting,order,detail,changed_vs_nominal
+ltm,nominal,bayes_opt < dw_shield < two_stage,bayes_opt < dw_shield < two_stage,False
+ltm,all_nlos,bayes_opt < dw_shield < two_stage,bayes_opt < dw_shield < two_stage,False
+ltm,load_0.5,bayes_opt < dw_shield < two_stage,bayes_opt < dw_shield < two_stage,False
+ltm,load_0.75,bayes_opt < dw_shield < two_stage,bayes_opt < dw_shield < two_stage,False
+ltm,los_transition_30m,bayes_opt < dw_shield < two_stage,bayes_opt < dw_shield < two_stage,False
+ltm,l3_k1,bayes_opt < dw_shield < two_stage,bayes_opt < dw_shield < two_stage,False
+ltm,intersite_corr_0.5,bayes_opt < dw_shield < two_stage,bayes_opt < dw_shield < two_stage,False
+ltm,legacy_cmd_minus8dB,dw_shield < two_stage < bayes_opt,dw_shield ~ two_stage ~ bayes_opt,True
+ltm,fast_fading_off,bayes_opt < dw_shield < two_stage,bayes_opt ~ dw_shield < two_stage,False
+cho,nominal,bayes_opt < dw_shield < two_stage,bayes_opt < dw_shield < two_stage,False
+cho,all_nlos,bayes_opt < dw_shield < two_stage,bayes_opt < dw_shield < two_stage,False
+cho,load_0.5,bayes_opt < dw_shield < two_stage,bayes_opt < dw_shield < two_stage,False
+cho,load_0.75,bayes_opt < dw_shield < two_stage,bayes_opt < dw_shield < two_stage,False
+cho,los_transition_30m,bayes_opt < dw_shield < two_stage,bayes_opt < dw_shield < two_stage,False
+cho,l3_k1,bayes_opt < dw_shield < two_stage,bayes_opt < dw_shield < two_stage,False
+cho,intersite_corr_0.5,bayes_opt < dw_shield < two_stage,bayes_opt < dw_shield < two_stage,False
+cho,legacy_cmd_minus8dB,bayes_opt < dw_shield < two_stage,bayes_opt < dw_shield < two_stage,False
+cho,fast_fading_off,bayes_opt < dw_shield < two_stage,bayes_opt < dw_shield < two_stage,False

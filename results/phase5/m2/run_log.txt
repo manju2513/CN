@@ -1,0 +1,50 @@
+[2026-12-20 08:44:09] M2 sensitivity: 120 frozen files match; 6 scenarios x 9 settings x 5 seeds; methods ['dw_shield', 'two_stage', 'bayes_opt']; 5940 episodes; git bf5e3a9cb068fbfba1d9a4c7148c9b45a5fcd1cf
+[2026-12-20 08:44:10] [m2] 5940 episodes, 528 cached, 5412 to run on 11 workers
+[2026-12-20 08:53:40] [m2] 646/5940 episodes, 4.8 s/episode, ETA 7.1 h
+[2026-12-20 09:02:26] [m2] 764/5940 episodes, 4.6 s/episode, ETA 6.7 h
+[2026-12-20 09:11:40] [m2] 882/5940 episodes, 4.7 s/episode, ETA 6.5 h
+[2026-12-20 09:20:54] [m2] 1000/5940 episodes, 4.7 s/episode, ETA 6.4 h
+[2026-12-20 09:30:40] [m2] 1118/5940 episodes, 4.7 s/episode, ETA 6.3 h
+[2026-12-20 09:39:57] [m2] 1236/5940 episodes, 4.7 s/episode, ETA 6.2 h
+[2026-12-20 09:49:23] [m2] 1354/5940 episodes, 4.7 s/episode, ETA 6.0 h
+[2026-12-20 10:02:51] [m2] 1472/5940 episodes, 5.0 s/episode, ETA 6.2 h
+[2026-12-20 10:17:44] [m2] 1590/5940 episodes, 5.3 s/episode, ETA 6.4 h
+[2026-12-20 10:28:14] [m2] 1708/5940 episodes, 5.3 s/episode, ETA 6.2 h
+[2026-12-20 10:39:59] [m2] 1826/5940 episodes, 5.4 s/episode, ETA 6.1 h
+[2026-12-20 10:54:29] [m2] 1944/5940 episodes, 5.5 s/episode, ETA 6.1 h
+[2026-12-20 11:08:59] [m2] 2062/5940 episodes, 5.7 s/episode, ETA 6.1 h
+[2026-12-20 11:20:59] [m2] 2180/5940 episodes, 5.7 s/episode, ETA 5.9 h
+[2026-12-20 11:30:03] [m2] 2298/5940 episodes, 5.6 s/episode, ETA 5.7 h
+[2026-12-20 11:40:24] [m2] 2416/5940 episodes, 5.6 s/episode, ETA 5.5 h
+[2026-12-20 11:51:25] [m2] 2534/5940 episodes, 5.6 s/episode, ETA 5.3 h
+[2026-12-20 12:02:06] [m2] 2652/5940 episodes, 5.6 s/episode, ETA 5.1 h
+[2026-12-20 12:10:48] [m2] 2770/5940 episodes, 5.5 s/episode, ETA 4.9 h
+[2026-12-20 12:19:59] [m2] 2888/5940 episodes, 5.5 s/episode, ETA 4.7 h
+[2026-12-20 12:29:49] [m2] 3006/5940 episodes, 5.5 s/episode, ETA 4.5 h
+[2026-12-20 12:39:06] [m2] 3124/5940 episodes, 5.4 s/episode, ETA 4.2 h
+[2026-12-20 12:48:50] [m2] 3242/5940 episodes, 5.4 s/episode, ETA 4.1 h
+[2026-12-20 12:58:36] [m2] 3360/5940 episodes, 5.4 s/episode, ETA 3.9 h
+[2026-12-20 13:09:47] [m2] 3478/5940 episodes, 5.4 s/episode, ETA 3.7 h
+[2026-12-20 13:20:21] [m2] 3596/5940 episodes, 5.4 s/episode, ETA 3.5 h
+[2026-12-20 13:31:58] [m2] 3714/5940 episodes, 5.4 s/episode, ETA 3.4 h
+[2026-12-20 13:40:39] [m2] 3832/5940 episodes, 5.4 s/episode, ETA 3.2 h
+[2026-12-20 13:48:45] [m2] 3950/5940 episodes, 5.3 s/episode, ETA 3.0 h
+[2026-12-20 13:58:10] [m2] 4068/5940 episodes, 5.3 s/episode, ETA 2.8 h
+[2026-12-20 14:08:25] [m2] 4186/5940 episodes, 5.3 s/episode, ETA 2.6 h
+[2026-12-20 14:20:43] [m2] 4304/5940 episodes, 5.3 s/episode, ETA 2.4 h
+[2026-12-20 14:31:46] [m2] 4422/5940 episodes, 5.4 s/episode, ETA 2.3 h
+[2026-12-20 14:42:32] [m2] 4540/5940 episodes, 5.4 s/episode, ETA 2.1 h
+[2026-12-20 14:54:09] [m2] 4658/5940 episodes, 5.4 s/episode, ETA 1.9 h
+[2026-12-20 15:05:43] [m2] 4776/5940 episodes, 5.4 s/episode, ETA 1.7 h
+[2026-12-20 15:14:30] [m2] 4894/5940 episodes, 5.4 s/episode, ETA 1.6 h
+[2026-12-20 15:23:12] [m2] 5012/5940 episodes, 5.3 s/episode, ETA 1.4 h
+[2026-12-20 15:32:23] [m2] 5130/5940 episodes, 5.3 s/episode, ETA 1.2 h
+[2026-12-20 15:41:08] [m2] 5248/5940 episodes, 5.3 s/episode, ETA 1.0 h
+[2026-12-20 15:51:44] [m2] 5366/5940 episodes, 5.3 s/episode, ETA 0.8 h
+[2026-12-20 16:01:14] [m2] 5484/5940 episodes, 5.3 s/episode, ETA 0.7 h
+[2026-12-20 16:10:49] [m2] 5602/5940 episodes, 5.3 s/episode, ETA 0.5 h
+[2026-12-20 16:20:30] [m2] 5720/5940 episodes, 5.3 s/episode, ETA 0.3 h
+[2026-12-20 16:31:35] [m2] 5838/5940 episodes, 5.3 s/episode, ETA 0.1 h
+[2026-12-20 16:41:01] [m2] 5940/5940 episodes, 5.3 s/episode, ETA 0.0 h
+[2026-12-20 16:41:03] sensitivity_episodes.csv: 5940 rows
+[2026-12-20 16:41:03] done
