@@ -1,0 +1,202 @@
+{
+ "v3_isd150_load0.5_rwp": {
+  "a3_offset_dB": 3.0,
+  "time_to_trigger_ms": 480.0
+ },
+ "v30_isd150_load0.5_rwp": {
+  "a3_offset_dB": 2.0,
+  "time_to_trigger_ms": 40.0
+ },
+ "v60_isd150_load0.5_rwp": {
+  "a3_offset_dB": 4.5,
+  "time_to_trigger_ms": 40.0
+ },
+ "v120_isd150_load0.5_rwp": {
+  "a3_offset_dB": 4.0,
+  "time_to_trigger_ms": 40.0
+ },
+ "mixed_isd150_load0.5_rwp": {
+  "a3_offset_dB": 2.0,
+  "time_to_trigger_ms": 40.0
+ },
+ "v3_isd150_load0.75_rwp": {
+  "a3_offset_dB": 1.5,
+  "time_to_trigger_ms": 512.0
+ },
+ "v30_isd150_load0.75_rwp": {
+  "a3_offset_dB": 1.5,
+  "time_to_trigger_ms": 40.0
+ },
+ "v60_isd150_load0.75_rwp": {
+  "a3_offset_dB": 2.5,
+  "time_to_trigger_ms": 40.0
+ },
+ "v120_isd150_load0.75_rwp": {
+  "a3_offset_dB": 5.0,
+  "time_to_trigger_ms": 40.0
+ },
+ "mixed_isd150_load0.75_rwp": {
+  "a3_offset_dB": 2.0,
+  "time_to_trigger_ms": 40.0
+ },
+ "v3_isd100_load1_rwp": {
+  "a3_offset_dB": 0.0,
+  "time_to_trigger_ms": 512.0
+ },
+ "v30_isd100_load1_rwp": {
+  "a3_offset_dB": 1.5,
+  "time_to_trigger_ms": 40.0
+ },
+ "v60_isd100_load1_rwp": {
+  "a3_offset_dB": 1.5,
+  "time_to_trigger_ms": 40.0
+ },
+ "v120_isd100_load1_rwp": {
+  "a3_offset_dB": 0.5,
+  "time_to_trigger_ms": 40.0
+ },
+ "mixed_isd100_load1_rwp": {
+  "a3_offset_dB": 1.5,
+  "time_to_trigger_ms": 40.0
+ },
+ "v3_isd150_load1_rwp": {
+  "a3_offset_dB": 1.5,
+  "time_to_trigger_ms": 160.0
+ },
+ "v30_isd150_load1_rwp": {
+  "a3_offset_dB": 1.5,
+  "time_to_trigger_ms": 40.0
+ },
+ "v60_isd150_load1_rwp": {
+  "a3_offset_dB": 3.5,
+  "time_to_trigger_ms": 40.0
+ },
+ "v120_isd150_load1_rwp": {
+  "a3_offset_dB": 3.0,
+  "time_to_trigger_ms": 40.0
+ },
+ "mixed_isd150_load1_rwp": {
+  "a3_offset_dB": 2.0,
+  "time_to_trigger_ms": 40.0
+ },
+ "v3_isd200_load1_rwp": {
+  "a3_offset_dB": 1.0,
+  "time_to_trigger_ms": 480.0
+ },
+ "v30_isd200_load1_rwp": {
+  "a3_offset_dB": 1.5,
+  "time_to_trigger_ms": 40.0
+ },
+ "v60_isd200_load1_rwp": {
+  "a3_offset_dB": 4.0,
+  "time_to_trigger_ms": 40.0
+ },
+ "v120_isd200_load1_rwp": {
+  "a3_offset_dB": 8.0,
+  "time_to_trigger_ms": 40.0
+ },
+ "mixed_isd200_load1_rwp": {
+  "a3_offset_dB": 4.0,
+  "time_to_trigger_ms": 40.0
+ },
+ "v3_isd150_load0.5_manh": {
+  "a3_offset_dB": 1.0,
+  "time_to_trigger_ms": 320.0
+ },
+ "v30_isd150_load0.5_manh": {
+  "a3_offset_dB": 2.5,
+  "time_to_trigger_ms": 40.0
+ },
+ "v60_isd150_load0.5_manh": {
+  "a3_offset_dB": 5.0,
+  "time_to_trigger_ms": 40.0
+ },
+ "v120_isd150_load0.5_manh": {
+  "a3_offset_dB": 6.5,
+  "time_to_trigger_ms": 40.0
+ },
+ "mixed_isd150_load0.5_manh": {
+  "a3_offset_dB": 4.0,
+  "time_to_trigger_ms": 40.0
+ },
+ "v3_isd150_load0.75_manh": {
+  "a3_offset_dB": 2.5,
+  "time_to_trigger_ms": 100.0
+ },
+ "v30_isd150_load0.75_manh": {
+  "a3_offset_dB": 1.5,
+  "time_to_trigger_ms": 40.0
+ },
+ "v60_isd150_load0.75_manh": {
+  "a3_offset_dB": 3.5,
+  "time_to_trigger_ms": 40.0
+ },
+ "v120_isd150_load0.75_manh": {
+  "a3_offset_dB": 4.0,
+  "time_to_trigger_ms": 40.0
+ },
+ "mixed_isd150_load0.75_manh": {
+  "a3_offset_dB": 4.0,
+  "time_to_trigger_ms": 40.0
+ },
+ "v3_isd100_load1_manh": {
+  "a3_offset_dB": 1.5,
+  "time_to_trigger_ms": 40.0
+ },
+ "v30_isd100_load1_manh": {
+  "a3_offset_dB": 1.0,
+  "time_to_trigger_ms": 40.0
+ },
+ "v60_isd100_load1_manh": {
+  "a3_offset_dB": 2.0,
+  "time_to_trigger_ms": 40.0
+ },
+ "v120_isd100_load1_manh": {
+  "a3_offset_dB": 2.0,
+  "time_to_trigger_ms": 40.0
+ },
+ "mixed_isd100_load1_manh": {
+  "a3_offset_dB": 2.0,
+  "time_to_trigger_ms": 40.0
+ },
+ "v3_isd150_load1_manh": {
+  "a3_offset_dB": 1.5,
+  "time_to_trigger_ms": 40.0
+ },
+ "v30_isd150_load1_manh": {
+  "a3_offset_dB": 1.5,
+  "time_to_trigger_ms": 40.0
+ },
+ "v60_isd150_load1_manh": {
+  "a3_offset_dB": 3.0,
+  "time_to_trigger_ms": 40.0
+ },
+ "v120_isd150_load1_manh": {
+  "a3_offset_dB": 5.5,
+  "time_to_trigger_ms": 40.0
+ },
+ "mixed_isd150_load1_manh": {
+  "a3_offset_dB": 4.0,
+  "time_to_trigger_ms": 40.0
+ },
+ "v3_isd200_load1_manh": {
+  "a3_offset_dB": 1.5,
+  "time_to_trigger_ms": 160.0
+ },
+ "v30_isd200_load1_manh": {
+  "a3_offset_dB": 1.0,
+  "time_to_trigger_ms": 40.0
+ },
+ "v60_isd200_load1_manh": {
+  "a3_offset_dB": 3.5,
+  "time_to_trigger_ms": 40.0
+ },
+ "v120_isd200_load1_manh": {
+  "a3_offset_dB": 6.0,
+  "time_to_trigger_ms": 40.0
+ },
+ "mixed_isd200_load1_manh": {
+  "a3_offset_dB": 5.5,
+  "time_to_trigger_ms": 40.0
+ }
+}

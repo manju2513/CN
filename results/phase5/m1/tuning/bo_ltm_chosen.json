@@ -1,0 +1,362 @@
+{
+ "v3_isd100_load0.5_rwp": {
+  "ltm_offset_dB": 3.5,
+  "ltm_time_to_trigger_ms": 160.0
+ },
+ "v30_isd100_load0.5_rwp": {
+  "ltm_offset_dB": 7.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v60_isd100_load0.5_rwp": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v120_isd100_load0.5_rwp": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "mixed_isd100_load0.5_rwp": {
+  "ltm_offset_dB": 7.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v3_isd150_load0.5_rwp": {
+  "ltm_offset_dB": 3.0,
+  "ltm_time_to_trigger_ms": 320.0
+ },
+ "v30_isd150_load0.5_rwp": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v60_isd150_load0.5_rwp": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v120_isd150_load0.5_rwp": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "mixed_isd150_load0.5_rwp": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v3_isd200_load0.5_rwp": {
+  "ltm_offset_dB": 0.0,
+  "ltm_time_to_trigger_ms": 640.0
+ },
+ "v30_isd200_load0.5_rwp": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v60_isd200_load0.5_rwp": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v120_isd200_load0.5_rwp": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 40.0
+ },
+ "mixed_isd200_load0.5_rwp": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v3_isd100_load0.75_rwp": {
+  "ltm_offset_dB": 4.0,
+  "ltm_time_to_trigger_ms": 160.0
+ },
+ "v30_isd100_load0.75_rwp": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v60_isd100_load0.75_rwp": {
+  "ltm_offset_dB": 7.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v120_isd100_load0.75_rwp": {
+  "ltm_offset_dB": 7.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "mixed_isd100_load0.75_rwp": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v3_isd150_load0.75_rwp": {
+  "ltm_offset_dB": 2.0,
+  "ltm_time_to_trigger_ms": 320.0
+ },
+ "v30_isd150_load0.75_rwp": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v60_isd150_load0.75_rwp": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v120_isd150_load0.75_rwp": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "mixed_isd150_load0.75_rwp": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v3_isd200_load0.75_rwp": {
+  "ltm_offset_dB": 7.5,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v30_isd200_load0.75_rwp": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v60_isd200_load0.75_rwp": {
+  "ltm_offset_dB": 7.5,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v120_isd200_load0.75_rwp": {
+  "ltm_offset_dB": 7.5,
+  "ltm_time_to_trigger_ms": 40.0
+ },
+ "mixed_isd200_load0.75_rwp": {
+  "ltm_offset_dB": 7.0,
+  "ltm_time_to_trigger_ms": 40.0
+ },
+ "v3_isd100_load1_rwp": {
+  "ltm_offset_dB": 4.0,
+  "ltm_time_to_trigger_ms": 80.0
+ },
+ "v30_isd100_load1_rwp": {
+  "ltm_offset_dB": 7.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v60_isd100_load1_rwp": {
+  "ltm_offset_dB": 6.5,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v120_isd100_load1_rwp": {
+  "ltm_offset_dB": 6.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "mixed_isd100_load1_rwp": {
+  "ltm_offset_dB": 6.5,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v3_isd150_load1_rwp": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 80.0
+ },
+ "v30_isd150_load1_rwp": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v60_isd150_load1_rwp": {
+  "ltm_offset_dB": 7.5,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v120_isd150_load1_rwp": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "mixed_isd150_load1_rwp": {
+  "ltm_offset_dB": 7.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v3_isd200_load1_rwp": {
+  "ltm_offset_dB": 4.0,
+  "ltm_time_to_trigger_ms": 160.0
+ },
+ "v30_isd200_load1_rwp": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v60_isd200_load1_rwp": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v120_isd200_load1_rwp": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "mixed_isd200_load1_rwp": {
+  "ltm_offset_dB": 7.0,
+  "ltm_time_to_trigger_ms": 40.0
+ },
+ "v3_isd100_load0.5_manh": {
+  "ltm_offset_dB": 6.0,
+  "ltm_time_to_trigger_ms": 80.0
+ },
+ "v30_isd100_load0.5_manh": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v60_isd100_load0.5_manh": {
+  "ltm_offset_dB": 7.5,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v120_isd100_load0.5_manh": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "mixed_isd100_load0.5_manh": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v3_isd150_load0.5_manh": {
+  "ltm_offset_dB": 3.0,
+  "ltm_time_to_trigger_ms": 240.0
+ },
+ "v30_isd150_load0.5_manh": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v60_isd150_load0.5_manh": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 40.0
+ },
+ "v120_isd150_load0.5_manh": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "mixed_isd150_load0.5_manh": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v3_isd200_load0.5_manh": {
+  "ltm_offset_dB": 4.0,
+  "ltm_time_to_trigger_ms": 120.0
+ },
+ "v30_isd200_load0.5_manh": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v60_isd200_load0.5_manh": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 40.0
+ },
+ "v120_isd200_load0.5_manh": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 40.0
+ },
+ "mixed_isd200_load0.5_manh": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 80.0
+ },
+ "v3_isd100_load0.75_manh": {
+  "ltm_offset_dB": 4.0,
+  "ltm_time_to_trigger_ms": 160.0
+ },
+ "v30_isd100_load0.75_manh": {
+  "ltm_offset_dB": 7.5,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v60_isd100_load0.75_manh": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v120_isd100_load0.75_manh": {
+  "ltm_offset_dB": 7.5,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "mixed_isd100_load0.75_manh": {
+  "ltm_offset_dB": 7.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v3_isd150_load0.75_manh": {
+  "ltm_offset_dB": 1.0,
+  "ltm_time_to_trigger_ms": 480.0
+ },
+ "v30_isd150_load0.75_manh": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v60_isd150_load0.75_manh": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v120_isd150_load0.75_manh": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "mixed_isd150_load0.75_manh": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v3_isd200_load0.75_manh": {
+  "ltm_offset_dB": 4.0,
+  "ltm_time_to_trigger_ms": 80.0
+ },
+ "v30_isd200_load0.75_manh": {
+  "ltm_offset_dB": 7.5,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v60_isd200_load0.75_manh": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v120_isd200_load0.75_manh": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "mixed_isd200_load0.75_manh": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v3_isd100_load1_manh": {
+  "ltm_offset_dB": 1.5,
+  "ltm_time_to_trigger_ms": 240.0
+ },
+ "v30_isd100_load1_manh": {
+  "ltm_offset_dB": 7.5,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v60_isd100_load1_manh": {
+  "ltm_offset_dB": 7.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v120_isd100_load1_manh": {
+  "ltm_offset_dB": 6.5,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "mixed_isd100_load1_manh": {
+  "ltm_offset_dB": 7.5,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v3_isd150_load1_manh": {
+  "ltm_offset_dB": 2.0,
+  "ltm_time_to_trigger_ms": 160.0
+ },
+ "v30_isd150_load1_manh": {
+  "ltm_offset_dB": 7.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v60_isd150_load1_manh": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v120_isd150_load1_manh": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "mixed_isd150_load1_manh": {
+  "ltm_offset_dB": 7.5,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v3_isd200_load1_manh": {
+  "ltm_offset_dB": 6.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v30_isd200_load1_manh": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v60_isd200_load1_manh": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "v120_isd200_load1_manh": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ },
+ "mixed_isd200_load1_manh": {
+  "ltm_offset_dB": 8.0,
+  "ltm_time_to_trigger_ms": 0.0
+ }
+}

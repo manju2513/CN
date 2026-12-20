@@ -35,6 +35,8 @@ heatmap:
   methods: [dw, dw_shield, bayes_opt]
   cell_load: 1.0                    # speed x ISD cells use the full-load scenarios (both mobility models), the
                                     #   only load every mechanism's design covers at every ISD
+  color_limit_pct: 20               # colour saturates beyond +-20 % (3 km/h cells: costs < 1 per UE-min make
+                                    #   percentages extreme); the printed numbers are exact
   diverging: {better: "#1757ac", mid: "#efefef", worse: "#c62f30"}   # dataviz reference blue / gray / red
 cost_breakdown:                     # failure types (config/phase3.yaml reward.outcome_cost) in stacking order
   components:

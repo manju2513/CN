@@ -78,6 +78,8 @@ def paired(df: pd.DataFrame, mech: str, a: str, b: str, metric: str, boot, direc
     sa, sb = seed_values(df, mech, a, metric, envs), seed_values(df, mech, b, metric, envs)
     if len(sb) == 1 and -1 in sb.index:
         sd = sa - float(sb.iloc[0])
+    elif len(sa) == 1 and -1 in sa.index:                # baseline vs a learned method: one value per seed of b
+        sd = float(sa.iloc[0]) - sb
     else:
         sd = (sa - sb).dropna()
     out["seed_diffs"] = " ".join(f"{v:+.3f}" for v in sd.to_numpy())

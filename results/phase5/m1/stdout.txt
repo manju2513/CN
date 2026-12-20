@@ -1,0 +1,57 @@
+[2026-12-18 17:25:45] start all: 120 frozen files match the manifest; design ltm 90 scenarios x 3, cho 50 scenarios x 5, a3 50 scenarios x 5
+[2026-12-18 17:25:45] manifest_tuning.json written: {'ltm': {'path': 'results/phase5/m1/tuning/bo_ltm_chosen.json', 'sha256': 'fbb63be8806dc240d460d4371c47cd85a8983a0dd48b2badeb5e411a05534e34', 'n_scenarios': 90}, 'cho': {'path': 'results/phase5/m1/tuning/bo_cho_chosen.json', 'sha256': 'e62878d1ed6d8047205a01677db949d0965a52dbbfc9ddbe13720d52717f64e4', 'n_scenarios': 50}, 'a3': {'path': 'results/phase5/m1/tuning/bo_a3_chosen.json', 'sha256': '50bbaa07ddc1c74d35df586865092a5ca46aa93c94dcbd17fb32f00cd36f60c5', 'n_scenarios': 50}}
+[2026-12-18 17:25:50] final-test evaluation: design reduced, 19980 episodes; git 4d1514b69f79faa0d309fc02f1e11bf44cee0c4c
+[2026-12-18 17:25:51] [final-test] 19980 episodes, 1164 cached, 18816 to run on 11 workers
+[2026-12-18 17:54:57] [final-test] 1563/19980 episodes, 4.4 s/episode, ETA 22.4 h
+[2026-12-18 18:20:59] [final-test] 1962/19980 episodes, 4.1 s/episode, ETA 20.7 h
+[2026-12-18 18:37:50] start all: 120 frozen files match the manifest; design ltm 90 scenarios x 3, cho 50 scenarios x 5, a3 50 scenarios x 5
+[2026-12-18 18:37:50] manifest_tuning.json written: {'ltm': {'path': 'results/phase5/m1/tuning/bo_ltm_chosen.json', 'sha256': 'fbb63be8806dc240d460d4371c47cd85a8983a0dd48b2badeb5e411a05534e34', 'n_scenarios': 90}, 'cho': {'path': 'results/phase5/m1/tuning/bo_cho_chosen.json', 'sha256': 'e62878d1ed6d8047205a01677db949d0965a52dbbfc9ddbe13720d52717f64e4', 'n_scenarios': 50}, 'a3': {'path': 'results/phase5/m1/tuning/bo_a3_chosen.json', 'sha256': '50bbaa07ddc1c74d35df586865092a5ca46aa93c94dcbd17fb32f00cd36f60c5', 'n_scenarios': 50}}
+[2026-12-18 18:37:52] final-test evaluation: design reduced, 19980 episodes; git 4d1514b69f79faa0d309fc02f1e11bf44cee0c4c
+[2026-12-18 18:37:54] [final-test] 19980 episodes, 2196 cached, 17784 to run on 11 workers
+[2026-12-18 19:10:46] [final-test] 2595/19980 episodes, 4.9 s/episode, ETA 23.9 h
+[2026-12-18 19:46:15] [final-test] 2994/19980 episodes, 5.1 s/episode, ETA 24.2 h
+[2026-12-18 20:26:32] [final-test] 3393/19980 episodes, 5.4 s/episode, ETA 25.1 h
+[2026-12-18 20:58:55] [final-test] 3792/19980 episodes, 5.3 s/episode, ETA 23.8 h
+[2026-12-18 21:31:03] [final-test] 4191/19980 episodes, 5.2 s/episode, ETA 22.8 h
+[2026-12-18 22:01:35] [final-test] 4590/19980 episodes, 5.1 s/episode, ETA 21.8 h
+[2026-12-18 22:34:41] [final-test] 4989/19980 episodes, 5.1 s/episode, ETA 21.2 h
+[2026-12-18 23:01:28] [final-test] 5388/19980 episodes, 5.0 s/episode, ETA 20.1 h
+[2026-12-18 23:28:14] [final-test] 5787/19980 episodes, 4.9 s/episode, ETA 19.1 h
+[2026-12-19 00:06:15] [final-test] 6186/19980 episodes, 4.9 s/episode, ETA 18.9 h
+[2026-12-19 05:06:40] [final-test] 6585/19980 episodes, 8.6 s/episode, ETA 32.0 h
+[2026-12-19 05:35:24] [final-test] 6984/19980 episodes, 8.2 s/episode, ETA 29.7 h
+[2026-12-19 06:08:17] [final-test] 7383/19980 episodes, 8.0 s/episode, ETA 27.9 h
+[2026-12-19 06:39:23] [final-test] 7782/19980 episodes, 7.7 s/episode, ETA 26.3 h
+[2026-12-19 08:56:28] [final-test] 8181/19980 episodes, 8.6 s/episode, ETA 28.2 h
+[2026-12-19 09:34:40] [final-test] 8580/19980 episodes, 8.4 s/episode, ETA 26.7 h
+[2026-12-19 18:15:59] [final-test] 8979/19980 episodes, 12.5 s/episode, ETA 38.3 h
+[2026-12-19 18:45:30] [final-test] 9378/19980 episodes, 12.1 s/episode, ETA 35.6 h
+[2026-12-19 19:16:06] [final-test] 9777/19980 episodes, 11.7 s/episode, ETA 33.2 h
+[2026-12-19 19:47:07] [final-test] 10176/19980 episodes, 11.3 s/episode, ETA 30.9 h
+[2026-12-19 20:23:25] [final-test] 10575/19980 episodes, 11.1 s/episode, ETA 28.9 h
+[2026-12-19 20:57:54] [final-test] 10974/19980 episodes, 10.8 s/episode, ETA 27.0 h
+[2026-12-19 21:22:38] [final-test] 11373/19980 episodes, 10.5 s/episode, ETA 25.1 h
+[2026-12-19 21:48:54] [final-test] 11772/19980 episodes, 10.2 s/episode, ETA 23.3 h
+[2026-12-19 22:16:09] [final-test] 12171/19980 episodes, 10.0 s/episode, ETA 21.6 h
+[2026-12-19 22:46:42] [final-test] 12570/19980 episodes, 9.8 s/episode, ETA 20.1 h
+[2026-12-19 23:16:45] [final-test] 12969/19980 episodes, 9.6 s/episode, ETA 18.6 h
+[2026-12-19 23:47:47] [final-test] 13368/19980 episodes, 9.4 s/episode, ETA 17.3 h
+[2026-12-20 00:17:14] [final-test] 13767/19980 episodes, 9.2 s/episode, ETA 15.9 h
+[2026-12-20 00:45:46] [final-test] 14166/19980 episodes, 9.1 s/episode, ETA 14.6 h
+[2026-12-20 01:15:16] [final-test] 14565/19980 episodes, 8.9 s/episode, ETA 13.4 h
+[2026-12-20 01:39:35] [final-test] 14964/19980 episodes, 8.7 s/episode, ETA 12.2 h
+[2026-12-20 02:05:02] [final-test] 15363/19980 episodes, 8.6 s/episode, ETA 11.0 h
+[2026-12-20 02:29:22] [final-test] 15762/19980 episodes, 8.5 s/episode, ETA 9.9 h
+[2026-12-20 02:58:07] [final-test] 16161/19980 episodes, 8.3 s/episode, ETA 8.8 h
+[2026-12-20 03:24:47] [final-test] 16560/19980 episodes, 8.2 s/episode, ETA 7.8 h
+[2026-12-20 03:53:15] [final-test] 16959/19980 episodes, 8.1 s/episode, ETA 6.8 h
+[2026-12-20 04:22:19] [final-test] 17358/19980 episodes, 8.0 s/episode, ETA 5.8 h
+[2026-12-20 04:50:24] [final-test] 17757/19980 episodes, 7.9 s/episode, ETA 4.9 h
+[2026-12-20 05:15:51] [final-test] 18156/19980 episodes, 7.8 s/episode, ETA 4.0 h
+[2026-12-20 05:44:21] [final-test] 18555/19980 episodes, 7.7 s/episode, ETA 3.1 h
+[2026-12-20 06:13:40] [final-test] 18954/19980 episodes, 7.6 s/episode, ETA 2.2 h
+[2026-12-20 06:44:46] [final-test] 19353/19980 episodes, 7.6 s/episode, ETA 1.3 h
+[2026-12-20 07:14:54] [final-test] 19752/19980 episodes, 7.5 s/episode, ETA 0.5 h
+[2026-12-20 07:33:35] [final-test] 19980/19980 episodes, 7.5 s/episode, ETA 0.0 h
+[2026-12-20 07:33:38] episodes.csv: 19980 rows
+[2026-12-20 07:33:38] done

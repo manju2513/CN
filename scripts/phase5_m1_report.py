@@ -140,7 +140,7 @@ def heatmap(df, rc, p5, out: pathlib.Path) -> pd.DataFrame:
     c.to_csv(out / "heatmap_cells.csv", index=False)
     if c.empty:
         return c
-    lim = float(np.nanmax(np.abs(c.gain_pct))) or 1.0
+    lim = float(hc.get("color_limit_pct") or np.nanmax(np.abs(c.gain_pct)) or 1.0)
     cmap = LinearSegmentedColormap.from_list("div", [hc["diverging"]["worse"], hc["diverging"]["mid"],
                                                      hc["diverging"]["better"]])
     norm = TwoSlopeNorm(0.0, -lim, lim)
@@ -156,12 +156,12 @@ def heatmap(df, rc, p5, out: pathlib.Path) -> pd.DataFrame:
                 a, b = isds.index(r.isd_m), speeds.index(r.speed)
                 Z[a, b] = r.gain_pct
                 sig[a, b] = (r.gain_lo > 0) or (r.gain_hi < 0)
-            im = ax.imshow(Z, cmap=cmap, norm=norm, aspect="auto")
+            im = ax.imshow(np.clip(Z, -lim, lim), cmap=cmap, norm=norm, aspect="auto")
             for a in range(len(isds)):
                 for b in range(len(speeds)):
                     if np.isfinite(Z[a, b]):
                         ax.text(b, a, f"{Z[a, b]:+.0f}{'*' if sig[a, b] else ''}", ha="center", va="center",
-                                fontsize=7, color="#191919")
+                                fontsize=7, color="white" if abs(Z[a, b]) > 0.6 * lim else "#191919")
             ax.set_xticks(range(len(speeds)), [s.replace(".0", "") for s in speeds], fontsize=7)
             ax.set_yticks(range(len(isds)), [f"{int(v)}" for v in isds], fontsize=7)
             if i == len(mechs) - 1:
@@ -176,7 +176,8 @@ def heatmap(df, rc, p5, out: pathlib.Path) -> pd.DataFrame:
     cb.set_label(f"cost gain vs {rc['method_labels'][ref]} % (+ = lower cost)", fontsize=7)
     cb.ax.tick_params(labelsize=7)
     fig.suptitle(f"Relative cost gain vs two-stage, load {hc['cell_load']:g}, both mobility models "
-                 "(* = 95 % CI excludes 0)", fontsize=8)
+                 "(* = 95 % CI excludes 0; colour capped at "
+                 f"+-{lim:g} %)", fontsize=8)
     for ext in ("png", "pdf"):
         fig.savefig(out / "plots" / f"heatmap_rel_gain.{ext}", dpi=rc["plots"]["dpi"])
     plt.close(fig)
