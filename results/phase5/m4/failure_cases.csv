@@ -1,0 +1,21 @@
+case,why,mech,scenario,seed,score,method,cost_rerun,cost_m1,shield_decisions,shield_interventions,shield_late_fired,shield_early_fired,shield_fallback,rerun_matches_m1
+ltm_dw_best,LTM environment where DW + shield beats two-stage by the largest absolute margin,ltm,v120_isd150_load0.5_manh,953002,-3.11804878048801,dw_shield,35.473170731709665,35.473170731709665,3764.0,92.0,363.0,0.0,0.0,True
+ltm_dw_best,LTM environment where DW + shield beats two-stage by the largest absolute margin,ltm,v120_isd150_load0.5_manh,953002,-3.11804878048801,two_stage,40.00000000000264,40.00000000000264,,,,,,True
+ltm_dw_best,LTM environment where DW + shield beats two-stage by the largest absolute margin,ltm,v120_isd150_load0.5_manh,953002,-3.11804878048801,default,40.81951219512465,40.81951219512465,,,,,,True
+ltm_dw_best,LTM environment where DW + shield beats two-stage by the largest absolute margin,ltm,v120_isd150_load0.5_manh,953002,-3.11804878048801,bayes_opt,35.0048780487828,35.0048780487828,,,,,,True
+ltm_dw_worst,LTM environment where DW + shield loses to two-stage by the largest absolute margin,ltm,v60_isd200_load1_manh,987002,1.112195121951295,dw_shield,29.30731707317267,29.30731707317267,3022.0,130.0,352.0,0.0,0.0,True
+ltm_dw_worst,LTM environment where DW + shield loses to two-stage by the largest absolute margin,ltm,v60_isd200_load1_manh,987002,1.112195121951295,two_stage,28.15609756097747,28.15609756097747,,,,,,True
+ltm_dw_worst,LTM environment where DW + shield loses to two-stage by the largest absolute margin,ltm,v60_isd200_load1_manh,987002,1.112195121951295,default,33.795121951221745,33.795121951221745,,,,,,True
+ltm_dw_worst,LTM environment where DW + shield loses to two-stage by the largest absolute margin,ltm,v60_isd200_load1_manh,987002,1.112195121951295,bayes_opt,27.863414634148185,27.863414634148185,,,,,,True
+cho_dw_best,CHO environment where DW + shield beats two-stage by the largest absolute margin,cho,v60_isd200_load1_rwp,942000,-1.9395121951220808,dw_shield,17.853658536586547,17.853658536586547,2545.0,256.0,417.0,0.0,0.0,True
+cho_dw_best,CHO environment where DW + shield beats two-stage by the largest absolute margin,cho,v60_isd200_load1_rwp,942000,-1.9395121951220808,two_stage,19.492682926830557,19.492682926830557,,,,,,True
+cho_dw_best,CHO environment where DW + shield beats two-stage by the largest absolute margin,cho,v60_isd200_load1_rwp,942000,-1.9395121951220808,default,29.77560975609953,29.77560975609953,,,,,,True
+cho_dw_best,CHO environment where DW + shield beats two-stage by the largest absolute margin,cho,v60_isd200_load1_rwp,942000,-1.9395121951220808,bayes_opt,19.04390243902565,19.04390243902565,,,,,,True
+ltm_low_speed,3 km/h LTM environment where DW + shield loses most to the 3GPP default,ltm,v3_isd200_load0.75_rwp,925002,0.6907317073171189,dw_shield,0.3317073170731927,0.3317073170731927,2638.0,0.0,1.0,0.0,0.0,True
+ltm_low_speed,3 km/h LTM environment where DW + shield loses most to the 3GPP default,ltm,v3_isd200_load0.75_rwp,925002,0.6907317073171189,two_stage,0.13658536585366757,0.13658536585366757,,,,,,True
+ltm_low_speed,3 km/h LTM environment where DW + shield loses most to the 3GPP default,ltm,v3_isd200_load0.75_rwp,925002,0.6907317073171189,default,0.07804878048781004,0.07804878048781004,,,,,,True
+ltm_low_speed,3 km/h LTM environment where DW + shield loses most to the 3GPP default,ltm,v3_isd200_load0.75_rwp,925002,0.6907317073171189,bayes_opt,0.13658536585366757,0.13658536585366757,,,,,,True
+cho_shield_busiest,CHO environment with the highest shield intervention rate,cho,v120_isd100_load1_rwp,933003,0.1862232227090288,dw_shield,36.429268292685336,36.429268292685336,2885.0,682.0,950.0,0.0,0.0,True
+cho_shield_busiest,CHO environment with the highest shield intervention rate,cho,v120_isd100_load1_rwp,933003,0.1862232227090288,two_stage,37.443902439026864,37.443902439026864,,,,,,True
+cho_shield_busiest,CHO environment with the highest shield intervention rate,cho,v120_isd100_load1_rwp,933003,0.1862232227090288,default,50.84878048780824,50.84878048780824,,,,,,True
+cho_shield_busiest,CHO environment with the highest shield intervention rate,cho,v120_isd100_load1_rwp,933003,0.1862232227090288,bayes_opt,36.05853658536824,36.05853658536824,,,,,,True

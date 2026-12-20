@@ -1,0 +1,60 @@
+# Phase 5 M4: complexity, failure analysis, figures, tables.
+complexity:
+  threads: 1                      # one inference thread: per-UE decisions are serial in deployment
+  n_calls: 10000
+  warmup_calls: 500
+  bo_episodes_per_candidate: 2    # Phase 3 tuning procedure (2 tuning episodes per candidate)
+  cpu_label: AMD Ryzen 5 5625U (6 cores / 12 threads), Windows 11, CPU only
+  methods:
+    dw:
+      agent: results/phase4/joint/dw/{mech}/seed{seed}/final.pt
+      predictor: results/phase4/joint/dw/{mech}/seed{seed}/predictor.pt
+      curves: results/phase4/joint/dw/{mech}/seed{seed}/curve.csv   # 15 shared two-stage rounds + 5 joint rounds
+      predictor_train_from: results/phase4/m1/predictor/mlp_distill_s0.pt
+    dw_shield:
+      agent: results/phase4/joint/dw/{mech}/seed{seed}/final.pt
+      predictor: results/phase4/joint/dw/{mech}/seed{seed}/predictor.pt
+      curves: results/phase4/joint/dw/{mech}/seed{seed}/curve.csv
+      predictor_train_from: results/phase4/m1/predictor/mlp_distill_s0.pt
+    two_stage:
+      agent: results/phase4/two_stage/ref/{mech}/seed{seed}/final.pt
+      predictor: results/phase4/m1/predictor/mlp_distill_s0.pt
+      curves: results/phase4/two_stage/ref/{mech}/seed{seed}/curve.csv
+      predictor_train_from: results/phase4/m1/predictor/mlp_distill_s0.pt
+    dqn_nopred:
+      agent: results/phase3/m3/{mech}/dqn_nopred/seed{seed}/final.pt
+      curves: results/phase3/m3/{mech}/dqn_nopred/seed{seed}/curve.csv
+    base_paper_fix:
+      mechs: [a3]
+      agent: results/phase3/m3/{mech}/base_paper_fix/seed{seed}/final.pt
+      curves: results/phase3/m3/{mech}/base_paper_fix/seed{seed}/curve.csv
+    bayes_opt: {}
+    default: {}
+
+failures:
+  methods: [dw_shield, two_stage, default, bayes_opt]
+  train_seed: 0                   # learned methods re-run with training seed 0 (M1 row reproduced exactly)
+  workers: 11
+  # selection by absolute cost gap per UE-min (relative gaps pick near-zero-cost 3 km/h environments)
+  cases:                          # picked from M1 environment means (learned: mean over training seeds)
+    - {name: ltm_dw_best, mech: ltm, rule: dw_shield_minus_two_stage, ascending: true,
+       why: "LTM environment where DW + shield beats two-stage by the largest absolute margin"}
+    - {name: ltm_dw_worst, mech: ltm, rule: dw_shield_minus_two_stage, ascending: false,
+       why: "LTM environment where DW + shield loses to two-stage by the largest absolute margin"}
+    - {name: cho_dw_best, mech: cho, rule: dw_shield_minus_two_stage, ascending: true,
+       why: "CHO environment where DW + shield beats two-stage by the largest absolute margin"}
+    - {name: ltm_low_speed, mech: ltm, speed: 3, rule: dw_shield_minus_default, ascending: false,
+       why: "3 km/h LTM environment where DW + shield loses most to the 3GPP default"}
+    - {name: cho_shield_busiest, mech: cho, rule: shield_rate, ascending: false,
+       why: "CHO environment with the highest shield intervention rate"}
+  importance_predictor: results/phase4/m1/predictor/mlp_distill_s0.pt
+  importance_repeats: 5
+  importance_groups:              # feature-name prefixes per group
+    serving: [hist__srv_]
+    target: [hist__tgt_l, hist__tgt_sinr, hist__tgt_rank]
+    target_minus_serving: [hist__tgt_minus_srv_]
+    neighbours: [hist__nb1_, hist__nb2_, hist__nb3_, hist__nb4_]
+    best_margin: [hist__best_margin_]
+    handover_history: [hist__time_since_ho_s, hist__n_ho_last_T]
+    ue_motion: [ue__]
+    mechanism_and_parameters: [ctx__]

@@ -1,0 +1,8 @@
+{
+ "git": "5ac39302831294a5aa4439d0bbd99362b9dcd8dd",
+ "cpu": "AMD Ryzen 5 5625U (6 cores / 12 threads), Windows 11, CPU only",
+ "python": "3.12.10",
+ "torch": "2.15.0+cpu",
+ "threads": 1,
+ "n_calls": 10000
+}
