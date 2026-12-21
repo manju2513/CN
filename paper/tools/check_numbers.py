@@ -20,7 +20,7 @@ import re
 import sys
 
 PAPER = pathlib.Path(__file__).resolve().parents[1]
-FILES = [PAPER / "main.tex", *sorted((PAPER / "sections").glob("*.tex"))]
+FILES = [PAPER / "main.tex", PAPER / "supplementary.tex", *sorted((PAPER / "sections").glob("*.tex"))]
 SKIP_ENVS = ["tikzpicture", "equation", "align", "algorithmic"]   # numbers there are notation/indices, not results
 ARG_CMDS = r"cite|ref|eqref|label|input|includegraphics|usetikzlibrary|usepackage|documentclass|graphicspath|" \
            r"bibliography|bibliographystyle|cref|Cref|hspace|vspace|resizebox|setlength|textwidth|linewidth|" \
@@ -40,7 +40,7 @@ ALLOWED = [
 
 def strip(text: str) -> str:
     text = re.sub(r"(?<!\\)%.*", "", text)                                    # comments
-    text = re.sub(r"^.*\\(?:begin\{tabular\}|setlength|setcounter|renewcommand).*$", " ", text, flags=re.M)  # column specs, lengths
+    text = re.sub(r"^.*\\(?:begin\{tabular\}|setlength|setcounter|renewcommand|renewenvironment).*$", " ", text, flags=re.M)  # column specs, lengths
     text = re.sub(r"\$[^$]*\$", lambda m: re.sub(r"(?<![\d.])[01](?![\d.])", " ", m.group(0)), text)  # 0 / 1 in math
     for env in SKIP_ENVS:
         text = re.sub(rf"\\begin\{{{env}\*?\}}.*?\\end\{{{env}\*?\}}", " ", text, flags=re.S)

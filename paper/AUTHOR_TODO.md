@@ -24,10 +24,9 @@ Everything here needs the authors; the draft cannot complete it. Ordered roughly
   the availability statement.
 - [ ] **Suggested reviewers** in `COVER_LETTER.md` (left blank; optional for TVT).
 - [ ] **Fill the cover-letter placeholders**: date, declarations, conflicts of interest, corresponding author.
-- [ ] **Decide on the page budget.** The draft is 15 pages: the body and references end on page 14, and the
-  four Appendix B tables (hypotheses, sensitivity, real data, complexity) fill page 15. Each repeats a figure
-  or numbers in the main text. Options: keep them; move them to a supplementary file; or drop the failure-case
-  figure (Fig. 9) instead. Tables IX and XII are shrunk to one column and are small.
+- [x] **Page budget.** The paper is 14 pages. The hypotheses, sensitivity, real-data and complexity tables are
+  in `supplementary.pdf` (Tables S1-S4), built from `supplementary.tex`. Check that the journal accepts
+  supplementary material in this form, and upload it with the submission.
 - [ ] **Title.** The working title ends with "a Corrected Benchmark"; consider whether "corrected" reads as a
   judgment of prior work and pick a neutral alternative if so.
 - [ ] **Read the whole paper once for tone,** especially Appendix A and the introduction paragraph on the base

@@ -9,10 +9,14 @@ export PATH="$(cygpath -u "$MIKTEX_BIN"):$PATH"
 "$PY" paper/make_numbers.py
 "$PY" paper/tables/make_param_table.py
 "$PY" paper/tables/make_paper_tables.py
-(cd paper && latexmk -pdf -interaction=nonstopmode main.tex > build.log 2>&1) || { tail -30 paper/build.log; exit 1; }
-echo "LaTeX errors: $(grep -c '^!' paper/main.log || true)"
-echo "undefined references/citations:"; grep -E "LaTeX Warning: (Reference|Citation).*undefined" paper/main.log | grep -v "TODO-VERIFY" || echo "  none (TODO-VERIFY citations are listed in CITATIONS_TODO.md)"
-echo "pages: $(grep -oE 'Output written on .* \(([0-9]+) pages' paper/main.log | grep -oE '[0-9]+ pages')  (placeholder target: 14)"
+"$PY" paper/tables/make_tables.py > /dev/null
+# main and supplementary read each other's .aux (xr): main, supplementary, then main again
+(cd paper && latexmk -pdf -interaction=nonstopmode main.tex > build.log 2>&1 \
+  && latexmk -pdf -interaction=nonstopmode supplementary.tex >> build.log 2>&1 \
+  && latexmk -g -pdf -interaction=nonstopmode main.tex >> build.log 2>&1) || { tail -30 paper/build.log; exit 1; }
+echo "LaTeX errors: $(cat paper/main.log paper/supplementary.log | grep -c '^!' || true)"
+echo "undefined references/citations:"; grep -hE "LaTeX Warning: (Reference|Citation).*undefined" paper/main.log paper/supplementary.log | grep -v "TODO-VERIFY" || echo "  none (TODO-VERIFY citations are listed in CITATIONS_TODO.md)"
+echo "pages: $(grep -oE 'Output written on .* \(([0-9]+) pages' paper/main.log | grep -oE '[0-9]+ pages')  (placeholder target: 14); supplementary: $(grep -oE 'Output written on .* \(([0-9]+) pages?' paper/supplementary.log | grep -oE '[0-9]+ pages?')"
 "$PY" paper/tools/check_numbers.py
 "$PY" paper/tools/check_acronyms.py
 .venv/Scripts/codespell paper -I paper/tools/codespell_ignore.txt \

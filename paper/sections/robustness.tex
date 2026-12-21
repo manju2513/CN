@@ -13,7 +13,7 @@ in \SensChoDwsSig{} of them; its avoidable RLFs are lower in every setting. On L
 \SensLtmDwsMinPct{} to \SensLtmDwsMaxPct\,\% and is significant in \SensLtmDwsSig{} of \SensLtmSettings{} settings.
 The ordering ``BO, then DW with shield, then two-stage'' is unchanged in \RankUnchanged{} of \RankCells{}
 (setting, procedure) cells; the exception is LTM with the hard decoding threshold, where all three methods are
-within a fraction of a percent. Table~\ref{tab:sensitivity} in the Appendix lists every cell. The CHO result is
+within a fraction of a percent. Table~\ref{S-tab:sensitivity} in the supplementary material lists every cell. The CHO result is
 therefore robust to the simulator choices we could think of, while the LTM result remains small.
 
 \begin{figure}[t]
@@ -55,7 +55,7 @@ however, rank ping-pongs: the area under the ROC curve (AUROC) for ping-pong is 
 on a tenth or a quarter of the drive runs raises the macro-F1 of the DW predictor to \FtDwTenMacroF{} and
 \FtDwTwentyFiveMacroF, but an MLP trained from scratch on the same data does as well (\FtScratchTenMacroF{} and
 \FtScratchTwentyFiveMacroF), and with five data splits none of these differences can be significant.
-Table~\ref{tab:real} in the Appendix gives all values.
+Table~\ref{S-tab:real} in the supplementary material gives all values.
 
 As a last check, we replayed legacy A3 on the real measurement series (\ReplayHours~h) and let the frozen
 predictor veto handovers it judged likely to fail. The veto removed about \ReplayVetoCutPct\,\% of the
