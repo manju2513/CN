@@ -82,8 +82,9 @@ handover, followed by re-establishment in the source;
 $T_\mathrm{pp}$;
 \item \emph{success} (S): none of the above.
 \end{itemize}
-We use $T_\mathrm{store}=\CfgTStoreS$~s and $T_\mathrm{pp}=\CfgTPpS$~s. A few rarer cases, such as an RLF
-re-established in the same cell, receive their own labels and costs; they are listed with the code.
+We use $T_\mathrm{store}=\CfgTStoreS$~s and $T_\mathrm{pp}=\CfgTPpS$~s. Other cases receive their own labels and costs, listed with the code: a CHO or LTM preparation that is
+released without execution costs nothing, and an RLF re-established in the same cell is charged like a too-late
+failure.
 
 Not every RLF can be prevented by a better handover decision. Some happen where no cell offers a usable link.
 We therefore classify every RLF by \emph{avoidability}, looking back from the moment T310 started. The latest

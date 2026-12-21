@@ -1,7 +1,6 @@
 \section{Reproduction of the Base Paper}\label{app:repro}
 
-This study started as a reproduction of Sun et al.~\cite{sun2025proactive}, who predict the handover type with
-XGBoost and tune the A3 offset and TTT with a DQN. Their paper reports a prediction accuracy of
+This study started as a reproduction of Sun et al.~\cite{sun2025proactive}. Their paper reports a prediction accuracy of
 \SunReportedAcc\,\%. We report here what we obtained with the authors' released code and data, and which design
 choices of the released simulator we changed. We read their code and re-implemented the prediction recipe with
 fixed seeds; we did not execute their scripts. The authors state in their code repository that only part
@@ -21,8 +20,8 @@ importance), a quantity that the network does not observe directly.
 
 \input{tables/tab_repro}
 
-\emph{Design choices we changed.} We list the differences neutrally; each is a reason for the re-implementation
-used in this paper, not a judgment of the original study.
+\emph{Design choices we changed.} Each difference is a reason for our re-implementation, not a judgment of the
+original study.
 \begin{itemize}
 \item \emph{Shadowing.} The released simulator draws one shadowing map shared by all base stations. Shadowing then
 cancels in the neighbor-minus-serving difference that triggers A3. When we reproduced this choice in our
@@ -38,5 +37,4 @@ cumulative failure rate rather than the cost of each decision's outcomes. Our co
 action indices, evaluates the target network on the next state, takes gradient steps throughout training and
 uses the per-decision delayed reward of~\eqref{eq:reward}.
 \end{itemize}
-Section~\ref{sec:legacy} compares the corrected base-paper DQN with our methods in an approximation of the base
-paper's scenario.
+Section~\ref{sec:legacy} evaluates the corrected DQN in the base paper's scenario.

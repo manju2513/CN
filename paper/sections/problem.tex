@@ -9,7 +9,8 @@ every handover is preceded by at least one decision, and that the controller act
 
 An action $a\in\mathcal{A}$ changes the parameters relative to their current values; the result is clipped to
 the allowed range. For A3 and LTM, $a$ combines an offset change in steps of up to $\pm$\CfgOffsetStepMax~dB with
-a move of the TTT one step up or down the list of standard TTT values, or no move, giving
+a move of the TTT one step up or down a list of allowed values (the TS 38.331 values for A3, multiples of the
+L1 reporting period for LTM), or no move, giving
 $|\mathcal{A}|=\CfgActions$ actions. For CHO, the action changes the execution offset and the preparation offset
 and sets the maximum number of candidates, giving $|\mathcal{A}|=\CfgActionsCho$ actions. The A3, LTM and CHO
 execution offsets stay in $[0, \CfgOffsetMax]$~dB.
@@ -23,8 +24,8 @@ J = \frac{1}{|\mathcal{U}|\,T_\mathrm{min}}\Big(\sum_{k} \kappa(y_k) + \sum_{f} 
 \label{eq:cost}
 \end{equation}
 where $k$ runs over all handover attempts, $f$ over the RLFs that occurred with no attempt in progress, and
-$T_\mathrm{min}$ is the observed time in minutes after warm-up. $J$ is the primary metric. It does not depend on
-which decisions were taken, so it applies equally to learned and non-learned methods. We also report the number of
+$T_\mathrm{min}$ is the observed time in minutes after warm-up. $J$ is the primary metric. It is computed from outcomes only, so it applies equally to learned and non-learned
+methods. We also report the number of
 avoidable RLFs per UE-minute.
 
 \subsection{Sequential Decision Problem}

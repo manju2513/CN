@@ -34,7 +34,7 @@ macros.
 > holds in all eight simulator perturbations. For LTM, the cost gain is small (1.7 %), depends on the training
 > seed, and does not come from fewer avoidable failures; it comes from fewer ping-pongs. A single learned policy
 > is 18–39 % cheaper than the 3GPP defaults and rule-based tuning on LTM and CHO. A static configuration re-tuned per scenario by
-> Bayesian optimization is still 3–11 % cheaper. Failure-type predictors trained in simulation do not transfer to
+> Bayesian optimization is still 2.9–11.1 % cheaper. Failure-type predictors trained in simulation do not transfer to
 > real drive-test data as classifiers.
 
 ### Proposed story
@@ -45,13 +45,15 @@ decision is hard (CHO)", instead of "our method beats everything". In more detai
 1. **Problem.** Handover-failure predictors are trained for accuracy, not for the decision they serve. The base
    paper's headline accuracy could not be reproduced, and its simulator has design issues.
 2. **Method.** Regret-weighted joint training (DW) plus a predictor-based safety shield.
-3. **Main result.** DW beats two-stage on CHO, robustly. On LTM the gain is small and seed-fragile. On A3 there is
+3. **Main result.** DW beats two-stage on CHO, robustly across simulator perturbations (significant over
+   environments; not over the 5 training seeds, seed-level p 0.28). On LTM the gain is small and seed-fragile. On A3 there is
    none.
 4. **Honest baselines.** Per-scenario tuned static parameters (BO) win everywhere, which is an important finding
    for the field. The learned policy is one policy with no per-scenario tuning. The paper states what each
    approach requires.
 5. **Limits.**
-   - Joint training generalizes worse to unseen speed and density (development data, Phase 4).
+   - Joint training tends to generalize worse to unseen speed and density (development data, Phase 4;
+     significant over environments, not over seeds).
    - Real-data transfer fails.
    - The base-paper method also loses to the 3GPP default in its own approximated scenario.
 
