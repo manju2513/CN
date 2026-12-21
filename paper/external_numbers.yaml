@@ -1,0 +1,6 @@
+# Numbers that come from outside this repository's result files. Each has its source; make_numbers.py turns them
+# into macros like every other number. Nothing else in the paper may be typed by hand.
+sun2025_reported_accuracy_pct:
+  value: 94.83
+  source: "Sun et al., IEEE TWC 24(4), 2025 (doi 10.1109/TWC.2025.3531702): reported HO-type prediction accuracy;
+           also recorded in results/phase2/reference_sun2025/summary.md"

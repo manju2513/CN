@@ -1,0 +1,48 @@
+key,source,id,fetched_title,title_matches,checked_on
+sun2025proactive,crossref,10.1109/TWC.2025.3531702,Proactive Handover Type Prediction and Parameter Optimization Based on Machine Learning,True,2026-12-21
+huang2023efficient,crossref,10.1109/CCNC51644.2023.10059816,Efficient Conditional Handover Algorithm in 5G with Blockages using Recurrent Neural Network,True,2026-12-21
+stanczak2022conditional,crossref,10.1109/IWCMC55113.2022.9824571,"Conditional Handover in 5G - Principles, Future Use Cases and FR2 Performance",True,2026-12-21
+khodapanah2024ltm,crossref,10.1109/ACCESS.2024.3491500,On L1/L2-Triggered Mobility in 3GPP Release 18 and Beyond,True,2026-12-21
+orsino2024ltm,crossref,10.1109/PIMRC59610.2024.10817289,L1/L2 Triggered Mobility (LTM) as Baseline for Mobility in 6G,True,2026-12-21
+tayyab2019survey,crossref,10.1109/ACCESS.2019.2937405,A Survey on Handover Management: From LTE to NR,True,2026-12-21
+mollel2021survey,crossref,10.1109/ACCESS.2021.3067503,A Survey of Machine Learning Applications to Handover Management in 5G and Beyond,True,2026-12-21
+manalastas2023hof,crossref,10.1109/CCNC51644.2023.10060203,Machine Learning-Based Handover Failure Prediction Model for Handover Success Rate Improvement in 5G,True,2026-12-21
+hasan2025rlf,crossref,10.1109/TMLCN.2025.3575368,A Generalized GNN-Transformer-Based Radio Link Failure Prediction Framework in 5G RAN,True,2026-12-21
+liao2022mro,crossref,10.1109/ICC45855.2022.9838657,Knowledge Transfer in Deep Reinforcement Learning for Slice-Aware Mobility Robustness Optimization,True,2026-12-21
+kim2023mro,crossref,10.1109/ICTC58733.2023.10393337,Mobility Robustness Optimization for Self-Organizing Networks: A Deep Reinforcement Learning Approach,True,2026-12-21
+tanveer2022overview,crossref,10.3390/app12010426,An Overview of Reinforcement Learning Algorithms for Handover Management in 5G Ultra-Dense Small Cell Networks,True,2026-12-21
+maggi2021bo,crossref,10.1109/JSAC.2021.3078490,Bayesian Optimization for Radio Resource Management: Open Loop Power Control,True,2026-12-21
+yang2024offline,crossref,10.1109/TWC.2024.3395624,Offline Reinforcement Learning for Wireless Network Optimization With Mixture Datasets,True,2026-12-21
+nagib2025safeslice,crossref,10.1109/ICMLCN64995.2025.11140546,SafeSlice: Enabling SLA-Compliant O-RAN Slicing via Safe Deep Reinforcement Learning,True,2026-12-21
+polese2023oran,crossref,10.1109/COMST.2023.3239220,"Understanding O-RAN: Architecture, Interfaces, Algorithms, Security, and Research Challenges",True,2026-12-21
+patriciello2019lena,crossref,10.1016/j.simpat.2019.101933,An E2E simulator for 5G NR networks,True,2026-12-21
+mnih2015dqn,crossref,10.1038/nature14236,Human-level control through deep reinforcement learning,True,2026-12-21
+vanhasselt2016ddqn,crossref,10.1609/aaai.v30i1.10295,Deep Reinforcement Learning with Double Q-Learning,True,2026-12-21
+chen2016xgboost,crossref,10.1145/2939672.2939785,XGBoost,True,2026-12-21
+akiba2019optuna,crossref,10.1145/3292500.3330701,Optuna,True,2026-12-21
+elmachtoub2022spo,crossref,10.1287/mnsc.2020.3922,"Smart “Predict, then Optimize”",True,2026-12-21
+wilder2019melding,crossref,10.1609/aaai.v33i01.33011658,Melding the Data-Decisions Pipeline: Decision-Focused Learning for Combinatorial Optimization,True,2026-12-21
+mandi2024dfl,crossref,10.1613/jair.1.15320,"Decision-Focused Learning: Foundations, State of the Art, Benchmark and Future Opportunities",True,2026-12-21
+alshiekh2018shield,crossref,10.1609/aaai.v32i1.11797,Safe Reinforcement Learning via Shielding,True,2026-12-21
+shahriari2016bo,crossref,10.1109/JPROC.2015.2494218,Taking the Human Out of the Loop: A Review of Bayesian Optimization,True,2026-12-21
+wilcoxon1945,crossref,10.2307/3001968,Individual Comparisons by Ranking Methods,True,2026-12-21
+efron1979bootstrap,crossref,10.1214/aos/1176344552,Bootstrap Methods: Another Look at the Jackknife,True,2026-12-21
+kingma2015adam,arxiv,1412.6980,Adam: A Method for Stochastic Optimization,True,2026-12-21
+wang2016dueling,arxiv,1511.06581,Dueling Network Architectures for Deep Reinforcement Learning,True,2026-12-21
+hinton2015distill,arxiv,1503.02531,Distilling the Knowledge in a Neural Network,True,2026-12-21
+guo2017calibration,arxiv,1706.04599,On Calibration of Modern Neural Networks,True,2026-12-21
+donti2017task,arxiv,1703.04529,Task-based End-to-end Model Learning in Stochastic Optimization,True,2026-12-21
+levine2020offline,arxiv,2005.01643,"Offline Reinforcement Learning: Tutorial, Review, and Perspectives on Open Problems",True,2026-12-21
+paszke2019pytorch,arxiv,1912.01703,"PyTorch: An Imperative Style, High-Performance Deep Learning Library",True,2026-12-21
+towers2024gymnasium,arxiv,2407.17032,Gymnasium: A Standard Interface for Reinforcement Learning Environments,True,2026-12-21
+nuwins2026data,datacite,10.5281/zenodo.23677824,"Dataset and artifacts for ""Too Many Reports, Too Few Handovers: A Large-Scale Study of Configuration Inefficiencies in Operational 5G Networks""",True,2026-12-21
+3gpp38300,3gpp,TS 38.300 V19.5.0,NR; NR and NG-RAN Overall description; Stage-2,True,2026-12-21
+3gpp38331,3gpp,TS 38.331 V19.5.0,NR; Radio Resource Control (RRC); Protocol specification,True,2026-12-21
+3gpp38133,3gpp,TS 38.133 V20.2.0,NR; Requirements for support of radio resource management,True,2026-12-21
+3gpp38215,3gpp,TS 38.215 V19.4.0,NR; Physical layer measurements,True,2026-12-21
+3gpp38901,3gpp,TR 38.901 V19.6.0,Study on channel model for frequencies from 0.5 to 100 GHz,True,2026-12-21
+3gpp36839,3gpp,TR 36.839 V11.1.0,Evolved Universal Terrestrial Radio Access (E-UTRA); Mobility enhancements in heterogeneous networks,True,2026-12-21
+3gpp36942,3gpp,TR 36.942 V19.0.0,Evolved Universal Terrestrial Radio Access (E-UTRA); Radio Frequency (RF) system scenarios,True,2026-12-21
+3gpp36872,3gpp,TR 36.872 V12.1.0,Small cell enhancements for E-UTRA and E-UTRAN - Physical layer aspects,True,2026-12-21
+3gpp38843,3gpp,TR 38.843 V19.0.0,Study on Artificial Intelligence (AI)/Machine Learning (ML) for NR air interface,True,2026-12-21
+3gpp38744,3gpp,TR 38.744 V19.0.1,Study on Artificial Intelligence (AI)/Machine Learning (ML) for mobility in NR,True,2026-12-21
