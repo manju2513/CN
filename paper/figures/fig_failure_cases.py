@@ -1,5 +1,5 @@
 """Fig.: failure analysis on example final-test environments (results/phase5/m4/failure_events.parquet,
-failure_cases.csv): (a) labelled outcomes per method in each case; (b) one UE's serving cell over time in the
+failure_cases.csv): (a) labeled outcomes per method in each case; (b) one UE's serving cell over time in the
 LTM case where DW + shield gains most, DW + shield vs two-stage (same trajectory), ping-pongs marked."""
 
 import matplotlib.pyplot as plt

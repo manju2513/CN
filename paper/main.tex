@@ -16,6 +16,10 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{cite}
 \graphicspath{{figures/}}
+% float placement: let pages hold more floats and less white space
+\renewcommand{\topfraction}{0.9}\renewcommand{\dbltopfraction}{0.9}\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.85}\renewcommand{\dblfloatpagefraction}{0.85}
+\setcounter{topnumber}{4}\setcounter{dbltopnumber}{3}\setcounter{totalnumber}{6}
 % fitbox: shrink a table to the line width only when it is wider (generated tables use it)
 \newsavebox{\fitboxbox}
 \newenvironment{fitbox}{\begin{lrbox}{\fitboxbox}}{\end{lrbox}%
@@ -48,7 +52,6 @@ Gains, Limits, and a Corrected Benchmark}
 \input{sections/backmatter}
 
 % M1 preview: list every verified reference; remove in M5 so that only cited entries appear
-\nocite{*}
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
 

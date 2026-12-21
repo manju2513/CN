@@ -40,7 +40,7 @@ ALLOWED = [
 
 def strip(text: str) -> str:
     text = re.sub(r"(?<!\\)%.*", "", text)                                    # comments
-    text = re.sub(r"^.*\\(?:begin\{tabular\}|setlength).*$", " ", text, flags=re.M)  # column specs, lengths
+    text = re.sub(r"^.*\\(?:begin\{tabular\}|setlength|setcounter|renewcommand).*$", " ", text, flags=re.M)  # column specs, lengths
     text = re.sub(r"\$[^$]*\$", lambda m: re.sub(r"(?<![\d.])[01](?![\d.])", " ", m.group(0)), text)  # 0 / 1 in math
     for env in SKIP_ENVS:
         text = re.sub(rf"\\begin\{{{env}\*?\}}.*?\\end\{{{env}\*?\}}", " ", text, flags=re.S)

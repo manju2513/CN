@@ -118,7 +118,7 @@ target, joint training, safety, real-data check) against [sun2025proactive], [hu
 ### VIII. Robustness and real-data validation
 
 - Sensitivity to simulator assumptions. [C10]
-- Generalisation of joint training (development data). [C13]
+- Generalization of joint training (development data). [C13]
 - The legacy scenario vs the corrected base-paper DQN. [C15]
 - Real-data transfer and trace replay, with their limits. [C18]
 

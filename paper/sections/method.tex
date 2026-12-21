@@ -1,8 +1,7 @@
 \section{Proposed Method}\label{sec:method}
 
-The method has three parts: a failure-type predictor, a controller that uses the predictor's output, and a shield.
-Its key element is the way the predictor is trained: DW joint training, in which the
-controller's own value estimates decide which prediction errors matter.
+The method has three parts: a failure-type predictor, a controller that uses its output, and a shield. Its key
+element is DW joint training, in which the controller's own value estimates decide which prediction errors matter.
 
 \subsection{Failure-Type Predictor}\label{sec:predictor}
 \emph{Input.} For a handover attempt, the predictor sees the UE's measurement history over the last
@@ -72,10 +71,9 @@ mandi2024dfl}, in which the decision model is the learned Q-function rather than
 
 \emph{Schedule.} Training has two stages (Algorithm~\ref{alg:train}). In stage A, the controller trains for
 \CfgSplitRound{} rounds with the frozen distilled predictor, exactly as the two-stage reference does. Then the
-regrets are computed once with the stage-A Q-network, the predictor is fine-tuned with the weights, and the
-controller trains for the remaining \CfgJointRounds{} rounds with the new, frozen predictor. The two-stage
-reference continues the same \CfgJointRounds{} rounds with the original predictor. Both therefore share the same
-training episodes, seeds and number of gradient steps; they differ only in the predictor used in stage B.
+regrets are computed once with the stage-A Q-network, the predictor is fine-tuned, and the controller trains for
+\CfgJointRounds{} more rounds with the new, frozen predictor, while the two-stage reference keeps the original one.
+Both share training episodes, seeds and gradient steps; they differ only in the stage-B predictor.
 
 \emph{Alternatives.} We compare DW with two other joint schemes. In E2E training, the predictor's
 probabilities of replayed states are recomputed with gradients, so the temporal-difference loss updates both
@@ -139,8 +137,8 @@ decision at run time.
 At run time, one decision evaluates the predictor and the Q-network once: \DwParams{} parameters (\DwParamsCho{}
 for CHO), about \DwKflops{}~kFLOP, and \DwModelKb~kB of weights in 32-bit floating point. On one thread of a laptop CPU the two
 networks take \DwNetMs~ms per decision on average (99th percentile \DwNetPninetyNineMs~ms). The whole
-decision, including feature extraction in our Python implementation, takes a median of \DwPolicyMs~ms; with the
-shield, \DwsPolicyMs~ms. This is well below the \CfgLtmReportMs~ms LTM reporting period and the \CfgRedecideS~s
+decision, including feature extraction in Python, takes a median of \DwPolicyMs~ms (\DwsPolicyMs~ms with the
+shield), well below the \CfgLtmReportMs~ms LTM reporting period and the \CfgRedecideS~s
 re-decision period. DW adds one pass over the labeled samples and a short fine-tuning of the predictor to the
 two-stage schedule. One training run of a learned method takes \TrainHoursMin--\TrainHoursMax~h on the same CPU.
 Table~\ref{tab:complexity} in the Appendix lists the figures for every method.

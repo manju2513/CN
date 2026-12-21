@@ -48,7 +48,8 @@ has no CHO or LTM.
 
 Fig.~\ref{fig:real} shows the result. Applied without retraining, the two-stage and DW predictors reach a
 macro-F1 of \ZsTsMacroF{} and \ZsDwMacroF, the same as always predicting success (\ZsAlwaysMacroF). As
-classifiers they do not transfer. Their expected cost under our cost matrix is even higher than that of the
+classifiers they do not transfer. Their expected cost under a misclassification cost that charges $\kappa(y)$ for predicting success or
+ping-pong when the true class $y$ is a different one, and one unit for every other error, is even higher than that of the
 constant prediction (\ZsTsCost{} against \ZsAlwaysCost), because they flag real successes as failures. They do,
 however, rank ping-pongs: the area under the ROC curve (AUROC) for ping-pong is \ZsTsAucPp{} for both. Fine-tuning
 on a tenth or a quarter of the drive runs raises the macro-F1 of the DW predictor to \FtDwTenMacroF{} and

@@ -18,7 +18,7 @@ KNOWN = {"3GPP", "LTE", "NR", "IEEE", "TS", "TR", "GHz", "MHz", "kHz", "dB", "dB
          "XGBoost", "A3", "L1", "L2", "L3", "N310", "N311", "T310", "PP", "TL", "TE", "WC", "S", "ROC", "US", "PC",
          "HO", "AI", "FLOP", "kFLOP", "TD", "KL", "CE", "NLL", "SCS", "UMi", "AR", "VR", "SLA", "LTM", "CI", "II",
          "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "TODO", "VERIFY", "AUTHOR", "F1", "AMD", "SUCCESS",
-         "NUWiNS", "LENA", "FLOPs", "RAN", "RIC"}  # RAN only in the name O-RAN
+         "NUWiNS", "LENA", "FLOPs", "RAN", "RIC", "DOI", "PyTorch"}  # RAN only in the name O-RAN
 HYP = re.compile(r"^H[1-5][ab]?$")
 ACR = re.compile(r"\b([A-Z][A-Za-z]*[A-Z0-9][A-Za-z0-9]*)(?:s)?\b")
 # a definition: a long form of at least two lower-case-initial words (or hyphenated), then "(ACR)"

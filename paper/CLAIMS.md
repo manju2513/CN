@@ -17,7 +17,7 @@ macros.
 | Lower cost than two-stage | yes: −4.4 % (`\HypOneChoPct`), 4/5 seeds, Holm p < 10⁻¹⁰ | narrowly: −1.7 % (`\HypOneLtmPct`), only **2/5** seeds lower, seed-level p 0.41 | **holds for CHO; weak for LTM** |
 | "Especially avoidable RLFs" | yes: −4.3 % (`\HypTwoChoPct`), 4/5 seeds | **no**: +1.8 % (worse) | **holds for CHO only** |
 | Lower cost than fixed / rule baselines (3GPP default, MRO rule, predictor + rule, Huang et al.) | yes: −35.4 % vs default | yes: −17.9 % vs default | holds |
-| Lower cost than *strong* non-learning baselines (per-scenario Bayesian optimisation, BO) | **no**: +11.1 % (`\ChoDwVsBoCostPct`) | **no**: +2.9 % | **fails** |
+| Lower cost than *strong* non-learning baselines (per-scenario Bayesian optimization, BO) | **no**: +11.1 % (`\ChoDwVsBoCostPct`) | **no**: +2.9 % | **fails** |
 | Robust to simulator assumptions | 8/8 perturbations significant, 3.1–8.1 % | 6/8 significant, 0.2–4.3 %, seed-fragile | holds for CHO |
 | Real data | zero-shot macro-F1 0.200, the same as always-SUCCESS (0.195) | — | does not transfer |
 
@@ -34,7 +34,7 @@ macros.
 > holds in all eight simulator perturbations. For LTM, the cost gain is small (1.7 %), depends on the training
 > seed, and does not come from fewer avoidable failures; it comes from fewer ping-pongs. A single learned policy
 > is 18–39 % cheaper than the 3GPP defaults and rule-based tuning on LTM and CHO. A static configuration re-tuned per scenario by
-> Bayesian optimisation is still 3–11 % cheaper. Failure-type predictors trained in simulation do not transfer to
+> Bayesian optimization is still 3–11 % cheaper. Failure-type predictors trained in simulation do not transfer to
 > real drive-test data as classifiers.
 
 ### Proposed story
@@ -51,7 +51,7 @@ decision is hard (CHO)", instead of "our method beats everything". In more detai
    for the field. The learned policy is one policy with no per-scenario tuning. The paper states what each
    approach requires.
 5. **Limits.**
-   - Joint training generalises worse to unseen speed and density (development data, Phase 4).
+   - Joint training generalizes worse to unseen speed and density (development data, Phase 4).
    - Real-data transfer fails.
    - The base-paper method also loses to the 3GPP default in its own approximated scenario.
 
@@ -83,7 +83,7 @@ Abbreviations:
 | C10 | The CHO gain holds in all 8 simulator perturbations; ranking BO < DW+shield < two-stage unchanged in 17/18 cells | `m2/sens_pairs.csv`, `m2/sens_ranking.csv` | Fig. sensitivity, Tab. sensitivity | CHO 8/8 Holm-significant; LTM 6/8 |
 | C11 | Too-late failures are 63–82 % of every method's cost | `m1/cost_breakdown.csv` | Fig. cost breakdown | descriptive |
 | C12 | At 3 km/h, learned methods cost more than the default; DW is worse than two-stage in 7/9 cells | `m1/heatmap_cells.csv` | Fig. gain heat map | descriptive (absolute costs below 1 per UE-min) |
-| C13 | Joint training generalises worse: unseen speed +7.4, unseen density +1.2, A3→LTM zero-shot +3.5 cost units | `results/phase4/m4/generalization.csv`, `transfer.csv` (**development data**) | new table (ablation) | significant over environments, not over seeds |
+| C13 | Joint training generalizes worse: unseen speed +7.4, unseen density +1.2, A3→LTM zero-shot +3.5 cost units | `results/phase4/m4/generalization.csv`, `transfer.csv` (**development data**) | new table (ablation) | significant over environments, not over seeds |
 | C14 | Regret weighting (DW) is the only joint variant to beat two-stage on development data; E2E and ALT are within run-to-run noise | `results/phase4/m4/main_comparisons.csv` | new table (ablation) | no variant significant over seeds (all p ≥ 0.31) |
 | C15 | In the base paper's own (approximated) scenario, the 3GPP default beats the corrected base-paper DQN by 24.0 %; DW does not beat it | `m2/legacy_table.csv` | Tab. legacy | default: Holm p 0.042; others not significant (5 environments per speed) |
 | C16 | The base paper's released code and data give 64.1 % accuracy and macro-F1 0.381 (contiguous split: 56.8 %, 0.275), not the reported 94.83 % | `results/phase2/reference_sun2025/summary.csv` | appendix table | 5 seeds, 95 % CI ±0.4 pt |

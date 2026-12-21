@@ -14,7 +14,7 @@ The items below are cited in the text as `\cite{TODO-VERIFY-...}` and are **not*
 | `TODO-VERIFY-nuwins-paper` | The NUWiNS CoNEXT'26 paper, "Too Many Reports, Too Few Handovers: A Large-Scale Study of Configuration Inefficiencies in Operational 5G Networks" | Not in Crossref yet. The dataset itself is cited and verified (`nuwins2026data`, DataCite). Add the paper once its ACM DOI exists. |
 | `TODO-VERIFY-holm` | S. Holm, "A simple sequentially rejective multiple test procedure," *Scand. J. Statist.*, 1979 | Not found in Crossref, and the JSTOR DOI did not resolve there. Check the volume and pages on JSTOR. |
 | `TODO-VERIFY-dqn-handover` | A DRL handover-parameter tuning paper for dense small cells in a major journal, to complete related-work group (c) | The Crossref search returned mostly small venues. Pick one you know, or drop the placeholder. |
-| `TODO-VERIFY-marl-handover` | Multi-agent RL for handover or mobility robustness optimisation (a journal version) | Same reason. It is used once, in future work. |
+| `TODO-VERIFY-marl-handover` | Multi-agent RL for handover or mobility robustness optimization (a journal version) | Same reason. It is used once, in future work. |
 
 ## Points to confirm in verified entries
 

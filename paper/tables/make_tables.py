@@ -79,7 +79,7 @@ def tab_hypotheses():
     write("tab_hypotheses", body, "lllllrcc",
           r"Pre-registered hypotheses on the final test. Supported = Holm-adjusted one-sided environment-level test "
           r"significant and seed-mean difference in the stated direction. Seeds: training seeds whose mean difference "
-          r"is in the stated direction.", "tab:hypotheses", star=True)
+          r"is in the stated direction.", "tab:hypotheses")
 
 
 def tab_sensitivity():
@@ -139,8 +139,8 @@ def tab_real():
         for m in ["two_stage", "dw_a3", "scratch"]:
             body.append(row(f"{int(fr * 100)}\\% of runs", names[m], f[(f.arm == m) & (f.train_frac.round(2) == fr)]))
     write("tab_real", body, "llcccc",
-          r"Real-data transfer (NUWiNS trip2, 5G handovers, 2{,}870 labelled samples): mean $\pm$ std over 5 run-level "
-          r"splits; test = the same 50\% of runs for every row. Expected cost under the Phase 2 cost matrix.",
+          r"Real-data transfer (NUWiNS trip2, 5G handovers, 2{,}870 labeled samples): mean $\pm$ std over 5 run-level "
+          r"splits; test = the same 50\% of runs for every row. Expected cost under the misclassification cost of Section~\ref{sec:real}.",
           "tab:real")
 
 
@@ -169,7 +169,7 @@ def tab_complexity():
           r"(AMD Ryzen 5 5625U). Policy: end-to-end time per decision in the final-test episodes (feature building, "
           r"networks, shield), median and 99th percentile of episode means. Training: wall-clock hours per seed on "
           r"the same PC (DW and two-stage share 15 rounds); BO: machine hours of tuning episodes per scenario.",
-          "tab:complexity", star=True)
+          "tab:complexity")
 
 
 if __name__ == "__main__":
