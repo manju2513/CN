@@ -1,0 +1,35 @@
+% Notation table (symbols only; no result values)
+\begin{table}[t]
+\centering
+\caption{Main notation.}
+\label{tab:notation}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lp{0.68\columnwidth}@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$\mathcal{C}$, $c$ & set of cells, a cell \\
+$\mathcal{U}$, $u$ & set of UEs, a UE \\
+$M^{\mathrm{L1}}_c$, $M^{\mathrm{L3}}_c$ & L1 and L3 RSRP of cell $c$ (dBm) \\
+$\Gamma_c$ & SINR of cell $c$ as seen by the UE (dB) \\
+$Q_\mathrm{out}$, $Q_\mathrm{in}$ & out-of-sync and in-sync SINR thresholds \\
+$\boldsymbol{\theta}$ & handover parameters of a UE (offsets, TTT, candidates) \\
+$o$, $o_\mathrm{prep}$, $o_\mathrm{exec}$, $\tau$, $K$ & offset, CHO preparation and execution offsets, TTT, maximum candidates \\
+$\mathcal{Y}$, $y$ & outcome classes $\{\mathrm{S},\mathrm{PP},\mathrm{TL},\mathrm{TE},\mathrm{WC}\}$, a class \\
+$\kappa(y)$ & cost of outcome $y$ \\
+$J$ & handover cost per UE-minute \\
+$\mathbf{x}$ & predictor input (history features) \\
+$f_\phi$, $\mathbf{p}$ & predictor with parameters $\phi$, its calibrated class probabilities \\
+$s(\mathbf{p})$ & controller state built with probabilities $\mathbf{p}$ \\
+$\mathcal{A}$, $a$ & action set (parameter changes), an action \\
+$Q_\psi$ & Q-network of the controller with parameters $\psi$ \\
+$r$, $\gamma$ & reward of a decision, discount factor \\
+$\rho_i$, $w_i$ & decision regret and weight of labeled sample $i$ \\
+$\beta$ & regret-weight gain \\
+$\alpha$ & distillation weight \\
+$\eta_\mathrm{L}$, $\eta_\mathrm{E}$ & shield thresholds for late and early risk \\
+$\epsilon$ & target false-block rate of the shield \\
+\bottomrule
+\end{tabular}
+\end{table}

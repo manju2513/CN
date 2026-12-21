@@ -1,3 +1,58 @@
 \section{Problem Formulation}\label{sec:problem}
-% M2.
-To be written in milestone two.
+
+\subsection{Decisions and Actions}
+The controller sets the handover parameters of each UE separately. A decision is requested when a handover
+becomes possible: when the entry condition of the UE's procedure holds for some neighbor under the most
+permissive offset that the action set allows. While the condition keeps holding, the controller decides again
+every \CfgRedecideS~s. Between decisions the UE keeps its current parameters. This event-driven design means that
+every handover is preceded by at least one decision, and that the controller acts only near cell edges.
+
+An action $a\in\mathcal{A}$ changes the parameters relative to their current values; the result is clipped to
+the allowed range. For A3 and LTM, $a$ combines an offset change in steps of up to $\pm$\CfgOffsetStepMax~dB with
+a move of the TTT one step up or down the list of standard TTT values, or no move, giving
+$|\mathcal{A}|=\CfgActions$ actions. For CHO, the action changes the execution offset and the preparation offset
+and sets the maximum number of candidates, giving $|\mathcal{A}|=\CfgActionsCho$ actions. The A3, LTM and CHO
+execution offsets stay in $[0, \CfgOffsetMax]$~dB.
+
+\subsection{Cost}
+Each outcome $y$ has a cost $\kappa(y)$: $\kappa(\mathrm{S})=0$, $\kappa(\mathrm{PP})=\CfgCostPp$,
+$\kappa(\mathrm{TE})=\kappa(\mathrm{WC})=\CfgCostTe$ and $\kappa(\mathrm{TL})=\CfgCostTl$. The ranking reflects
+that a too-late failure interrupts the connection for longest, while a ping-pong mostly wastes signaling. Over an episode, the handover cost per UE-minute is
+\begin{equation}
+J = \frac{1}{|\mathcal{U}|\,T_\mathrm{min}}\Big(\sum_{k} \kappa(y_k) + \sum_{f} \kappa(\mathrm{TL})\Big),
+\label{eq:cost}
+\end{equation}
+where $k$ runs over all handover attempts, $f$ over the RLFs that occurred with no attempt in progress, and
+$T_\mathrm{min}$ is the observed time in minutes after warm-up. $J$ is the primary metric. It does not depend on
+which decisions were taken, so it applies equally to learned and non-learned methods. We also report the number of
+avoidable RLFs per UE-minute.
+
+\subsection{Sequential Decision Problem}
+The loop is a partially observed Markov decision process. Its state $s$ summarizes the UE's recent measurements
+and current parameters (Section~\ref{sec:controller}). The reward of a decision is known only later: whether a
+handover was too early or a ping-pong is decided up to $T_\mathrm{store}$ or $T_\mathrm{pp}$ after it. We therefore
+assign credit after the fact. A decision owns the UE until the UE's next decision. Its reward is
+\begin{equation}
+r = -\sum_{k\in\mathcal{K}} \kappa(y_k) - \sum_{f\in\mathcal{F}} \kappa(\mathrm{TL}) - \sum_{j} \zeta_j\,\Delta n_j,
+\label{eq:reward}
+\end{equation}
+where $\mathcal{K}$ holds the attempts executed or failed while the decision was in force, $\mathcal{F}$ the RLFs
+without an attempt in the same interval, and $\Delta n_j$ the increase of a signaling or interruption counter $j$
+with a small penalty $\zeta_j$. The transition is stored only when all of its labels are final. Decisions of one UE
+are irregular in time, so the discount is applied per elapsed time: a gap of $\Delta t$ seconds is discounted by
+$\gamma^{\Delta t / T_\mathrm{ref}}$ with $\gamma=\CfgGamma$ and $T_\mathrm{ref}=\CfgDiscountRefS$~s, an effective
+horizon of about \CfgHorizonS~s. The objective is a policy that minimizes the expected discounted cost.
+
+\subsection{Where Prediction Enters}
+The state includes the predictor's probabilities $\mathbf{p}=f_\phi(\mathbf{x})$ of the five outcome classes for
+the handover the UE would make next. In the usual \emph{two-stage} design, $f_\phi$ is first trained to
+minimize the cross-entropy against the labels and then frozen while the controller learns. Cross-entropy
+counts every error the same. For the controller, however, most errors are harmless: if a wrong probability
+vector leads to the same action as the correct one, nothing is lost. A few errors change the action and cost a
+failure. The question we study is whether training the predictor for the decision it informs, rather than for
+accuracy, lowers $J$.
+
+\subsection{Safety Requirement}
+A learned controller may, while exploring or when it extrapolates, delay a handover that is about to fail. We
+add a hard requirement: when the predicted risk of a late failure is high, the controller may not choose an
+action that makes the handover later. Section~\ref{sec:shield} implements this as a shield.

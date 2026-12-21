@@ -1,4 +1,79 @@
 \section{Simulation Setup and Calibration}\label{sec:setup}
-% M2. Parameter table (generated from config), TR 36.839 calibration (\CalibOursSixty vs \CalibTrSixty ...),
-% evaluation protocol (\FinalEnvs environments, \FinalEpisodes episodes).
-To be written in milestone two.
+
+\subsection{Simulator}
+All experiments use a system-level simulator written for this study. Table~\ref{tab:params} lists its parameters;
+the table is generated from the configuration files. Section~\ref{sec:system} described the models. Three choices
+differ from the simulator released with~\cite{sun2025proactive}, which we first used
+(Appendix~\ref{app:repro}): shadowing is independent per base station, labels follow the TS 38.300 MRO
+definitions, and command delivery follows a BLER curve instead of a hard SINR threshold.
+
+\input{tables/tab_params}
+
+\subsection{Calibration Against TR 36.839}\label{sec:calib}
+TR 36.839~\cite{3gpp36839} reports handover failure rates from several companies' simulators for a heterogeneous-network
+mobility study with the same $Q_\mathrm{out}$/$Q_\mathrm{in}$ thresholds, the same N310 and T310 values and the
+same L3 filter. We ran A3 with the TTT and the effective offset of its parameter Set~2 and counted too-late,
+too-early and wrong-cell failures per attempt. Table~\ref{tab:calib} compares the rates. With a hard decoding
+threshold, every handover command sent below $Q_\mathrm{out}$ was lost, and the failure rate at
+\CfgCalibSpeedB~km/h was \CalibOrigThirty\,\% against \CalibTrThirty\,\% in the 3GPP study. With the BLER
+curve, the rates at \CfgCalibSpeedC{} and \CfgCalibSpeedD~km/h (\CalibOursSixty\,\% and \CalibOursOneTwenty\,\%)
+are within a few points of the 3GPP means (\CalibTrSixty\,\% and \CalibTrOneTwenty\,\%). At
+\CfgCalibSpeedB~km/h our rate is higher (\CalibOursThirty\,\% against \CalibTrThirty\,\%), and at
+\CfgCalibSpeedA~km/h it is lower (\CalibOursThree\,\% against \CalibTrThree\,\%). This is a plausibility check,
+not a validation: TR 36.839 places pico cells inside a macro layer and counts handover failures differently. A
+dense, fully loaded small-cell layout with no macro coverage is expected to fail often at high speed.
+
+\input{tables/tab_calib}
+
+\subsection{Methods Compared}\label{sec:baselines}
+Learned methods:
+\begin{itemize}
+\item \emph{DW}, \emph{DW + shield} (Section~\ref{sec:method});
+\item \emph{two-stage}: the same controller with the frozen distilled predictor;
+\item \emph{DQN, no predictor}: the same controller without $\mathbf{p}$ in its state;
+\item \emph{corrected base-paper DQN} (A3 only): the DQN of~\cite{sun2025proactive}, which sets the A3 offset
+and TTT, with the corrections of Appendix~\ref{app:repro} and the same training budget.
+\end{itemize}
+Non-learned methods:
+\begin{itemize}
+\item \emph{3GPP default}: the fixed parameters of Table~\ref{tab:params};
+\item \emph{BO static}: one static parameter setting per test scenario, chosen by Bayesian
+optimization~\cite{shahriari2016bo} (Gaussian process, expected improvement; \CfgBoInit{} random and
+\CfgBoEvals{} settings in total, each evaluated on \CfgTuneEpisodes{} tuning episodes of that scenario). BO is
+re-run for every final-test scenario, so it has per-scenario knowledge that the learned methods lack;
+\item \emph{MRO rule}: a counter-based rule in the spirit of the MRO function of TS 38.300~\cite{3gpp38300} that, per cell and period,
+moves the offset and TTT toward later handovers when early failures and ping-pongs dominate and toward earlier
+ones when late failures dominate;
+\item \emph{predictor + rule}: the predicted class sets a fixed parameter change per UE decision (later for TE, WC or
+PP, earlier for TL), the idea of~\cite{sun2025proactive} with MRO directions;
+\item \emph{Huang et al.} (CHO only): a recurrent predictor of the too-late probability that lowers the CHO
+execution offset when the probability is high, inspired by~\cite{huang2023efficient}.
+\end{itemize}
+The step sizes and thresholds of the rules were tuned on development episodes, one setting for all scenarios.
+
+\subsection{Evaluation Protocol}\label{sec:protocol}
+\emph{Freezing and seeds.} All methods, their weights, shield thresholds and rule settings were frozen and
+recorded with their file hashes before the first final-test episode. Final-test simulator seeds start at
+\CfgFinalBase; every seed used during development is below \CfgDevMax. No method was changed after the final test.
+
+\emph{Scenarios.} The final test is a full factorial of UE speed (\CfgSpeeds{} settings: four fixed speeds and a
+mixed population), ISD, interfering-cell load and mobility model, \CfgScenFull{} scenarios in total
+(Table~\ref{tab:params}). The controllers were trained only at full load, at two ISDs, and with a mix of
+mobility models, so the larger ISD, the lower loads, the single-model mobility and the mixed speed population are
+new to them. LTM runs all \CfgScenFull{} scenarios with \CfgLtmEpisodes{} seeds each (\LtmEnvs{}
+environments). CHO and A3 run a core subset of \ChoScen{} scenarios with \CfgChoEpisodes{} seeds each
+(\ChoEnvs{} and \AthreeEnvs{} environments). An environment is a (scenario, seed) pair; every method sees the
+same environments. With every learned method run for each of its \CfgSeeds{} training seeds, the final test has
+\FinalEpisodes{} episodes in \FinalEnvs{} environments.
+
+\emph{Statistics.} The unit of analysis is the environment. A learned method's value in an environment is the
+mean over its training seeds. We compare methods with the paired Wilcoxon signed-rank test~\cite{wilcoxon1945}
+over environments, correct for multiple comparisons with the Holm procedure~\cite{TODO-VERIFY-holm}, and give
+\CfgBoot-sample bootstrap \CfgCiPct\,\% confidence intervals~\cite{efron1979bootstrap} that resample environments.
+Environment-level tests do not capture training randomness, so we also report how many of the \CfgSeeds{}
+training seeds show the effect. Five hypotheses were registered before the final test, \CfgHypRows{} tests in
+total over the procedures:
+H1, DW lowers the cost of two-stage; H2, DW lowers its avoidable RLFs; H3, the shield lowers the avoidable RLFs
+(H3a) and the cost (H3b) of DW; H4, DW without (H4a) and with (H4b) the shield costs less than BO; H5, DW costs
+less than the DQN without predictor. A hypothesis counts as supported only if the one-sided, Holm-corrected
+test is significant at the \CfgAlphaPct\,\% level \emph{and} the mean over training seeds points in the same direction.

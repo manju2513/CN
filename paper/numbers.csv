@@ -22,6 +22,10 @@ CalibTrThree,3.8,"sim_v2/results_v2/VALIDATION_REPORT.md [A3 failure-rate table,
 CalibTrThirty,19.3,"sim_v2/results_v2/VALIDATION_REPORT.md [A3 failure-rate table, row 'TR 36.839 Set 2']"
 CalibTrSixty,34.9,"sim_v2/results_v2/VALIDATION_REPORT.md [A3 failure-rate table, row 'TR 36.839 Set 2']"
 CalibTrOneTwenty,49.2,"sim_v2/results_v2/VALIDATION_REPORT.md [A3 failure-rate table, row 'TR 36.839 Set 2']"
+CfgCalibSpeedA,3,"sim_v2/results_v2/VALIDATION_REPORT.md [A3 failure-rate table, header]"
+CfgCalibSpeedB,30,"sim_v2/results_v2/VALIDATION_REPORT.md [A3 failure-rate table, header]"
+CfgCalibSpeedC,60,"sim_v2/results_v2/VALIDATION_REPORT.md [A3 failure-rate table, header]"
+CfgCalibSpeedD,120,"sim_v2/results_v2/VALIDATION_REPORT.md [A3 failure-rate table, header]"
 FinalEpisodes,"19{,}980",results/phase5/m1/episodes.csv [rows]
 FinalEnvs,770,results/phase5/m1/episodes.csv [unique mech/scenario/seed]
 LtmEnvs,270,results/phase5/m1/episodes.csv [environments]
@@ -733,3 +737,87 @@ DevGenSpeedDiff,$+$7.4,"results/phase4/m4/generalization.csv [unseen_speed, unse
 DevGenDensityDiff,$+$1.2,"results/phase4/m4/generalization.csv [density, unseen, dw vs ref, diff]"
 DevTransferZsDiff,$+$3.5,"results/phase4/m4/transfer.csv [zs_dw vs zs_ref, diff]"
 DevTransferFtDiff,$+$0.5,"results/phase4/m4/transfer.csv [dw_ft vs ref_ft, diff]"
+CfgStepMs,10,sim_v2/config/default.yaml sim.time_step_ms
+CfgWarmupS,2,sim_v2/config/default.yaml sim.warmup_s
+CfgCells,30,sim_v2/config/default.yaml deployment.hex_n_cols * hex_n_rows
+CfgCarrierGHz,3.5,sim_v2/config/default.yaml deployment.carrier_frequency_GHz
+CfgBandwidthMHz,20,sim_v2/config/default.yaml deployment.bandwidth_MHz
+CfgLosCorrM,50,sim_v2/config/default.yaml channel.los.correlation_distance_m
+CfgLOneWindowMs,40,sim_v2/config/default.yaml measurement.l1_filter_window_ms
+CfgLThreeK,4,sim_v2/config/default.yaml measurement.l3.filter_coefficient_k
+CfgQout,$-$8,sim_v2/config/default.yaml rlf.sinr_qout_dB
+CfgQin,$-$6,sim_v2/config/default.yaml rlf.sinr_qin_dB
+CfgQoutBlerPct,10,sim_v2/config/default.yaml command_bler.qout_bler
+CfgQinBlerPct,2,sim_v2/config/default.yaml command_bler.qin_bler
+CfgTEvalOutMs,200,sim_v2/config/default.yaml rlf.t_evaluate_out_ms
+CfgTEvalInMs,100,sim_v2/config/default.yaml rlf.t_evaluate_in_ms
+CfgNThreeOneZero,1,sim_v2/config/default.yaml rlf.n310
+CfgTThreeOneZeroMs,"1{,}000",sim_v2/config/default.yaml rlf.t310_ms
+CfgReestMs,300,sim_v2/config/default.yaml rlf.reestablishment.outage_ms
+CfgRetxMs,10,sim_v2/config/default.yaml handover.command_retx_period_ms
+CfgLtmReportMs,40,sim_v2/config/default.yaml handover.ltm.l1_report_period_ms
+CfgMaxCand,4,sim_v2/config/default.yaml handover.cho.max_candidates
+CfgTStoreS,1,sim_v2/config/default.yaml labeling.t_store_s
+CfgTPpS,1,sim_v2/config/default.yaml labeling.t_pingpong_s
+CfgUes,50,sim_v2/config/default.yaml mobility.n_ues
+CfgRedecideS,0.5,config/phase3.yaml control.per_ue_event.redecide_period_s
+CfgEpisodeS,60,config/phase3.yaml control.episode.duration_s
+CfgCostPp,2,config/phase3.yaml reward.outcome_cost.PING_PONG
+CfgCostTl,5,config/phase3.yaml reward.outcome_cost.TOO_LATE
+CfgCostTe,4,config/phase3.yaml reward.outcome_cost.TOO_EARLY
+CfgCostWc,4,config/phase3.yaml reward.outcome_cost.WRONG_CELL
+CfgPenInterrupt,1,config/phase3.yaml reward.penalties.interruption_per_s
+CfgGamma,0.9,config/phase3.yaml reward.gamma
+CfgDiscountRefS,2,config/phase3.yaml reward.discount_ref_s
+CfgHorizonS,20,config/phase3.yaml discount_ref_s / (1 - gamma)
+CfgActions,15,config/phase3.yaml actions.ltm (offset deltas x TTT steps)
+CfgActionsCho,60,config/phase3.yaml actions.cho (exec x prep x max candidates)
+CfgOffsetMax,8,config/phase3.yaml actions.ltm.offset.high
+CfgOffsetStepMax,2,config/phase3.yaml actions.ltm.offset.deltas_dB max
+CfgQHidden,128,config/phase3.yaml m3.agents.dqn_pred.hidden
+CfgLrExp,4,config/phase3.yaml m3.agents.dqn_pred.lr (exponent)
+CfgRounds,20,config/phase3.yaml m3.agents.dqn_pred.rounds
+CfgEpisodesPerRound,10,config/phase3.yaml training.episodes_per_round
+CfgBatch,64,config/phase3.yaml dqn.batch_size
+CfgTargetUpdate,"1{,}000",config/phase3.yaml dqn.target_update_steps
+CfgEpsEnd,0.05,config/phase3.yaml dqn.eps_end
+CfgSeeds,5,config/phase3.yaml seeds.n_training_seeds
+CfgTrainScen,8,config/phase3.yaml scenarios (speeds x ISDs)
+CfgFeatures,181,models/phase2_predictor/predictor.json feature_columns
+CfgWindowS,2,models/phase2_predictor/predictor.json features.window_steps * dt_s
+CfgPredHidden,256,config/phase4.yaml predictor.mlp.hidden
+CfgDistillAlpha,0.5,config/phase4.yaml predictor.distill.alpha
+CfgOofFolds,5,config/phase4.yaml predictor.teacher.oof_folds
+CfgSplitRound,15,config/phase4.yaml two_stage.split_round
+CfgJointRounds,5,config/phase4.yaml rounds - split_round
+CfgKappa,1,config/phase4.yaml dw.weight_kappa
+CfgDwEpochs,30,config/phase4.yaml dw.max_epochs
+CfgDwPatience,4,config/phase4.yaml dw.patience
+CfgEtoeLambda,0.1,results/phase4/m2/lambda_selection_ltm.csv [argmin mean val_cost_last]
+CfgEtoeLrRatio,0.1,config/phase4.yaml e2e.lr_ratio
+CfgShieldRatePct,10,config/phase5.yaml freeze.shield_false_block_rate
+CfgSpeeds,5,config/phase5.yaml matrix.speeds_kmh
+CfgScenFull,90,config/phase5.yaml matrix (full factorial)
+CfgFinalBase,"900{,}000",config/phase5.yaml seeds.final_test_base
+CfgDevMax,"500{,}000",config/phase5.yaml seeds.development_max
+CfgLtmEpisodes,3,config/phase5.yaml designs.reduced.ltm.episodes
+CfgChoEpisodes,5,config/phase5.yaml designs.reduced.cho.episodes
+CfgBoInit,6,config/phase3.yaml baselines.bayes_opt.n_init
+CfgBoEvals,20,config/phase3.yaml baselines.bayes_opt.n_init + n_iter
+CfgTuneEpisodes,2,config/phase5.yaml seeds.tuning_episodes
+CfgBoot,"2{,}000",config/phase5.yaml stats.bootstrap.n
+CfgCiPct,95,config/phase5.yaml stats.bootstrap.level
+CfgAlphaPct,5,config/phase5.yaml stats.alpha
+CfgNbCells,4,models/phase2_predictor/predictor.json features.n_cells - 1 (neighbours besides the serving cell)
+CfgTrendS,0.5,config/phase2_v2.yaml history_features.slope_windows_s (short)
+CfgHoCountS,5,models/phase2_predictor/predictor.json features.ho_count_window_s
+CfgDropout,0.1,config/phase4.yaml predictor.mlp.dropout
+StateDimLtm,22,"results/phase5/m4/complexity.csv [ltm, dw, state_dim]"
+StateDimCho,23,"results/phase5/m4/complexity.csv [cho, dw, state_dim]"
+StateDimAthree,22,"results/phase5/m4/complexity.csv [a3, dw, state_dim]"
+DwParamsCho,"141{,}122","results/phase5/m4/complexity.csv [cho, dw, params]"
+CfgSplitTrainPct,70,config/phase2_v2.yaml split.fractions.train
+CfgSplitValPct,15,config/phase2_v2.yaml split.fractions.val
+CfgSplitTestPct,15,config/phase2_v2.yaml split.fractions.test
+CfgPredSources,8,config/phase2_v2.yaml data.sources
+CfgHypRows,17,config/phase5.yaml stats.hypotheses (rows)

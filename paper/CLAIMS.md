@@ -21,7 +21,7 @@ macros.
 | Robust to simulator assumptions | 8/8 perturbations significant, 3.1–8.1 % | 6/8 significant, 0.2–4.3 %, seed-fragile | holds for CHO |
 | Real data | zero-shot macro-F1 0.200, the same as always-SUCCESS (0.195) | — | does not transfer |
 
-**Conclusion:** the working claim cannot stand as written. Two parts fail:
+**Conclusion:** the working claim cannot stand as written. **The revised claim below was approved by the author on 2026-12-21.** Two parts fail:
 
 - "especially avoidable RLFs" fails for LTM;
 - "compared with strong non-learning baselines" fails against per-scenario BO.

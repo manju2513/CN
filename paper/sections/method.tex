@@ -1,3 +1,147 @@
 \section{Proposed Method}\label{sec:method}
-% M2. Predictor, controller, DW joint training, shield, Alg. 1-2, complexity (\DwParams, \DwKflops, \DwNetMs).
-To be written in milestone two.
+
+The method has three parts: a failure-type predictor, a controller that uses the predictor's output, and a shield.
+Its key element is the way the predictor is trained: decision-weighted (DW) joint training, in which the
+controller's own value estimates decide which prediction errors matter.
+
+\subsection{Failure-Type Predictor}\label{sec:predictor}
+\emph{Input.} For a handover attempt, the predictor sees the UE's measurement history over the last
+\CfgWindowS~s. For the serving cell, the \CfgNbCells{} strongest neighbors and the intended target, it takes the L1
+RSRP, the L3 RSRP and the SINR, and summarizes each series by its last value, mean, minimum, maximum, standard
+deviation, and least-squares slope over the whole window and over the last \CfgTrendS~s. Further inputs are the
+target-minus-serving differences, the best L3 margin, the time since the last handover, the number of handovers in
+the last \CfgHoCountS~s, the UE speed and heading, the procedure, and its current parameters. In total
+$\mathbf{x}$ has \CfgFeatures{} entries. On our data, these summary features with gradient-boosted trees were slightly more accurate than
+recurrent, convolutional and transformer models of the raw series, and they are cheaper to compute.
+
+\emph{Model.} $f_\phi$ is a multilayer perceptron (MLP) with two hidden layers of \CfgPredHidden{} units and
+dropout \CfgDropout. Its training data are labeled attempts from simulation episodes of all three procedures, with
+default and with randomly drawn parameters, split \CfgSplitTrainPct/\CfgSplitValPct/\CfgSplitTestPct\,\% by
+simulator seed so that no simulated environment appears in two splits. The teacher is a gradient-boosted tree model
+(XGBoost~\cite{chen2016xgboost}) on the same features. The MLP is distilled from it~\cite{hinton2015distill}, because DW and the E2E alternative need a differentiable predictor. The loss is
+\begin{equation}
+\ell_i(\phi) = (1-\alpha)\,\mathrm{CE}\big(y_i, f_\phi(\mathbf{x}_i)\big)
++ \alpha\,\mathrm{KL}\big(\mathbf{q}_i \,\|\, f_\phi(\mathbf{x}_i)\big),
+\label{eq:distill}
+\end{equation}
+where $\mathbf{q}_i$ are the teacher's out-of-fold probabilities (\CfgOofFolds{} folds grouped by simulator seed)
+and $\alpha=\CfgDistillAlpha$. After training, a per-class bias and a temperature are fitted on the validation
+split~\cite{guo2017calibration}, so that $\mathbf{p}$ can be read as probabilities by the controller and the
+shield.
+
+\subsection{Controller}\label{sec:controller}
+The controller state $s(\mathbf{p})$ has \StateDimLtm{} entries for A3 and LTM and \StateDimCho{} for CHO: the
+five calibrated probabilities $\mathbf{p}$; the serving and best-neighbor L3 RSRP and SINR and their slopes over
+the last \CfgTrendS~s; the UE speed, the time since its last handover and its recent handover count; the
+procedure; the current parameters scaled to $[0,1]$; and the serving cell's share of connected UEs as a load
+indicator. Each entry is standardized with statistics fitted once on training episodes and then frozen.
+
+The policy is a double~\cite{vanhasselt2016ddqn} dueling~\cite{wang2016dueling} deep Q-network
+(DQN)~\cite{mnih2015dqn} $Q_\psi(s,a)$ with two hidden layers of \CfgQHidden{} units. It is trained with the Huber
+temporal-difference loss, Adam~\cite{kingma2015adam} at a learning rate of $10^{-\CfgLrExp}$, mini-batches of
+\CfgBatch{} transitions, a target network copied every \CfgTargetUpdate{} steps, and $\epsilon$-greedy
+exploration that decays to \CfgEpsEnd. Training runs \CfgRounds{} rounds of \CfgEpisodesPerRound{} parallel
+episodes, each on one of \CfgTrainScen{} training scenarios (four speeds and two inter-site distances (ISDs)), with
+the delayed rewards of~\eqref{eq:reward}. Each configuration is trained with \CfgSeeds{} seeds.
+
+\subsection{Decision-Weighted Joint Training}\label{sec:dw}
+\emph{Idea.} The controller already knows what a prediction error costs. Given a labeled sample $i$ with
+features $\mathbf{x}_i$ and true outcome $y_i$, let $s_i(\mathbf{p})$ be the controller state with probability
+vector $\mathbf{p}$ and all other entries taken from the sample. The controller acts on
+$\hat{a}_i=\arg\max_a Q_\psi(s_i(\mathbf{p}_i),a)$ with the predicted $\mathbf{p}_i=f_\phi(\mathbf{x}_i)$. Had it
+known the outcome, the state would carry the one-hot vector $\mathbf{e}_{y_i}$. The decision regret is the loss in
+value of $\hat{a}_i$, judged in that true state:
+\begin{equation}
+\rho_i = \max_a Q_\psi\big(s_i(\mathbf{e}_{y_i}),a\big) - Q_\psi\big(s_i(\mathbf{e}_{y_i}),\hat{a}_i\big) \;\ge 0.
+\label{eq:regret}
+\end{equation}
+Q-values are negative costs, so $\rho_i$ is in cost units. A sample whose error does not change the action has
+$\rho_i=0$; a sample whose error leads to a costly action has a large $\rho_i$.
+
+\emph{Weights and loss.} Each sample gets the weight
+\begin{equation}
+w_i = 1 + \beta\,\frac{\rho_i}{\bar{\rho}},
+\label{eq:weights}
+\end{equation}
+where $\bar{\rho}$ is the mean regret over the training samples and $\beta=\CfgKappa$. The weight never falls
+below one, so the predictor still learns from every sample; it only pays more attention to the decisive ones.
+The predictor is fine-tuned from the distilled model with the weighted loss
+$\sum_i w_i\,\ell_i(\phi) / \sum_i w_i$, using~\eqref{eq:distill} for $\ell_i$, for at most \CfgDwEpochs{}
+epochs with early stopping on the weighted validation loss (patience \CfgDwPatience). The calibration is then
+refitted. This is a form of decision-focused learning~\cite{donti2017task,elmachtoub2022spo,wilder2019melding,
+mandi2024dfl}, in which the decision model is the learned Q-function rather than a known optimization problem.
+
+\emph{Schedule.} Training has two stages (Algorithm~\ref{alg:train}). In stage A, the controller trains for
+\CfgSplitRound{} rounds with the frozen distilled predictor, exactly as the two-stage reference does. Then the
+regrets are computed once with the stage-A Q-network, the predictor is fine-tuned with the weights, and the
+controller trains for the remaining \CfgJointRounds{} rounds with the new, frozen predictor. The two-stage
+reference continues the same \CfgJointRounds{} rounds with the original predictor. Both therefore share the same
+training episodes, seeds and number of gradient steps; they differ only in the predictor used in stage B.
+
+\emph{Alternatives.} We compare DW with two other joint schemes. In end-to-end (E2E) training, the predictor's
+probabilities of replayed states are recomputed with gradients, so the temporal-difference loss updates both
+networks; a cross-entropy term with weight $\lambda=\CfgEtoeLambda$ keeps the predictor tied to the labels, and
+the predictor's learning rate is \CfgEtoeLrRatio{} times the controller's. $\lambda$ was selected on LTM
+validation episodes. In alternating training (ALT), every stage-B round has a predictor phase with regret weights
+recomputed from the current Q-network, followed by a controller phase. Both alternatives use the same stage A and
+the same budget.
+
+\begin{algorithm}[t]
+\caption{Training (two-stage reference and DW)}\label{alg:train}
+\footnotesize
+\begin{algorithmic}[1]
+\Require labeled attempts $\{(\mathbf{x}_i,y_i)\}$; training scenarios; rounds $R$, split round $R_\mathrm{A}$
+\State train teacher (XGBoost); distill $f_\phi$ with~\eqref{eq:distill}; calibrate on validation
+\For{round $=1,\dots,R_\mathrm{A}$} \Comment{stage A, shared}
+  \State run episodes with $\epsilon$-greedy $Q_\psi$ on $s(f_\phi(\mathbf{x}))$; assign delayed rewards~\eqref{eq:reward}
+  \State update $Q_\psi$ with double-DQN steps on the replay buffer
+\EndFor
+\If{DW}
+  \State compute $\rho_i$ with~\eqref{eq:regret} and $w_i$ with~\eqref{eq:weights} using the stage-A $Q_\psi$
+  \State fine-tune $f_\phi$ on $\sum_i w_i\ell_i/\sum_i w_i$; early stopping; recalibrate
+\EndIf
+\For{round $=R_\mathrm{A}+1,\dots,R$} \Comment{stage B, predictor frozen}
+  \State as in stage A, with the current $f_\phi$
+\EndFor
+\State \Return $f_\phi$, $Q_\psi$; shield thresholds $\eta_\mathrm{L},\eta_\mathrm{E}$ from validation rows
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Predictor-Based Shield}\label{sec:shield}
+The shield filters the controller's actions with the same calibrated probabilities~\cite{alshiekh2018shield}. An
+action is \emph{later} if, after clipping, it raises an offset or lengthens the TTT, and \emph{earlier} if it does
+the opposite. The rules are
+\begin{align}
+p_\mathrm{TL}+p_\mathrm{WC} > \eta_\mathrm{L} &\;\Rightarrow\; \text{block later actions}, \label{eq:shield-late}\\
+p_\mathrm{PP}+p_\mathrm{TE} > \eta_\mathrm{E} &\;\Rightarrow\; \text{block earlier actions}. \label{eq:shield-early}
+\end{align}
+The ``no change'' action is never blocked, and the controller picks the best allowed action. The thresholds are
+set on validation samples: $\eta_\mathrm{L}$ is the $(1-\epsilon)$ quantile of $p_\mathrm{TL}+p_\mathrm{WC}$ over
+samples whose true class is neither TL nor WC, so the late rule fires on a fraction $\epsilon$ of the decisions in
+which delaying would have been safe; $\eta_\mathrm{E}$ is set in the same way. We use
+$\epsilon=\CfgShieldRatePct\,\%$. During development the early rule~\eqref{eq:shield-early} raised the cost of A3,
+so the evaluated shield uses only the late rule~\eqref{eq:shield-late}. Algorithm~\ref{alg:deploy} shows one
+decision at run time.
+
+\begin{algorithm}[t]
+\caption{Deployment: one decision for a UE}\label{alg:deploy}
+\footnotesize
+\begin{algorithmic}[1]
+\Require entry condition of the UE's procedure holds (or \CfgRedecideS~s since its last decision)
+\State build history features $\mathbf{x}$ from the measurement buffer
+\State $\mathbf{p}\gets$ calibrated $f_\phi(\mathbf{x})$; build state $s(\mathbf{p})$
+\State $\mathcal{A}'\gets\mathcal{A}$; \textbf{if} $p_\mathrm{TL}+p_\mathrm{WC}>\eta_\mathrm{L}$ \textbf{then} remove later actions from $\mathcal{A}'$
+\State $a\gets\arg\max_{a\in\mathcal{A}'} Q_\psi(s(\mathbf{p}),a)$
+\State apply $a$ to $\boldsymbol{\theta}$ of the UE, clipped to the allowed range
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Complexity}\label{sec:complexity}
+At run time, one decision evaluates the predictor and the Q-network once: \DwParams{} parameters (\DwParamsCho{}
+for CHO), about \DwKflops{}~kFLOP, and \DwModelKb~kB of weights in 32-bit floating point. On one thread of a laptop CPU the two
+networks take \DwNetMs~ms per decision on average (99th percentile \DwNetPninetyNineMs~ms). The whole
+decision, including feature extraction in our Python implementation, takes a median of \DwPolicyMs~ms; with the
+shield, \DwsPolicyMs~ms. This is well below the \CfgLtmReportMs~ms LTM reporting period and the \CfgRedecideS~s
+re-decision period. DW adds one pass over the labeled samples and a short fine-tuning of the predictor to the
+two-stage schedule. One training run of a learned method takes \TrainHoursMin--\TrainHoursMax~h on the same CPU.
+Table~\ref{tab:complexity} in the Appendix lists the figures for every method.

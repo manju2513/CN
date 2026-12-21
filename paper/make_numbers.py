@@ -99,6 +99,9 @@ def calibration():
     for tag, label in [("Ours", "**corrected**"), ("Orig", "| original"), ("Tr", "TR 36.839 Set 2")]:
         for sp, v in zip(speeds, row(label)):
             put(f"Calib{tag}{sp}", pct(v), f"{f} [A3 failure-rate table, row '{label.strip('|* ')}']")
+    head = next(l for l in txt.splitlines() if l.startswith("| A3, all failures"))
+    for tag, v in zip("ABCD", re.findall(r"(\d+) km/h", head)):
+        put(f"CfgCalibSpeed{tag}", v, f"{f} [A3 failure-rate table, header]")
 
 
 # ------------------------------------------------------------------ Phase 5 M1 (final test)
@@ -266,6 +269,127 @@ def m4():
     put("DwModelKb", f"{r.model_kb_fp32:.0f}", f + " [ltm, dw, model_kb_fp32]")
 
 
+# ------------------------------------------------------------------ configuration values used in the text
+def num(x) -> str:
+    """Config value for text: integers without decimals, thousands with {,}, negatives with $-$."""
+    x = float(x)
+    v = f"{int(round(x)):,}".replace(",", "{,}") if x == round(x) else f"{x:g}"
+    return ("$-$" + v[1:]) if v.startswith("-") else v
+
+
+def config():
+    def y(path):
+        return yaml.safe_load(open(ROOT / path, encoding="utf-8"))
+    sim, fs = y("sim_v2/config/default.yaml"), "sim_v2/config/default.yaml"
+    p3, f3 = y("config/phase3.yaml"), "config/phase3.yaml"
+    p4, f4 = y("config/phase4.yaml"), "config/phase4.yaml"
+    p5, f5 = y("config/phase5.yaml"), "config/phase5.yaml"
+    pj = json.load(open(ROOT / "models/phase2_predictor/predictor.json"))
+    fp = "models/phase2_predictor/predictor.json"
+
+    def c(name, val, src):
+        put(name, num(val), src)
+    d, ch, ms, rl, ho = sim["deployment"], sim["channel"], sim["measurement"], sim["rlf"], sim["handover"]
+    c("CfgStepMs", sim["sim"]["time_step_ms"], fs + " sim.time_step_ms")
+    c("CfgWarmupS", sim["sim"]["warmup_s"], fs + " sim.warmup_s")
+    c("CfgCells", d["hex_n_cols"] * d["hex_n_rows"], fs + " deployment.hex_n_cols * hex_n_rows")
+    c("CfgCarrierGHz", d["carrier_frequency_GHz"], fs + " deployment.carrier_frequency_GHz")
+    c("CfgBandwidthMHz", d["bandwidth_MHz"], fs + " deployment.bandwidth_MHz")
+    c("CfgLosCorrM", ch["los"]["correlation_distance_m"], fs + " channel.los.correlation_distance_m")
+    c("CfgLOneWindowMs", ms["l1_filter_window_ms"], fs + " measurement.l1_filter_window_ms")
+    c("CfgLThreeK", ms["l3"]["filter_coefficient_k"], fs + " measurement.l3.filter_coefficient_k")
+    c("CfgQout", rl["sinr_qout_dB"], fs + " rlf.sinr_qout_dB")
+    c("CfgQin", rl["sinr_qin_dB"], fs + " rlf.sinr_qin_dB")
+    c("CfgQoutBlerPct", 100 * rl["command_bler"]["qout_bler"] if "command_bler" in rl else 100 * ho["command_bler"]["qout_bler"], fs + " command_bler.qout_bler")
+    c("CfgQinBlerPct", 100 * (rl.get("command_bler") or ho["command_bler"])["qin_bler"], fs + " command_bler.qin_bler")
+    c("CfgTEvalOutMs", rl["t_evaluate_out_ms"], fs + " rlf.t_evaluate_out_ms")
+    c("CfgTEvalInMs", rl["t_evaluate_in_ms"], fs + " rlf.t_evaluate_in_ms")
+    c("CfgNThreeOneZero", rl["n310"], fs + " rlf.n310")
+    c("CfgTThreeOneZeroMs", rl["t310_ms"], fs + " rlf.t310_ms")
+    c("CfgReestMs", rl["reestablishment"]["outage_ms"], fs + " rlf.reestablishment.outage_ms")
+    c("CfgRetxMs", ho["command_retx_period_ms"], fs + " handover.command_retx_period_ms")
+    c("CfgLtmReportMs", ho["ltm"]["l1_report_period_ms"], fs + " handover.ltm.l1_report_period_ms")
+    c("CfgMaxCand", ho["cho"]["max_candidates"], fs + " handover.cho.max_candidates")
+    c("CfgTStoreS", sim["labeling"]["t_store_s"], fs + " labeling.t_store_s")
+    c("CfgTPpS", sim["labeling"]["t_pingpong_s"], fs + " labeling.t_pingpong_s")
+    c("CfgUes", sim["mobility"]["n_ues"], fs + " mobility.n_ues")
+    av = sim["labeling"].get("avoidability") or sim.get("avoidability") or {}
+    # controller
+    c("CfgRedecideS", p3["control"]["per_ue_event"]["redecide_period_s"], f3 + " control.per_ue_event.redecide_period_s")
+    c("CfgEpisodeS", p3["control"]["episode"]["duration_s"], f3 + " control.episode.duration_s")
+    oc = p3["reward"]["outcome_cost"]
+    for k, n in [("PING_PONG", "Pp"), ("TOO_LATE", "Tl"), ("TOO_EARLY", "Te"), ("WRONG_CELL", "Wc")]:
+        c(f"CfgCost{n}", oc[k], f3 + f" reward.outcome_cost.{k}")
+    c("CfgPenInterrupt", p3["reward"]["penalties"]["interruption_per_s"], f3 + " reward.penalties.interruption_per_s")
+    c("CfgGamma", p3["reward"]["gamma"], f3 + " reward.gamma")
+    c("CfgDiscountRefS", p3["reward"]["discount_ref_s"], f3 + " reward.discount_ref_s")
+    c("CfgHorizonS", p3["reward"]["discount_ref_s"] / (1 - p3["reward"]["gamma"]), f3 + " discount_ref_s / (1 - gamma)")
+    a = p3["actions"]
+    na = len(a["ltm"]["offset"]["deltas_dB"]) * len(a["ltm"]["ttt"]["steps"])
+    nc = len(a["cho"]["exec_offset"]["deltas_dB"]) * len(a["cho"]["prep_offset"]["deltas_dB"]) * len(a["cho"]["max_candidates"]["values"])
+    c("CfgActions", na, f3 + " actions.ltm (offset deltas x TTT steps)")
+    c("CfgActionsCho", nc, f3 + " actions.cho (exec x prep x max candidates)")
+    c("CfgOffsetMax", a["ltm"]["offset"]["high"], f3 + " actions.ltm.offset.high")
+    c("CfgOffsetStepMax", max(a["ltm"]["offset"]["deltas_dB"]), f3 + " actions.ltm.offset.deltas_dB max")
+    ag = p3["m3"]["agents"]["dqn_pred"]
+    c("CfgQHidden", ag["hidden"][0], f3 + " m3.agents.dqn_pred.hidden")
+    c("CfgLrExp", -np.log10(ag["lr"]), f3 + " m3.agents.dqn_pred.lr (exponent)")
+    c("CfgRounds", ag["rounds"], f3 + " m3.agents.dqn_pred.rounds")
+    c("CfgEpisodesPerRound", p3["training"]["episodes_per_round"], f3 + " training.episodes_per_round")
+    c("CfgBatch", p3["dqn"]["batch_size"], f3 + " dqn.batch_size")
+    c("CfgTargetUpdate", p3["dqn"]["target_update_steps"], f3 + " dqn.target_update_steps")
+    c("CfgEpsEnd", p3["dqn"]["eps_end"], f3 + " dqn.eps_end")
+    c("CfgSeeds", p3["seeds"]["n_training_seeds"], f3 + " seeds.n_training_seeds")
+    c("CfgTrainScen", len(p3["scenarios"]["speeds_kmh"]) * len(p3["scenarios"]["isd_m"]), f3 + " scenarios (speeds x ISDs)")
+    # predictor
+    c("CfgFeatures", len(pj["feature_columns"]), fp + " feature_columns")
+    c("CfgWindowS", pj["features"]["window_steps"] * pj["features"]["dt_s"], fp + " features.window_steps * dt_s")
+    c("CfgPredHidden", p4["predictor"]["mlp"]["hidden"][0], f4 + " predictor.mlp.hidden")
+    c("CfgDistillAlpha", p4["predictor"]["distill"]["alpha"], f4 + " predictor.distill.alpha")
+    c("CfgOofFolds", p4["predictor"]["teacher"]["oof_folds"], f4 + " predictor.teacher.oof_folds")
+    c("CfgSplitRound", p4["two_stage"]["split_round"], f4 + " two_stage.split_round")
+    c("CfgJointRounds", ag["rounds"] - p4["two_stage"]["split_round"], f4 + " rounds - split_round")
+    c("CfgKappa", p4["dw"]["weight_kappa"], f4 + " dw.weight_kappa")
+    c("CfgDwEpochs", p4["dw"]["max_epochs"], f4 + " dw.max_epochs")
+    c("CfgDwPatience", p4["dw"]["patience"], f4 + " dw.patience")
+    lam = pd.read_csv(ROOT / "results/phase4/m2/lambda_selection_ltm.csv").groupby("lam").val_cost_last.mean().idxmin()
+    c("CfgEtoeLambda", lam, "results/phase4/m2/lambda_selection_ltm.csv [argmin mean val_cost_last]")
+    c("CfgEtoeLrRatio", p4["e2e"]["lr_ratio"], f4 + " e2e.lr_ratio")
+    c("CfgShieldRatePct", 100 * p5["freeze"]["shield_false_block_rate"], f5 + " freeze.shield_false_block_rate")
+    # Phase 5 protocol
+    mx = p5["matrix"]
+    c("CfgSpeeds", len(mx["speeds_kmh"]), f5 + " matrix.speeds_kmh")
+    c("CfgScenFull", len(mx["speeds_kmh"]) * len(mx["isd_m"]) * len(mx["cell_load"]) * len(mx["mobility"]), f5 + " matrix (full factorial)")
+    c("CfgFinalBase", p5["seeds"]["final_test_base"], f5 + " seeds.final_test_base")
+    c("CfgDevMax", p5["seeds"]["development_max"], f5 + " seeds.development_max")
+    des = p5["matrix"]["designs"][p5["matrix"]["selected_design"]]
+    c("CfgLtmEpisodes", des["ltm"]["episodes"], f5 + " designs.reduced.ltm.episodes")
+    c("CfgChoEpisodes", des["cho"]["episodes"], f5 + " designs.reduced.cho.episodes")
+    bo = p3["baselines"]["bayes_opt"]
+    c("CfgBoInit", bo["n_init"], f3 + " baselines.bayes_opt.n_init")
+    c("CfgBoEvals", bo["n_init"] + bo["n_iter"], f3 + " baselines.bayes_opt.n_init + n_iter")
+    c("CfgTuneEpisodes", p5["seeds"]["tuning_episodes"], f5 + " seeds.tuning_episodes")
+    c("CfgBoot", p5["stats"]["bootstrap"]["n"], f5 + " stats.bootstrap.n")
+    c("CfgCiPct", 100 * p5["stats"]["bootstrap"]["level"], f5 + " stats.bootstrap.level")
+    c("CfgAlphaPct", 100 * p5["stats"]["alpha"], f5 + " stats.alpha")
+    p2, f2 = y("config/phase2_v2.yaml"), "config/phase2_v2.yaml"
+    c("CfgNbCells", pj["features"]["n_cells"] - 1, fp + " features.n_cells - 1 (neighbours besides the serving cell)")
+    c("CfgTrendS", min(p2["history_features"]["slope_windows_s"]), f2 + " history_features.slope_windows_s (short)")
+    c("CfgHoCountS", pj["features"]["ho_count_window_s"], fp + " features.ho_count_window_s")
+    c("CfgDropout", p4["predictor"]["mlp"]["dropout"], f4 + " predictor.mlp.dropout")
+    cx = pd.read_csv(P5 / "m4/complexity.csv")
+    for mech, M in MECH.items():
+        r = cx[(cx.mech == mech) & (cx.method == "dw")]
+        if len(r):
+            c(f"StateDim{M}", r.iloc[0].state_dim, f"results/phase5/m4/complexity.csv [{mech}, dw, state_dim]")
+    c("DwParamsCho", cx[(cx.mech == "cho") & (cx.method == "dw")].iloc[0].params, "results/phase5/m4/complexity.csv [cho, dw, params]")
+    fr = p2["split"]["fractions"]
+    for k, n in [("train", "Train"), ("val", "Val"), ("test", "Test")]:
+        c(f"CfgSplit{n}Pct", 100 * fr[k], f2 + f" split.fractions.{k}")
+    c("CfgPredSources", len(p2["data"]["sources"]), f2 + " data.sources")
+    c("CfgHypRows", sum(len(h["mechs"]) for h in p5["stats"]["hypotheses"].values()), f5 + " stats.hypotheses (rows)")
+
+
 # ------------------------------------------------------------------ Phase 4 (development-set ablation)
 def phase4():
     t = pd.read_csv(ROOT / "results/phase4/m4/main_comparisons.csv")
@@ -290,7 +414,7 @@ def phase4():
 
 
 def main():
-    for fn in (base_paper, calibration, m1, m2, m3, m4, phase4):
+    for fn in (base_paper, calibration, m1, m2, m3, m4, phase4, config):
         fn()
     lines = ["% generated by paper/make_numbers.py from the result files -- do not edit by hand",
              "% trace: paper/numbers.csv (macro, value, source)"]

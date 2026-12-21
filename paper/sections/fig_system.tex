@@ -1,0 +1,36 @@
+% System diagram (TikZ). Black: data flow at run time. Red: joint-training paths (DW solid, E2E dashed).
+\begin{figure}[t]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[
+  font=\footnotesize, >=Stealth,
+  blk/.style={draw, rounded corners=2pt, align=center, minimum height=10mm, minimum width=22mm, inner sep=3pt,
+              fill=gray!8},
+  flow/.style={->, thick},
+  train/.style={->, thick, red!70!black},
+  e2e/.style={->, thick, red!70!black, dashed}]
+\node[blk] (net) at (0,0) {Network\\(cells, channel,\\UE mobility)};
+\node[blk] (meas) at (3.2,0) {Measurements\\L1/L3 RSRP,\\SINR history};
+\node[blk] (pred) at (6.4,0) {Failure-type\\predictor $f_\phi$};
+\node[blk] (param) at (0,-2.2) {LTM / CHO / A3\\parameters $\boldsymbol{\theta}$};
+\node[blk] (shield) at (3.2,-2.2) {Shield\\(late rule)};
+\node[blk] (ctrl) at (6.4,-2.2) {Controller\\$Q_\psi(s(\mathbf{p}),a)$};
+\draw[flow] (net) -- (meas);
+\draw[flow] (meas) -- node[above]{$\mathbf{x}$} (pred);
+\draw[flow] ([xshift=-3mm]pred.south) -- node[left]{$\mathbf{p}$} ([xshift=-3mm]ctrl.north);
+\draw[flow] (pred.south west) -- node[above left=-1pt]{$\mathbf{p}$} (shield.north east);
+\draw[flow] (ctrl) -- node[above]{$a$} (shield);
+\draw[flow] (shield) -- node[above]{$a'$} (param);
+\draw[flow] (param) -- (net);
+\draw[e2e] ([xshift=3mm]ctrl.north) -- node[right, align=left]{$\partial\mathcal{L}_\mathrm{TD}/\partial\phi$\\(E2E)}
+  ([xshift=3mm]pred.south);
+\draw[train] (ctrl.east) -- ++(9mm,0) coordinate (c1) |- node[pos=0.25, right, align=left]{regret\\weights\\$w_i$ (DW)}
+  (pred.east);
+\end{tikzpicture}}
+\caption{Closed loop. The predictor turns the measurement history of a UE into outcome probabilities
+$\mathbf{p}$, the controller selects a parameter change, and the shield blocks a later handover when the
+predicted late-failure risk is high. Red: joint training. In DW, the controller's decision regret weights the
+predictor loss (solid). In the E2E alternative, the controller's loss is back-propagated into the predictor
+(dashed).}
+\label{fig:system}
+\end{figure}

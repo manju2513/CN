@@ -1,4 +1,94 @@
 \section{System Model}\label{sec:system}
-% M2. Deployment, channel \cite{3gpp38901}, measurements \cite{3gpp38215,3gpp38331}, RLF \cite{3gpp38133},
-% A3 / CHO / LTM \cite{3gpp38300}, failure types, avoidability classes; notation table; system diagram.
-To be written in milestone two.
+% Plan: OUTLINE.md section III. Every number is a numbers.tex macro or a parameter in Table~\ref{tab:params}.
+
+Fig.~\ref{fig:system} shows the closed loop studied in this paper. A user equipment (UE) measures its serving and
+neighbor cells, a failure-type predictor turns the recent measurements into outcome probabilities, a controller
+chooses the handover parameters for that UE, and a shield may veto the choice before the parameters reach the
+network. This section describes the network, the measurements, the three handover procedures and the outcome
+labels. Table~\ref{tab:notation} collects the notation.
+
+\input{sections/fig_system}
+\input{sections/tab_notation}
+
+\subsection{Network and Channel}
+The network is a hexagonal layout of $|\mathcal{C}|=\CfgCells$ small cells with wrap-around, so that every cell
+sees the same interference pattern. Each cell transmits at a carrier of \CfgCarrierGHz~GHz with a bandwidth of
+\CfgBandwidthMHz~MHz. Large-scale propagation follows the urban-micro (UMi) street-canyon model of
+TR 38.901~\cite{3gpp38901}: distance-dependent path loss, a line-of-sight (LOS) state drawn from a spatially
+consistent random field with a correlation distance of \CfgLosCorrM~m, and log-normal shadowing. Shadowing is
+drawn as an \emph{independent} correlated map for every base station. This detail matters: a map shared by all
+base stations cancels in the difference between neighbor and serving power, which is exactly the quantity that
+triggers a handover. Fast fading is a Rician or Rayleigh process (LOS or non-LOS) with Jakes-type time
+correlation at the UE speed. Interfering cells are loaded with a fraction $\ell$ of their resources, which scales
+their contribution to the signal-to-interference-plus-noise ratio (SINR). Table~\ref{tab:params} lists the
+values.
+
+UEs move with a random-waypoint or a Manhattan-grid model at a fixed speed per UE. The simulator advances in
+steps of \CfgStepMs~ms, and each episode lasts \CfgEpisodeS~s after a \CfgWarmupS~s warm-up in which filters and
+history windows fill.
+
+\subsection{Measurements and Radio Link Monitoring}
+At every step the UE obtains the synchronization-signal reference signal received power (RSRP) of each cell,
+defined in TS 38.215~\cite{3gpp38215}. The L1 measurement $M^{\mathrm{L1}}_c(t)$ is a sliding average over
+\CfgLOneWindowMs~ms. The L3 measurement $M^{\mathrm{L3}}_c(t)$ applies the first-order filter of
+TS 38.331~\cite{3gpp38331} with filter coefficient $k=\CfgLThreeK$ to the L1 samples. Event-based handovers (A3
+and CHO) use L3 values; LTM uses L1 reports.
+
+Radio link monitoring follows TS 38.133~\cite{3gpp38133} and TS 38.331. The serving-cell SINR
+$\Gamma_{c}(t)$, averaged over \CfgTEvalOutMs~ms (\CfgTEvalInMs~ms for the in-sync test), is compared with the
+thresholds $Q_\mathrm{out}={}$\CfgQout~dB and $Q_\mathrm{in}={}$\CfgQin~dB. These SINR values stand in for the
+\CfgQoutBlerPct\,\% and \CfgQinBlerPct\,\% block error rates (BLERs) of the hypothetical control channel that
+define the two thresholds. After N310 consecutive out-of-sync indications timer T310 starts; if it expires before
+N311 in-sync indications, a radio link failure (RLF) is declared. The UE then re-establishes the connection in
+the strongest cell after an outage of \CfgReestMs~ms.
+
+\subsection{Handover Procedures}\label{sec:procedures}
+We model three procedures defined in TS 38.300~\cite{3gpp38300} and TS 38.331. Each has a small set of
+parameters $\boldsymbol{\theta}$ that the controller may change.
+
+\emph{Legacy handover (A3).} When the L3 power of a neighbor exceeds that of the serving cell by an offset
+$o$ plus a hysteresis for a time-to-trigger (TTT) $\tau$, the UE sends a measurement report. The serving cell
+prepares the target and sends the handover command; the UE then detaches and accesses the target. The command
+must reach the UE over the serving link, which is the weak point at a cell edge.
+
+\emph{Conditional handover (CHO, Release 16).} The serving cell prepares up to $K$ candidate cells early, when a
+looser preparation condition with offset $o_\mathrm{prep}$ holds, and sends their configurations in advance. The
+UE itself executes the handover when a candidate meets the execution condition with offset $o_\mathrm{exec}$ and
+TTT $\tau$. Because the configuration arrives while the serving link is still good, CHO reduces failures caused
+by a lost command, at the price of reserved resources in the candidate cells.
+
+\emph{L1/L2-triggered mobility (LTM, Release 18).} Candidate cells are configured in advance as for CHO, and
+the UE reports L1 RSRP every \CfgLtmReportMs~ms. The network triggers a cell switch with a lower-layer command when
+a candidate's L1 power exceeds the serving one by an offset $o$ for a TTT $\tau$. The switch needs only a short
+interruption, but L1 measurements are noisier than L3 values, which favors ping-pong.
+
+In all three procedures the delivery of a command or configuration over the serving link is modeled per
+transmission. Each attempt, repeated every \CfgRetxMs~ms until the link fails, succeeds with probability
+$1-\mathrm{BLER}(\Gamma)$, where the BLER is a logistic function of the SINR in dB through the two anchor points
+$(Q_\mathrm{out}, \CfgQoutBlerPct\,\%)$ and $(Q_\mathrm{in}, \CfgQinBlerPct\,\%)$.
+Section~\ref{sec:calib} shows that this choice brings the failure rates close to the 3GPP calibration.
+
+\subsection{Outcome Labels and Avoidability}\label{sec:labels}
+Each handover attempt $k$ receives exactly one label $y_k$ from the mobility robustness optimization (MRO)
+definitions of TS 38.300. The labels are computed from the event log after the outcome is final:
+\begin{itemize}
+\item \emph{too late} (TL): an RLF in the source cell while the attempt is in progress, followed by
+re-establishment in another cell. An RLF without any attempt, with re-establishment in another cell, is also
+a too-late failure;
+\item \emph{too early} (TE): a handover failure, or an RLF in the target within $T_\mathrm{store}$ after the
+handover, followed by re-establishment in the source;
+\item \emph{wrong cell} (WC): as too early, but the UE re-establishes in a third cell;
+\item \emph{ping-pong} (PP): a successful handover followed by a handover back to the source within
+$T_\mathrm{pp}$;
+\item \emph{success} (S): none of the above.
+\end{itemize}
+We use $T_\mathrm{store}=\CfgTStoreS$~s and $T_\mathrm{pp}=\CfgTPpS$~s. A few rarer cases, such as an RLF
+re-established in the same cell, receive their own labels and costs; they are listed with the code.
+
+Not every RLF can be prevented by a better handover decision. Some happen where no cell offers a usable link.
+We therefore classify every RLF by \emph{avoidability}, looking back from the moment T310 started. The latest
+time at which a handover command could still be delivered is the T310 start minus the preparation time. An RLF is
+\emph{avoidable} if some other cell stays above $Q_\mathrm{in}$ for the whole window from that latest decision
+time to the end of the handover. It is \emph{late-onset} if a usable cell appears only after that deadline,
+\emph{marginal} if another cell reaches only $Q_\mathrm{out}$, and \emph{unavoidable} otherwise. Avoidable RLFs
+are the failures that a controller could, in principle, remove; we report them as a separate metric.

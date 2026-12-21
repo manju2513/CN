@@ -8,7 +8,9 @@ Allowed:
   - arguments of \\cite \\ref \\label \\eqref \\input \\includegraphics \\usetikzlibrary \\begin{...}[...]
   - 3GPP spec numbers (TS/TR 38.300, 36.839, ...), release numbers (Rel-16, Release 18), years 1900-2099
   - L1/L2/L3, 5G/6G/4G, A3, FR1/FR2, N310/N311, T310/T304, Q-learning-style names (Qout, Qin)
-  - math-mode symbols with sub/superscripts (x_1, 10^{-3} inside macros), equation and TikZ environments
+  - math-mode symbols with sub/superscripts (x_1, 10^{-3} inside macros), the constants 0 and 1 in math,
+    equation and TikZ environments, tabular column specs and \\setlength
+  - "3GPP", "Set~2" (TR 36.839 parameter set), "32-bit", ordinals such as "99th percentile"
 """
 
 from __future__ import annotations
@@ -31,11 +33,15 @@ ALLOWED = [
     r"\bH[1-5][ab]?\b",                                   # hypothesis names H1..H5
     r"\bC\d{1,2}\b",                                      # claim ids in comments-free text are not expected, keep
     r"\b(?:Fig|Tab|Alg|Sec)\.~?\d+\b",
+    r"\b3GPP\b", r"\bSet~\d\b",                         # organisation name, TR 36.839 parameter-set name
+    r"\b\d+-bit\b", r"\b\d+(?:st|nd|rd|th)\b",             # number formats, ordinals (99th percentile)
 ]
 
 
 def strip(text: str) -> str:
     text = re.sub(r"(?<!\\)%.*", "", text)                                    # comments
+    text = re.sub(r"^.*\\(?:begin\{tabular\}|setlength).*$", " ", text, flags=re.M)  # column specs, lengths
+    text = re.sub(r"\$[^$]*\$", lambda m: re.sub(r"(?<![\d.])[01](?![\d.])", " ", m.group(0)), text)  # 0 / 1 in math
     for env in SKIP_ENVS:
         text = re.sub(rf"\\begin\{{{env}\*?\}}.*?\\end\{{{env}\*?\}}", " ", text, flags=re.S)
     text = re.sub(rf"\\(?:{ARG_CMDS})\*?(?:\[[^\]]*\])?\{{[^}}]*\}}", " ", text)
