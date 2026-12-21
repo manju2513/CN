@@ -38,9 +38,9 @@ towers2024gymnasium,arxiv,2407.17032,Gymnasium: A Standard Interface for Reinfor
 nuwins2026data,datacite,10.5281/zenodo.23677824,"Dataset and artifacts for ""Too Many Reports, Too Few Handovers: A Large-Scale Study of Configuration Inefficiencies in Operational 5G Networks""",True,2026-12-21
 3gpp38300,3gpp,TS 38.300 V19.5.0,NR; NR and NG-RAN Overall description; Stage-2,True,2026-12-21
 3gpp38331,3gpp,TS 38.331 V19.5.0,NR; Radio Resource Control (RRC); Protocol specification,True,2026-12-21
-3gpp38133,3gpp,TS 38.133 V20.2.0,NR; Requirements for support of radio resource management,True,2026-12-21
+3gpp38133,3gpp,TS 38.133 V20.1.0,NR; Requirements for support of radio resource management,True,2026-12-21
 3gpp38215,3gpp,TS 38.215 V19.4.0,NR; Physical layer measurements,True,2026-12-21
-3gpp38901,3gpp,TR 38.901 V19.6.0,Study on channel model for frequencies from 0.5 to 100 GHz,True,2026-12-21
+3gpp38901,3gpp,TR 38.901 V19.5.0,Study on channel model for frequencies from 0.5 to 100 GHz,True,2026-12-21
 3gpp36839,3gpp,TR 36.839 V11.1.0,Evolved Universal Terrestrial Radio Access (E-UTRA); Mobility enhancements in heterogeneous networks,True,2026-12-21
 3gpp36942,3gpp,TR 36.942 V19.0.0,Evolved Universal Terrestrial Radio Access (E-UTRA); Radio Frequency (RF) system scenarios,True,2026-12-21
 3gpp36872,3gpp,TR 36.872 V12.1.0,Small cell enhancements for E-UTRA and E-UTRAN - Physical layer aspects,True,2026-12-21

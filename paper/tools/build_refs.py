@@ -181,11 +181,10 @@ def main():
         txt = " ".join(re.sub(r"<[^>]+>", " ", p).split())
         mt = re.search(r"Title:\s*(.+?)\s+(?:Status|Type)", txt)
         title = html.unescape(mt.group(1)) if mt else ""
-        vers = sorted({tuple(map(int, v.split("."))) for v in re.findall(r"\b(\d{1,2}\.\d{1,2}\.\d{1,2})\b", txt)
-                       if int(v.split(".")[0]) >= 8})
-        ver = ".".join(map(str, vers[-1])) if vers else ""
-        md = re.search(re.escape(ver) + r"\s+(\d{4})-(\d{2})-\d{2}", txt) if ver else None
-        vyear = md.group(1) if md else ""
+        # latest version that has an upload date (versions approved at the last meeting are listed before upload)
+        pairs = re.findall(r"\b(\d{1,2}\.\d{1,2}\.\d{1,2})\s+(\d{4})-\d{2}-\d{2}", txt)
+        dated = sorted({(tuple(map(int, v.split("."))), y) for v, y in pairs})
+        ver, vyear = (".".join(map(str, dated[-1][0])), dated[-1][1]) if dated else ("", "")
         ok = bool(title) and norm(frag) in norm(title) and bool(ver)
         mk = re.search(r"Type:\s*Technical (report|specification)", txt, re.I)
         kind = {"report": "TR", "specification": "TS"}.get(mk.group(1).lower(), "") if mk else ""

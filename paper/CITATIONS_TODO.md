@@ -24,9 +24,9 @@ The items below are cited in the text as `\cite{TODO-VERIFY-...}` and are **not*
    |---|---|
    | TS 38.300 | V19.5.0 |
    | TS 38.331 | V19.5.0 |
-   | TS 38.133 | V20.2.0 |
+   | TS 38.133 | V20.1.0 |
    | TS 38.215 | V19.4.0 |
-   | TR 38.901 | V19.6.0 |
+   | TR 38.901 | V19.5.0 |
    | TR 36.839 | V11.1.0 |
    | TR 36.942 | V19.0.0 |
    | TR 36.872 | V12.1.0 |

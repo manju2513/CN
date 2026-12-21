@@ -1,0 +1,10 @@
+# LaTeX build files (main.pdf is kept for review)
+*.aux
+*.log
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.out
+*.synctex.gz
+build.log

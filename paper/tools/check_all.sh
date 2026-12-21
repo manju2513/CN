@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Phase 6 quality checks: regenerate numbers, build the PDF, then the number, citation and spelling checks.
+# Run from the hosim folder in Git Bash.  MIKTEX_BIN overrides the MiKTeX location.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+PY=${PY:-.venv/Scripts/python}
+MIKTEX_BIN=${MIKTEX_BIN:-"$LOCALAPPDATA/Programs/MiKTeX/miktex/bin/x64"}
+export PATH="$(cygpath -u "$MIKTEX_BIN"):$PATH"
+"$PY" paper/make_numbers.py
+(cd paper && latexmk -pdf -interaction=nonstopmode main.tex > build.log 2>&1) || { tail -30 paper/build.log; exit 1; }
+echo "LaTeX errors: $(grep -c '^!' paper/main.log || true)"
+echo "undefined references/citations:"; grep -E "LaTeX Warning: (Reference|Citation).*undefined" paper/main.log | grep -v "TODO-VERIFY" || echo "  none (TODO-VERIFY citations are listed in CITATIONS_TODO.md)"
+echo "pages: $(grep -oE 'Output written on .* \(([0-9]+) pages' paper/main.log | grep -oE '[0-9]+ pages')  (placeholder target: 14)"
+"$PY" paper/tools/check_numbers.py
+.venv/Scripts/codespell paper -I paper/tools/codespell_ignore.txt \
+  --skip "*.bib,*.csv,*.pdf,*.png,*.log,*.aux,*.bbl,*.blg,*.fls,*.fdb_latexmk,*.out,numbers.tex" && echo "codespell: clean"
