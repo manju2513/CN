@@ -68,7 +68,7 @@ Costs are per UE-minute, M1 final test.
 **Suggested abstract sentence:**
 
 > Trained end-to-end on the handover cost, the predictor lowers the cost of CHO by 4.4 % and its avoidable radio
-> link failures by 4.3 % compared with a two-stage pipeline (250 unseen environments, Holm-corrected p < 10⁻³⁰),
+> link failures by 4.3 % compared with a two-stage pipeline (250 unseen environments, Holm-corrected p < 10⁻²⁰ for both),
 > and lowers LTM cost by 1.7 %. Per-scenario tuned static parameters remain 3–11 % cheaper.
 
 ## 3. Hypotheses

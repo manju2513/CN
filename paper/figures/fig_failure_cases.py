@@ -47,15 +47,26 @@ ax2 = fig.add_subplot(gs[1])
 c = a[a.case == "ltm_dw_best"]
 pp = c[c.label == "PING_PONG"].groupby(["method", "ue"]).size().unstack(0, fill_value=0)
 ue = int((pp["two_stage"] - pp["dw_shield"]).idxmax())
+rl = e[(e.kind == "rlf") & (e.case == "ltm_dw_best") & (e.ue == ue)]
+u = pd.concat([c[c.ue == ue].source, c[c.ue == ue].target, rl.cell, rl.reest_cell]).dropna().astype(int)
+rank = {cc: i for i, cc in enumerate(sorted(pd.unique(u)))}
 for k, (m, g, ls, off) in enumerate([("two_stage", "0.5", "-", 0.15), ("dw_shield", "0.0", "-", -0.15)]):
-    d = c[(c.method == m) & (c.ue == ue) & (c.executed.astype(bool))].sort_values("t_end_s")
-    cells = pd.unique(pd.concat([c[c.ue == ue].source, c[c.ue == ue].target]).dropna().astype(int))
-    rank = {cc: i for i, cc in enumerate(sorted(cells))}
-    t = np.r_[d.t_trigger_s.min() - 1 if len(d) else 0, d.t_end_s.to_numpy()]
-    s = np.r_[rank[int(d.source.iloc[0])] if len(d) else 0, [rank[int(v)] for v in d.target]]
-    ax2.step(t, s + off, where="post", color=g, ls=ls, lw=0.9, label=f"{LABEL[m]} ({int(pp.loc[ue, m])} PP)")
+    d = c[(c.method == m) & (c.ue == ue) & (c.executed.astype(bool))]
+    r = rl[(rl.method == m) & rl.reest_cell.notna()]
+    # serving-cell changes: executed handovers (at completion) and RLF re-establishments (at the RLF)
+    ch = pd.concat([pd.DataFrame({"t": d.t_end_s, "cell": d.target}),
+                    pd.DataFrame({"t": r.t_s, "cell": r.reest_cell})]).sort_values("t")
+    first = d.sort_values("t_end_s").source.iloc[0] if len(d) else ch.cell.iloc[0]
+    if len(r) and (not len(d) or r.t_s.min() < d.t_end_s.min()):
+        first = r.sort_values("t_s").cell.iloc[0]
+    t = np.r_[ch.t.min() - 1, ch.t.to_numpy()]
+    s = np.r_[rank[int(first)], [rank[int(v)] for v in ch.cell]]
+    ax2.step(t, s + off, where="post", color=g, ls=ls, lw=0.9,
+             label=f"{LABEL[m]} ({int(pp.loc[ue, m])} PP, {len(r)} RLF)")
     p = d[d.label == "PING_PONG"]
     ax2.plot(p.t_end_s, [rank[int(v)] + off for v in p.target], "x", color=g, ms=3.5, mew=0.8)
+    ax2.plot(r.t_s, [rank[int(v)] + off for v in r.reest_cell], "o", mfc="white", mec=g, ms=3.5, mew=0.8)
+ax2.text(0.01, 0.98, "x ping-pong   o RLF + re-establishment", transform=ax2.transAxes, fontsize=5.5, va="top")
 ax2.set_xlabel("Time (s)")
 ax2.set_ylabel("Serving cell (index)")
 ax2.set_title(f"(b) UE {ue}, LTM 120 km/h, ISD 150 m, load 0.5", loc="left", fontsize=7, pad=10)

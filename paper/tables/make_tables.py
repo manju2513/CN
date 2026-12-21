@@ -158,9 +158,12 @@ def tab_complexity():
         r = c.loc[m]
         tr = "--" if pd.isna(r.train_h_mean) else (f"{r.train_h_mean:.2f} / scen." if m == "bayes_opt"
                                                     else f"{r.train_h_mean:.1f}")
-        body.append(f"{tex(LAB[m])}{' (A3)' if m == 'base_paper_fix' else ''} & {int(r.params):,} & "
-                    f"{int(r.flops_per_decision):,} & {r.model_kb_fp32:.0f} & {r.net_ms_mean:.2f} / {r.net_ms_p99:.2f} & "
-                    f"{r.e2e_ms_median_episode:.2f} / {r.e2e_ms_p99_episode:.2f} & {tr} \\\\")
+        net = r.params > 0                                # BO and the default have no network
+        ms = (lambda v: f"{v:.2f}") if r.e2e_ms_median_episode >= 0.1 else (lambda v: f"{v:.3f}")
+        body.append(f"{tex(LAB[m])}{' (A3)' if m == 'base_paper_fix' else ''} & "
+                    + (f"{int(r.params):,} & {int(r.flops_per_decision):,} & {r.model_kb_fp32:.0f} & "
+                       f"{r.net_ms_mean:.2f} / {r.net_ms_p99:.2f}" if net else "-- & -- & -- & --")
+                    + f" & {ms(r.e2e_ms_median_episode)} / {ms(r.e2e_ms_p99_episode)} & {tr} \\\\")
     write("tab_complexity", body, "lrrrccr",
           r"Complexity (LTM; base-paper DQN on A3). Net: Q-network + predictor forward, batch 1, one CPU thread "
           r"(AMD Ryzen 5 5625U). Policy: end-to-end time per decision in the final-test episodes (feature building, "
