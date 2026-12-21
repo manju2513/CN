@@ -1,3 +1,75 @@
 \section{Discussion}\label{sec:discussion}
-% M3. Where it helps, deployment, threats to validity.
-To be written in milestone three.
+
+\subsection{Where Decision-Focused Prediction Helps}
+The gain of DW appears to follow the difficulty of the decision that the predictor informs. We offer the
+following reading as an interpretation; we did not measure the regret weights per procedure. In CHO the controller sets when
+candidates are prepared and when the UE executes, and a too-late failure is expensive. An error in the predicted
+too-late risk therefore often changes the action, the regret weights are large on exactly these samples, and DW
+lowers both cost and avoidable failures. In LTM the cell switch follows fast L1 reports, failures are dominated
+by ping-pongs between closely matched cells, and the controller's room to prevent a late failure is small; DW
+mainly damps ping-pongs. In A3 the two-stage predictor is already good enough for the decisions the controller
+makes, and weighting changes little.
+
+Fig.~\ref{fig:cases} illustrates this on single environments chosen by rule. In the LTM environment where DW
+gains most, too-late failures and avoidable RLFs are the same for DW and two-stage, and the whole difference is in
+ping-pongs; the serving-cell trace in panel~(b) shows the two-stage controller switching back and forth where DW
+holds the cell. In the LTM environment where DW loses most, DW causes more ping-pongs, apparently because its
+parameter changes interact with the L1-based trigger. In the CHO example the gain is in too-late failures.
+These cases explain the averages; they are not evidence of effect sizes.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_failure_cases}
+\caption{Failure analysis on example environments chosen by rule (first training seed). (a) Labeled outcomes per
+method. (b) Serving cell of one UE over time in the LTM case where DW with the shield gains most: the two-stage
+controller ping-pongs between cells that DW keeps.}
+\label{fig:cases}
+\end{figure*}
+
+\subsection{Why Per-Scenario Tuning Still Wins}
+Per-scenario BO was cheaper than every learned method on every procedure, and it is the most important negative
+result of this study. BO has information the controllers lack: it evaluates \CfgBoEvals{} candidate settings on
+episodes of the very scenario it is then tested on, while each learned controller is a single policy trained on
+\CfgTrainScen{} scenarios that differ from the test scenarios. The comparison is therefore not between equals,
+and an operator who can afford per-scenario tuning should do it. The learned controller is the option when the
+scenario is not known in advance or changes too fast to re-tune, and when a single model should serve all cells.
+A natural next step, which we did not test, is to combine the two: start from the BO setting of a scenario and let
+the controller adapt around it.
+
+Two other results limit the case for joint training. First, the DW controller generalizes worse than two-stage to
+unseen speeds, densities and procedures (Table~\ref{tab:ablation}): a predictor tuned to one controller's decisions
+loses some of its general value. Second, the predictors trained in simulation do not transfer to real data as
+classifiers. Both point to the same caution: decision-focused training should be repeated for every
+deployment, not reused.
+
+\subsection{Deployment}
+DW changes only how the predictor is trained; the deployed models are the same size as in the two-stage design.
+A decision takes \DwPolicyMs~ms on one CPU thread, far below the decision period. For CHO, whose parameters are
+signaled by radio-resource-control messages, the controller fits a near-real-time radio intelligent controller in
+the O-RAN architecture~\cite{polese2023oran}, which acts on control loops between ten milliseconds and one second.
+For LTM, whose switch decision is taken in the distributed unit on L1 reports, the per-decision latency would
+have to be met inside the base station; the model size, \DwModelKb~kB, makes this plausible but we have not tested
+it. 3GPP has begun to study learned mobility prediction~\cite{3gpp38843,3gpp38744}; our results suggest that
+such studies should report, next to prediction accuracy, the cost of the decisions that the predictions drive.
+
+\subsection{Threats to Validity}
+\emph{Internal.} The LTM gains rest on two or three of \NSeeds{} training seeds; with \NSeeds{} seeds, no
+seed-level test can be significant, and the environment-level tests detect small effects. We guarded against
+tuning on the test set by design: methods were frozen with file hashes, test seeds are disjoint from development
+seeds, and BO was tuned on separate seeds. The development and final-test effect sizes agree. Attempts whose
+outcome is unresolved at the end of an episode are excluded from the rates; they are a small and similar share
+for all methods.
+
+\emph{Construct.} The cost is a weighted count of failure types, and other weights could change the ranking. The
+avoidability classes follow our own rule, not a 3GPP definition. Throughput is not part of the cost; it differs
+little between methods. The real-data labels are heuristic and mostly concern the secondary leg.
+
+\emph{External.} All closed-loop results come from one simulator. It agrees with the 3GPP calibration at high
+speed but is more pessimistic at medium speed and more optimistic at walking speed, so absolute failure rates at
+low speed should not be trusted. The controllers were trained at full load and two ISDs; part of the test lies
+outside this range by design. The real-data check covers one trip, three operators and legacy handover only;
+the data of the base paper are only partly public.
+
+\emph{Conclusion validity.} Holm correction is applied within each table and over all hypothesis rows.
+Bootstrap intervals resample environments and ignore training-seed variance, which is why the seed-level
+direction is reported next to every claim.

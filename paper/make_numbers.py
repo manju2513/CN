@@ -82,6 +82,11 @@ def base_paper():
         a = s.loc[(split, "always_success")]
         put(f"SunRepro{tag}AlwaysAcc", pct(100 * a.accuracy), f"{f} [{split}, always_success, accuracy]")
         put(f"SunRepro{tag}AlwaysMacroF", f"{a.macro_f1:.3f}", f"{f} [{split}, always_success, macro_f1]")
+    info = json.load(open(ROOT / "results/phase2/reference_sun2025/info.json"))
+    fi = info["feature_importance_random"]
+    put("SunDistImportancePct", pct(100 * fi["HO_start_distance"] / sum(fi.values()), 0),
+        "results/phase2/reference_sun2025/info.json [feature_importance_random HO_start_distance / sum]")
+    put("SunFeatures", str(len(info["features"])), "results/phase2/reference_sun2025/info.json [features]")
     put("SunReproSeeds", str(int(s.n_seeds.iloc[0])), f"{f} [n_seeds]")
     info = json.load(open(ROOT / "results/phase2/reference_sun2025/info.json"))
     put("SunReproRows", f"{info['rows']:,}".replace(",", "{,}"), "results/phase2/reference_sun2025/info.json [rows]")
@@ -99,6 +104,10 @@ def calibration():
     for tag, label in [("Ours", "**corrected**"), ("Orig", "| original"), ("Tr", "TR 36.839 Set 2")]:
         for sp, v in zip(speeds, row(label)):
             put(f"Calib{tag}{sp}", pct(v), f"{f} [A3 failure-rate table, row '{label.strip('|* ')}']")
+    sh = re.search(r"per-BS shadowing\s+leaves \d+ of \d+ attempts identical to \"no shadowing\" \(([\d.]+) %\); "
+                   r"the reference-code bug \(common shadowing\) ([\d.]+) %", txt)
+    put("ShadowPerBsSamePct", sh.group(1), f + " [section 7, per-BS shadowing]")
+    put("ShadowCommonSamePct", sh.group(2), f + " [section 7, common shadowing]")
     head = next(l for l in txt.splitlines() if l.startswith("| A3, all failures"))
     for tag, v in zip("ABCD", re.findall(r"(\d+) km/h", head)):
         put(f"CfgCalibSpeed{tag}", v, f"{f} [A3 failure-rate table, header]")
@@ -396,11 +405,14 @@ def phase4():
     f = "results/phase4/m4/main_comparisons.csv"
     t = t[t.metric == "total_cost_per_ue_min"]
     for _, r in t.iterrows():
-        if r.method not in ("dw", "e2e", "alt") or r.vs != "two_stage_mlp":
+        tag = {"dw": "Dw", "e2e_lam0.1": "Etoe", "alt": "Alt"}.get(r.method)
+        if tag is None or r.vs != "two_stage_mlp":
             continue
-        n = f"Dev{MECH[r.mech]}{r.method.capitalize()}"
+        n = f"Dev{MECH[r.mech]}{tag}"
         put(n + "Diff", signed(r["diff"], 2), f + f" [{r.mech}, {r.method}, diff]")
+        put(n + "Pct", mag(100 * r["diff"] / r.mean_ref), f + f" [{r.mech}, {r.method}, 100 diff / mean_ref]")
         put(n + "SeedP", f"{r.seed_t_p:.2f}", f + f" [{r.mech}, {r.method}, seed_t_p]")
+    put("DevEnvs", str(int(t.n_env.iloc[0])), f + " [n_env]")
     g = pd.read_csv(ROOT / "results/phase4/m4/generalization.csv")
     f = "results/phase4/m4/generalization.csv"
     for split, n in [("unseen_speed", "Speed"), ("density", "Density")]:

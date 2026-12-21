@@ -4,6 +4,7 @@
 \caption{Complexity (LTM; base-paper DQN on A3). Net: Q-network + predictor forward, batch 1, one CPU thread (AMD Ryzen 5 5625U). Policy: end-to-end time per decision in the final-test episodes (feature building, networks, shield), median and 99th percentile of episode means. Training: wall-clock hours per seed on the same PC (DW and two-stage share 15 rounds); BO: machine hours of tuning episodes per scenario.}
 \label{tab:complexity}
 \footnotesize
+\begin{fitbox}
 \begin{tabular}{lrrrccr}
 \toprule
 Method & Params & FLOPs / dec. & Size (kB) & Net (ms) mean / p99 & Policy (ms) med.\ / p99 & Training (h) \\
@@ -17,4 +18,5 @@ BO static (per scenario) & -- & -- & -- & -- & 0.003 / 0.005 & 1.30 / scen. \\
 3GPP default & -- & -- & -- & -- & 0.010 / 0.015 & -- \\
 \bottomrule
 \end{tabular}
+\end{fitbox}
 \end{table*}

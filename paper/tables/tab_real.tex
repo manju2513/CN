@@ -4,6 +4,7 @@
 \caption{Real-data transfer (NUWiNS trip2, 5G handovers, 2{,}870 labelled samples): mean $\pm$ std over 5 run-level splits; test = the same 50\% of runs for every row. Expected cost under the Phase 2 cost matrix.}
 \label{tab:real}
 \footnotesize
+\begin{fitbox}
 \begin{tabular}{llcccc}
 \toprule
 Setting & Predictor & Macro-F1 & Bal.\ acc. & AUROC PP & Exp.\ cost \\
@@ -21,4 +22,5 @@ Zero-shot & DW predictor (A3) & 0.200 $\pm$ 0.007 & 0.268 & 0.744 & 0.246 \\
 25\% of runs & MLP from scratch & 0.243 $\pm$ 0.017 & 0.318 & 0.742 & 0.250 \\
 \bottomrule
 \end{tabular}
+\end{fitbox}
 \end{table}

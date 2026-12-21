@@ -1,3 +1,142 @@
 \section{Results}\label{sec:results}
-% M3. Tab. main, Fig. main cost, Fig. hypotheses, Fig. cost breakdown, Fig. heat map, ablation, shield, curves.
-To be written in milestone three.
+
+All results in this section come from the frozen final test of Section~\ref{sec:protocol}, except
+Section~\ref{sec:ablation} and the learning curves, which use development data. Costs are per UE-minute, and
+relative changes refer to the two-stage reference unless stated otherwise.
+
+\input{tables/tab_main}
+
+\subsection{Main Comparison}\label{sec:main}
+Table~\ref{tab:main} and Fig.~\ref{fig:main} give the cost of every method. Three findings stand out.
+
+\emph{DW beats two-stage on CHO and, narrowly, on LTM, but not on A3.} On CHO, DW lowers the cost from
+\ChoTsCost{} to \ChoDwCost{}, a reduction of \HypOneChoPct\,\% (\CfgCiPct\,\% confidence interval
+[\ChoDwVsTsCostLo, \ChoDwVsTsCostHi]\,\%). On LTM, the reduction is \HypOneLtmPct\,\%
+([\LtmDwVsTsCostLo, \LtmDwVsTsCostHi]\,\%). On A3, DW and two-stage are equal (\AthreeDwVsTsCostPctSigned\,\%,
+Holm $p=\AthreeDwVsTsCostP$).
+
+\emph{Every learned controller beats the fixed and rule-based baselines.} DW is \LtmDwVsDefCostPct\,\%,
+\ChoDwVsDefCostPct\,\% and \AthreeDwVsDefCostPct\,\% cheaper than the 3GPP default on LTM, CHO and A3. It is
+also cheaper than the MRO rule (by \AthreeDwVsMroCostPct--\ChoDwVsMroCostPct\,\%), the predictor + rule baseline
+(\AthreeDwVsPruleCostPct--\ChoDwVsPruleCostPct\,\%) and, on CHO, the Huang et al.\ baseline
+(\ChoDwVsHuangCostPct\,\%); all these differences have Holm $p$ \LtmDwVsDefCostP. The corrected base-paper DQN on A3
+costs \AthreeBpfVsTsCostPct\,\% more than two-stage.
+
+\emph{Per-scenario BO is cheaper than every learned method.} The static setting that BO finds for each test
+scenario costs \LtmDwVsBoCostPct\,\%, \ChoDwVsBoCostPct\,\% and \AthreeDwVsBoCostPct\,\% less than DW on LTM, CHO
+and A3. BO uses \CfgBoEvals{} parameter settings, each simulated on tuning episodes of the very scenario it is
+then tested on; the learned controllers are single policies that never see the test scenarios. We return to this
+in Section~\ref{sec:discussion}.
+
+The fifth-percentile UE throughput differs by less than one Mbps between methods (Table~\ref{tab:main}), so the
+cost differences are not bought with throughput.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_main_cost}
+\caption{Final-test cost per UE-minute with bootstrap \CfgCiPct\,\% confidence intervals. Per-scenario BO is the
+cheapest method for every procedure; among the single policies, DW with or without the shield is the cheapest on LTM
+and CHO.}
+\label{fig:main}
+\end{figure}
+
+\subsection{Pre-Registered Hypotheses}\label{sec:hyp}
+Fig.~\ref{fig:hyp} summarizes the \CfgHypRows{} hypothesis tests (Table~\ref{tab:hypotheses} in the Appendix
+gives the numbers).
+\begin{itemize}
+\item H1 (DW cheaper than two-stage) is supported for CHO, with \HypOneChoSeeds{} of \NSeeds{} training seeds
+lower, and for LTM, but on LTM only \HypOneLtmSeeds{} of \NSeeds{} seeds are lower. The LTM result therefore
+depends on the training seed and should be read as weak.
+\item H2 (fewer avoidable RLFs) is supported for CHO (\HypTwoChoPctSigned\,\%) and \emph{not} for LTM, where DW
+has \HypTwoLtmPct\,\% \emph{more} avoidable RLFs than two-stage. On A3, which was not part of H2, DW has
+\AthreeDwVsTsAvRlfPct\,\% fewer avoidable RLFs at equal cost.
+\item H3a (the shield lowers avoidable RLFs) is supported on both procedures with all \NSeeds{} seeds; H3b (the
+shield lowers cost) is not.
+\item H4 (DW, with or without the shield, cheaper than BO) is supported for no procedure.
+\item H5 (DW cheaper than the DQN without predictor) is supported on all three procedures; on LTM with
+\HypFiveLtmSeeds{} of \NSeeds{} seeds.
+\end{itemize}
+In short, the decision-focused predictor helps on CHO in every respect we measured, helps on LTM only in total
+cost and only for some seeds, and does not help on A3.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_hypotheses}
+\caption{Pre-registered hypotheses: relative change with \CfgCiPct\,\% confidence interval. Filled markers are
+supported (Holm-significant and in the stated direction over training seeds). DW lowers cost and avoidable RLFs
+on CHO; on LTM it lowers cost but not avoidable RLFs; no variant beats per-scenario BO.}
+\label{fig:hyp}
+\end{figure}
+
+\subsection{Where the Gains Come From}\label{sec:breakdown}
+Fig.~\ref{fig:breakdown} splits the cost by outcome. Too-late failures account for
+\TlShareMin--\TlShareMax\,\% of the cost of every method, so a method can only gain much by preventing them.
+On CHO this is what DW does: too-late failures fall from \ChoTsTl{} to \ChoDwTl{} per UE-minute and avoidable
+RLFs from \ChoTsAvRlf{} to \ChoDwAvRlf. On LTM the mechanism is different. DW has \LtmDwVsTsPpPct\,\% fewer
+ping-pongs (\LtmDwPp{} against \LtmTsPp{} per UE-minute), while its too-late rate is not lower (\LtmDwTl{}
+against \LtmTsTl). The LTM gain is a gain in ping-pongs, the cheapest failure type, which explains why it is small.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_cost_breakdown}
+\caption{Cost per UE-minute split by outcome. Too-late failures dominate for every method and procedure; DW's
+CHO gain is in too-late failures, its LTM gain in ping-pongs.}
+\label{fig:breakdown}
+\end{figure*}
+
+\subsection{Speed and Density}\label{sec:heatmap}
+Fig.~\ref{fig:heatmap} breaks the comparison down by speed and ISD at full load. On CHO, DW with the shield is
+cheaper than two-stage in every cell from \CfgCalibSpeedB~km/h upward; on LTM the differences there are small
+and of either sign. At \CfgCalibSpeedA~km/h the picture is noisy: DW is worse than two-stage in
+\SlowDwWorseCells{} of the \SlowCells{} (procedure, ISD) cells, and the learned controllers trigger handovers
+that the default parameters would not make. Failures are rare at this speed, so these large relative changes
+come from small absolute costs.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_gain_heatmap}
+\caption{Cost reduction against two-stage by speed and ISD (full load; positive is better, hatched cells are
+worse). DW with the shield gains in every CHO cell above walking speed, while BO gains more in almost every cell.}
+\label{fig:heatmap}
+\end{figure}
+
+\subsection{Joint Training Variants}\label{sec:ablation}
+Table~\ref{tab:ablation} compares the three joint-training schemes on the development evaluation set
+(\DevEnvs{} environments per procedure), which was used to choose DW before the final test. DW has the lowest mean
+cost on all three procedures: \DevLtmDwPct\,\%, \DevChoDwPct\,\% and \DevAthreeDwPct\,\% below two-stage on
+LTM, CHO and A3. These development effects are close to the final-test effects, which is consistent with the
+absence of tuning leakage. E2E (\DevLtmEtoePct\,\% and \DevChoEtoePct\,\% on LTM and CHO) and ALT are weaker,
+and ALT is worse than two-stage on A3. No variant is significant over training seeds ($p_\mathrm{seed}\ge
+\DevAthreeAltSeedP$), so the ranking among the variants is suggestive only.
+
+The lower part of Table~\ref{tab:ablation} shows a cost of joint training. When A3 controllers are trained without
+the highest speed, or without the smallest ISD, and tested on them, DW is worse than two-stage
+(\DevGenSpeedDiff{} and \DevGenDensityDiff{} cost units per UE-minute). An A3-trained DW controller applied to
+LTM without retraining is worse by \DevTransferZsDiff{}, and after fine-tuning by \DevTransferFtDiff. A predictor
+tuned to one controller's decisions is less useful when the decisions change.
+
+\input{tables/tab_ablation}
+
+\subsection{Shield}\label{sec:shieldres}
+The shield intervenes in \LtmShieldRatePct\,\%, \ChoShieldRatePct\,\% and \AthreeShieldRatePct\,\% of the
+decisions on LTM, CHO and A3. It lowers avoidable RLFs by \HypThreeALtmPct\,\% on LTM and \HypThreeAChoPct\,\% on
+CHO, with all training seeds agreeing, but its effect on cost is not significant on either procedure
+(\HypThreeBLtmPctSigned\,\% and \HypThreeBChoPctSigned\,\%). On A3 the shielded controller costs
+\AthreeDwsVsTsCostPct\,\% more than two-stage. The shield thus does what it is designed to do, removing a share
+of preventable failures, at no gain in total cost: the blocked actions are replaced by actions that cost about as
+much in other failure types.
+
+\subsection{Learning Curves}\label{sec:curves}
+Fig.~\ref{fig:curves} shows the validation cost during training. All controllers converge within the first rounds
+on A3 and more slowly on CHO. After the shared stage A, the DW and two-stage curves stay within the spread of the
+training seeds. Validation uses few episodes per point, so the curves show that training is stable, not which
+method is better; the final test answers that question.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_learning_curves}
+\caption{Validation cost during training (mean and range over training seeds; development runs). Both methods share
+the rounds up to the dotted line; afterwards DW trains with the regret-weighted predictor. The curves are stable
+and the two methods stay within the seed spread.}
+\label{fig:curves}
+\end{figure*}

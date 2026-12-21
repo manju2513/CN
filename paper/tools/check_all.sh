@@ -8,6 +8,7 @@ MIKTEX_BIN=${MIKTEX_BIN:-"$LOCALAPPDATA/Programs/MiKTeX/miktex/bin/x64"}
 export PATH="$(cygpath -u "$MIKTEX_BIN"):$PATH"
 "$PY" paper/make_numbers.py
 "$PY" paper/tables/make_param_table.py
+"$PY" paper/tables/make_paper_tables.py
 (cd paper && latexmk -pdf -interaction=nonstopmode main.tex > build.log 2>&1) || { tail -30 paper/build.log; exit 1; }
 echo "LaTeX errors: $(grep -c '^!' paper/main.log || true)"
 echo "undefined references/citations:"; grep -E "LaTeX Warning: (Reference|Citation).*undefined" paper/main.log | grep -v "TODO-VERIFY" || echo "  none (TODO-VERIFY citations are listed in CITATIONS_TODO.md)"

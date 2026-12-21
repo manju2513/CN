@@ -1,8 +1,52 @@
 \section{Reproduction of the Base Paper}\label{app:repro}
-% M3. Facts only: \SunReproRandomAcc\,\% accuracy and macro-F1 \SunReproRandomMacroF{} with the released code and
-% partial data; contiguous split \SunReproContigAcc\,\% / \SunReproContigMacroF; reported \SunReportedAcc\,\% not
-% reproduced; README states only part of the data was released; neutral list of design differences.
-To be written in milestone three.
 
-\section{Complexity of All Methods}\label{app:complexity}
+This study started as a reproduction of Sun et al.~\cite{sun2025proactive}, who predict the handover type with
+XGBoost and tune the A3 offset and TTT with a DQN. Their paper reports a prediction accuracy of
+\SunReportedAcc\,\%. We report here what we obtained with the authors' released code and data, and which design
+choices of the released simulator we changed. We read their code and re-implemented the prediction recipe with
+fixed seeds; we did not execute their scripts. The authors state in their code repository that only part
+of the data was released because of its size, so our numbers do not establish what the full data would give.
+[Placeholder: outcome of contacting the authors; see AUTHOR\_TODO.md.]
+
+\emph{Prediction on the released data.} The released attempt table (\SunReproRows{} rows, \SunFeatures{}
+features, handovers simulated with fixed parameters) carries four classes: success, ping-pong, too late and too
+early. We trained XGBoost with the published recipe (feature scaling, oversampling of the minority classes, and the
+published hyperparameters) on random row splits with \SunReproSeeds{} seeds
+(Table~\ref{tab:repro}). The accuracy is \SunReproRandomAcc\,\% with a macro-F1 of \SunReproRandomMacroF, below the
+\SunReproRandomAlwaysAcc\,\% accuracy of always predicting success. A random row split places rows of the same
+trajectory in both training and test sets. The table has no trajectory identifier, so a group split is not possible; the closest is a contiguous split
+that trains on the first rows and tests on the last ones, which are stored in simulation order. With this split, the accuracy drops to \SunReproContigAcc\,\% and the macro-F1 to \SunReproContigMacroF. The most
+important feature is the UE's distance at the start of the handover (\SunDistImportancePct\,\% of the total
+importance), a quantity that the network does not observe directly.
+
+\input{tables/tab_repro}
+
+\emph{Design choices we changed.} We list the differences neutrally; each is a reason for the re-implementation
+used in this paper, not a judgment of the original study.
+\begin{itemize}
+\item \emph{Shadowing.} The released simulator draws one shadowing map shared by all base stations. Shadowing then
+cancels in the neighbor-minus-serving difference that triggers A3. When we reproduced this choice in our
+simulator, \ShadowCommonSamePct\,\% of the handover attempts were identical to a run without shadowing, against
+\ShadowPerBsSamePct\,\% with independent maps per base station.
+\item \emph{Labels.} The released labels have no wrong-cell class, and a TTT that is interrupted before it
+expires is counted as an attempt. TS 38.300 defines the four failure classes of Section~\ref{sec:labels} on
+handover attempts that were actually triggered; we follow that definition.
+\item \emph{Learning loop.} In the released DQN, the replay memory does not store the index of the action
+taken, the target network is evaluated on the current rather than the next state, the network is updated once
+per episode, and the reward is a
+cumulative failure rate rather than the cost of each decision's outcomes. Our corrected base-paper DQN stores
+action indices, evaluates the target network on the next state, takes gradient steps throughout training and
+uses the per-decision delayed reward of~\eqref{eq:reward}.
+\end{itemize}
+Section~\ref{sec:legacy} compares the corrected base-paper DQN with our methods in an approximation of the base
+paper's scenario.
+
+\section{Additional Tables}\label{app:tables}
+Table~\ref{tab:hypotheses} gives every pre-registered hypothesis test, Table~\ref{tab:sensitivity} the
+sensitivity study, Table~\ref{tab:real} the real-data transfer, and Table~\ref{tab:complexity} the complexity of
+every method.
+
+\input{tables/tab_hypotheses}
+\input{tables/tab_sensitivity}
+\input{tables/tab_real}
 \input{tables/tab_complexity}

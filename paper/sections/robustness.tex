@@ -1,3 +1,71 @@
 \section{Robustness and Real-Data Validation}\label{sec:robust}
-% M3. Sensitivity, legacy scenario, real-data transfer and replay.
-To be written in milestone three.
+
+\subsection{Sensitivity to Simulator Assumptions}\label{sec:sens}
+A simulator embodies modeling choices that a reviewer may doubt. We changed one choice at a time and re-ran the
+frozen methods on LTM and CHO (\SensEpisodes{} episodes in total). The \SensChoSettings{} perturbations are: all
+links non-LOS; interfering-cell loads of one half and three quarters; a smoother LOS transition; a faster L3 filter;
+correlated shadowing between sites; the hard command-decoding threshold of the original simulator; and no fast
+fading. BO keeps its nominal tuning in all of them.
+
+Fig.~\ref{fig:sens} shows the change against two-stage. On CHO, DW with the shield is cheaper than two-stage in
+all \SensChoSettings{} settings, by \SensChoDwsMinPct--\SensChoDwsMaxPct\,\%, and the difference is significant
+in \SensChoDwsSig{} of them; its avoidable RLFs are lower in every setting. On LTM, the gain ranges from
+\SensLtmDwsMinPct{} to \SensLtmDwsMaxPct\,\% and is significant in \SensLtmDwsSig{} of \SensLtmSettings{} settings.
+The ordering ``BO, then DW with shield, then two-stage'' is unchanged in \RankUnchanged{} of \RankCells{}
+(setting, procedure) cells; the exception is LTM with the hard decoding threshold, where all three methods are
+within a fraction of a percent. Table~\ref{tab:sensitivity} in the Appendix lists every cell. The CHO result is
+therefore robust to the simulator choices we could think of, while the LTM result remains small.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_sensitivity}
+\caption{Cost change against two-stage under one simulator perturbation at a time, with \CfgCiPct\,\% confidence
+intervals. The CHO gain of DW with the shield survives every perturbation; BO stays ahead.}
+\label{fig:sens}
+\end{figure}
+
+\subsection{The Base Paper's Scenario}\label{sec:legacy}
+We also approximated the scenario of the base paper~\cite{sun2025proactive} by configuration only: A3,
+all non-LOS links, a lower out-of-sync threshold and its three UE speeds, with \LegacyEnvsPerSpeed{} environments
+per speed. Table~\ref{tab:legacy} gives the cost. The fixed 3GPP default is the cheapest method in this scenario,
+\LegacyDefVsBpfPct\,\% cheaper than the corrected base-paper DQN (Holm $p=\LegacyDefVsBpfP$). DW costs
+\LegacyDwVsBpfPct\,\% more than the base-paper DQN, but with so few environments this difference is not
+significant. We draw one conclusion only: in the setting the base paper was designed for, a learned controller
+does not beat well-chosen fixed parameters.
+
+\input{tables/tab_legacy}
+
+\subsection{Real Drive-Test Data}\label{sec:real}
+Simulation-trained predictors are only useful if they carry over to real networks. We used the public NUWiNS
+drive-test dataset~\cite{nuwins2026data,TODO-VERIFY-nuwins-paper}, which logs serving- and neighbor-cell
+measurements and radio-resource-control events of commercial 5G networks in the United States. From one trip we
+extracted \RealHandovers{} 5G handovers and labeled \RealLabelled{} of them with the MRO classes, using the
+same $T_\mathrm{store}$ and $T_\mathrm{pp}$ as the simulator: \RealSuccess{} successes, \RealPp{} ping-pongs,
+\RealTl{} too-late, \RealTe{} too-early and \RealWc{} wrong-cell failures. The labels are derived from logged
+events by rules, and most failures in these logs concern the secondary (dual-connectivity) leg, so they are not
+the same quantity as the primary-cell failures of the simulator. The network uses legacy event-based handover; it
+has no CHO or LTM.
+
+Fig.~\ref{fig:real} shows the result. Applied without retraining, the two-stage and DW predictors reach a
+macro-F1 of \ZsTsMacroF{} and \ZsDwMacroF, the same as always predicting success (\ZsAlwaysMacroF). As
+classifiers they do not transfer. Their expected cost under our cost matrix is even higher than that of the
+constant prediction (\ZsTsCost{} against \ZsAlwaysCost), because they flag real successes as failures. They do,
+however, rank ping-pongs: the area under the ROC curve (AUROC) for ping-pong is \ZsTsAucPp{} for both. Fine-tuning
+on a tenth or a quarter of the drive runs raises the macro-F1 of the DW predictor to \FtDwTenMacroF{} and
+\FtDwTwentyFiveMacroF, but an MLP trained from scratch on the same data does as well (\FtScratchTenMacroF{} and
+\FtScratchTwentyFiveMacroF), and with five data splits none of these differences can be significant.
+Table~\ref{tab:real} in the Appendix gives all values.
+
+As a last check, we replayed legacy A3 on the real measurement series (\ReplayHours~h) and let the frozen
+predictor veto handovers it judged likely to fail. The veto removed about \ReplayVetoCutPct\,\% of the
+\ReplayHoPerH{} handovers per hour without collapsing the handover rate. Because the replay has no radio-link
+model, it cannot tell whether the vetoed handovers would have failed; it shows only that the predictor behaves
+sensibly on real series.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_real_transfer}
+\caption{Real-data transfer. Zero-shot, the simulation-trained predictors are no better than a constant
+prediction in macro-F1, but they rank ping-pongs; fine-tuning does not beat a model trained from scratch.}
+\label{fig:real}
+\end{figure}

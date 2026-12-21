@@ -16,6 +16,10 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{cite}
 \graphicspath{{figures/}}
+% fitbox: shrink a table to the line width only when it is wider (generated tables use it)
+\newsavebox{\fitboxbox}
+\newenvironment{fitbox}{\begin{lrbox}{\fitboxbox}}{\end{lrbox}%
+  \ifdim\wd\fitboxbox>\linewidth\resizebox{\linewidth}{!}{\usebox{\fitboxbox}}\else\usebox{\fitboxbox}\fi}
 
 \input{numbers}
 \input{sections/acronyms}
