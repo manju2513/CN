@@ -10,7 +10,7 @@
   train/.style={->, thick, red!70!black},
   e2e/.style={->, thick, red!70!black, dashed}]
 \node[blk] (net) at (0,0) {Network\\(cells, channel,\\UE mobility)};
-\node[blk] (meas) at (3.2,0) {Measurements\\L1/L3 RSRP,\\SINR history};
+\node[blk] (meas) at (3.2,0) {Measurements\\L1/L3 power,\\SINR history};
 \node[blk] (pred) at (6.4,0) {Failure-type\\predictor $f_\phi$};
 \node[blk] (param) at (0,-2.2) {LTM / CHO / A3\\parameters $\boldsymbol{\theta}$};
 \node[blk] (shield) at (3.2,-2.2) {Shield\\(late rule)};
@@ -30,7 +30,7 @@
 \caption{Closed loop. The predictor turns the measurement history of a UE into outcome probabilities
 $\mathbf{p}$, the controller selects a parameter change, and the shield blocks a later handover when the
 predicted late-failure risk is high. Red: joint training. In DW, the controller's decision regret weights the
-predictor loss (solid). In the E2E alternative, the controller's loss is back-propagated into the predictor
+predictor loss (solid). In the end-to-end (E2E) alternative, the controller's loss is back-propagated into the predictor
 (dashed).}
 \label{fig:system}
 \end{figure}

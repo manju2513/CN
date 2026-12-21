@@ -41,18 +41,18 @@ def main():
     rows = [
         ("Deployment and channel", None),
         ("Layout", f"hexagonal, {n(d['hex_n_cols'] * d['hex_n_rows'])} cells, wrap-around"),
-        ("Inter-site distance (ISD)", lst(mx["isd_m"], "m")),
+        ("Inter-site distance", lst(mx["isd_m"], "m")),
         ("Carrier, bandwidth, SCS", f"{n(d['carrier_frequency_GHz'])}~GHz, {n(d['bandwidth_MHz'])}~MHz, "
                                     f"{n(d['subcarrier_spacing_kHz'])}~kHz"),
-        ("Tx power, BS / UE height", f"{n(d['tx_power_dBm'])}~dBm, {n(d['bs_height_m'])} / {n(d['ue_height_m'])}~m"),
+        ("Tx power, base-station / UE height", f"{n(d['tx_power_dBm'])}~dBm, {n(d['bs_height_m'])} / {n(d['ue_height_m'])}~m"),
         ("Antenna gain, UE noise figure", f"{n(d['bs_antenna_gain_dBi'])}~dBi, {n(d['ue_noise_figure_dB'])}~dB"),
         ("Interfering-cell load", lst(mx["cell_load"])),
         ("Path loss, LOS", "TR 38.901 UMi street canyon, spatially consistent LOS"),
         ("Shadowing std.\\ (LOS / NLOS)", f"{n(sh['std_dB']['UMi_street_canyon']['LOS'])} / "
-                                          f"{n(sh['std_dB']['UMi_street_canyon']['NLOS'])}~dB, independent per BS"),
+                                          f"{n(sh['std_dB']['UMi_street_canyon']['NLOS'])}~dB, independent per base station"),
         ("Decorrelation (LOS / NLOS)", f"{n(sh['decorrelation_distance_m']['UMi_street_canyon']['LOS'])} / "
                                        f"{n(sh['decorrelation_distance_m']['UMi_street_canyon']['NLOS'])}~m"),
-        ("Fast fading", f"AR(1) Jakes, Rician $K={n(ch['fast_fading']['rician_k_dB_los']['UMi_street_canyon'])}$~dB (LOS)"),
+        ("Fast fading", f"AR(1) Jakes, Rician $K={n(ch['fast_fading']['rician_k_dB_los']['UMi_street_canyon'])}$~dB in LOS"),
         ("Mobility and time", None),
         ("UEs, speeds", f"{n(s['mobility']['n_ues'])}, {lst(mx['speeds_kmh'][:-1], 'km/h')} or mixed"),
         ("Mobility models", "random waypoint, Manhattan grid"),

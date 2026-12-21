@@ -63,7 +63,7 @@ def tab_main():
         body.append(r"\midrule")
     body.pop()
     write("tab_main", body, "lrrrrrr",
-          r"Final test: cost per UE-minute and secondary KPIs. Learned methods: mean over 5 training seeds. "
+          r"Final test: cost per UE-minute and secondary metrics. Learned methods: mean over 5 training seeds. "
           r"$\Delta$: relative cost change vs two-stage; $^\ast$ Holm-adjusted paired Wilcoxon $p<0.05$ over "
           r"environments. Bold: lowest cost.", "tab:main", star=True)
 

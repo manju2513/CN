@@ -17,7 +17,9 @@ Items marked (M5) will be completed or checked at milestone 5.
 - [ ] **Write the AI-assistance disclosure.** There is a placeholder in the acknowledgment. IEEE asks authors to
   disclose AI-generated content and where it was used.
 - [ ] **Add author names, affiliations, ORCIDs and funding.** There are placeholders in `main.tex`.
-- [ ] Decide on the revised claim and story (`paper/CLAIMS.md` §1). This is needed before milestone 3.
+- [ ] **Check the related-work text and Table `tab:related`** against the full papers. They were written from
+  each paper's title and abstract (fetched from OpenAlex / Semantic Scholar), not from the full text.
+- [x] Decide on the revised claim and story (`paper/CLAIMS.md` §1). This is needed before milestone 3.
 - [ ] Choose a data and code archive DOI (the Zenodo layout is in README "Reproducing the paper"). Fill it into
   the availability statement.
 - [ ] Suggested reviewers for the cover letter (left blank). (M5)

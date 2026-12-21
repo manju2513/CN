@@ -1,7 +1,7 @@
 \section{Proposed Method}\label{sec:method}
 
 The method has three parts: a failure-type predictor, a controller that uses the predictor's output, and a shield.
-Its key element is the way the predictor is trained: decision-weighted (DW) joint training, in which the
+Its key element is the way the predictor is trained: DW joint training, in which the
 controller's own value estimates decide which prediction errors matter.
 
 \subsection{Failure-Type Predictor}\label{sec:predictor}
@@ -36,12 +36,11 @@ the last \CfgTrendS~s; the UE speed, the time since its last handover and its re
 procedure; the current parameters scaled to $[0,1]$; and the serving cell's share of connected UEs as a load
 indicator. Each entry is standardized with statistics fitted once on training episodes and then frozen.
 
-The policy is a double~\cite{vanhasselt2016ddqn} dueling~\cite{wang2016dueling} deep Q-network
-(DQN)~\cite{mnih2015dqn} $Q_\psi(s,a)$ with two hidden layers of \CfgQHidden{} units. It is trained with the Huber
+The policy is a double~\cite{vanhasselt2016ddqn} dueling~\cite{wang2016dueling} DQN~\cite{mnih2015dqn} $Q_\psi(s,a)$ with two hidden layers of \CfgQHidden{} units. It is trained with the Huber
 temporal-difference loss, Adam~\cite{kingma2015adam} at a learning rate of $10^{-\CfgLrExp}$, mini-batches of
 \CfgBatch{} transitions, a target network copied every \CfgTargetUpdate{} steps, and $\epsilon$-greedy
 exploration that decays to \CfgEpsEnd. Training runs \CfgRounds{} rounds of \CfgEpisodesPerRound{} parallel
-episodes, each on one of \CfgTrainScen{} training scenarios (four speeds and two inter-site distances (ISDs)), with
+episodes, each on one of \CfgTrainScen{} training scenarios (four speeds and two inter-site distances, ISDs), with
 the delayed rewards of~\eqref{eq:reward}. Each configuration is trained with \CfgSeeds{} seeds.
 
 \subsection{Decision-Weighted Joint Training}\label{sec:dw}
@@ -78,7 +77,7 @@ controller trains for the remaining \CfgJointRounds{} rounds with the new, froze
 reference continues the same \CfgJointRounds{} rounds with the original predictor. Both therefore share the same
 training episodes, seeds and number of gradient steps; they differ only in the predictor used in stage B.
 
-\emph{Alternatives.} We compare DW with two other joint schemes. In end-to-end (E2E) training, the predictor's
+\emph{Alternatives.} We compare DW with two other joint schemes. In E2E training, the predictor's
 probabilities of replayed states are recomputed with gradients, so the temporal-difference loss updates both
 networks; a cross-entropy term with weight $\lambda=\CfgEtoeLambda$ keeps the predictor tied to the labels, and
 the predictor's learning rate is \CfgEtoeLrRatio{} times the controller's. $\lambda$ was selected on LTM

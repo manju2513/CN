@@ -14,5 +14,6 @@ echo "LaTeX errors: $(grep -c '^!' paper/main.log || true)"
 echo "undefined references/citations:"; grep -E "LaTeX Warning: (Reference|Citation).*undefined" paper/main.log | grep -v "TODO-VERIFY" || echo "  none (TODO-VERIFY citations are listed in CITATIONS_TODO.md)"
 echo "pages: $(grep -oE 'Output written on .* \(([0-9]+) pages' paper/main.log | grep -oE '[0-9]+ pages')  (placeholder target: 14)"
 "$PY" paper/tools/check_numbers.py
+"$PY" paper/tools/check_acronyms.py
 .venv/Scripts/codespell paper -I paper/tools/codespell_ignore.txt \
   --skip "*.bib,*.csv,*.pdf,*.png,*.log,*.aux,*.bbl,*.blg,*.fls,*.fdb_latexmk,*.out,numbers.tex" && echo "codespell: clean"

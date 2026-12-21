@@ -1,3 +1,78 @@
 \section{Related Work}\label{sec:related}
-% M4. Groups (a)-(e); ends with the comparison table (tab:related).
-To be written in milestone four.
+
+\subsection{Handover Procedures Beyond Legacy Handover}
+Surveys of handover management trace how densification raises handover failure (HOF) and ping-pong rates and
+how the procedures evolved from LTE to NR~\cite{tayyab2019survey}. CHO, introduced in Release 16, prepares
+candidate cells early so that the command is no longer lost on a weak serving link; system-level studies show
+fewer mobility failures than legacy handover, also at millimeter-wave frequencies~\cite{stanczak2022conditional}.
+LTM, introduced in Release 18, keeps candidate configurations at the UE and switches cells with a lower-layer
+command on L1 reports, which shortens the interruption and, by reacting faster, also improves
+robustness~\cite{khodapanah2024ltm,orsino2024ltm}. These studies evaluate the procedures with fixed parameters;
+how the parameters of CHO and LTM should adapt to a UE's situation is largely open.
+
+\subsection{Learning to Predict Handover and Link Failures}
+Several works predict failures from measurements. A tree-ensemble model forecasts inter-frequency HOF from the
+reference signal received power (RSRP) of the source, the target and their interferers~\cite{manalastas2023hof}; a graph-neural-network and
+transformer model predicts the failure of radio links in the access network from their key performance
+indicators and nearby weather observations~\cite{hasan2025rlf}; and a recurrent network predicts an impending RLF and triggers CHO only
+then~\cite{huang2023efficient}. The base paper of this work classifies a handover into the four outcomes success,
+ping-pong, too late and too early~\cite{sun2025proactive}. All of these train the predictor for accuracy and,
+where a decision follows, apply it as a separate first stage. Surveys of machine learning for handover management
+give a broader picture~\cite{mollel2021survey}.
+
+\subsection{Learning Handover Parameters}
+MRO, a self-organizing network function, adapts cell-level handover parameters from failure
+counters~\cite{3gpp38300}. Deep reinforcement learning (RL) has been used to make MRO slice-aware, with offline
+pre-training and online fine-tuning for safer learning~\cite{liao2022mro}, and to set parameters per UE with
+multi-agent double DQNs (DDQNs)~\cite{kim2023mro}; further RL schemes for ultra-dense small cells are reviewed
+in~\cite{tanveer2022overview,TODO-VERIFY-dqn-handover}. Sun et al.\ combine both lines: a DQN sets the A3 offset
+and TTT from the state and the predicted handover type~\cite{sun2025proactive}. Our work extends this
+combination to CHO and LTM and changes how the predictor is trained.
+
+\subsection{Decision-Focused Learning and Black-Box Tuning}
+When a prediction feeds an optimization, training the predictor for the quality of the resulting decision can
+beat training it for accuracy. This idea appears as task-based end-to-end learning~\cite{donti2017task}, the
+``smart predict, then optimize'' loss~\cite{elmachtoub2022spo} and decision-focused learning for combinatorial
+problems~\cite{wilder2019melding}; a recent survey covers the field~\cite{mandi2024dfl}. These methods assume a
+known, often convex, downstream problem. In our setting the decision is made by a learned Q-function, so we use
+the controller's own value estimates to measure the regret of a prediction. On the tuning side, Bayesian
+optimization with Gaussian processes has been proposed as a sample-efficient tool for radio resource
+management~\cite{maggi2021bo}; we use it as the strongest non-learning baseline.
+
+\subsection{Safe and Offline RL in Radio Access Networks}
+A shield blocks unsafe actions of an RL agent before they are executed~\cite{alshiekh2018shield}. In open radio
+access networks, a safety layer built on a supervised cost model has been used to project slicing actions onto
+safe ones~\cite{nagib2025safeslice}, and offline RL has been studied to avoid the cost of online
+exploration~\cite{levine2020offline,yang2024offline}. Our shield is of the first kind: it uses the failure
+predictor itself to veto actions that would delay a handover at high risk, and its threshold is set from a target
+false-block rate.
+
+\subsection{Positioning}
+Table~\ref{tab:related} contrasts the closest works with ours. To our knowledge, no prior work trains a handover
+failure predictor for the decisions of the controller that uses it, covers CHO and LTM in one closed loop, and
+evaluates on a frozen, held-out test against per-scenario tuned parameters.
+
+% AUTHOR CHECK: rows for other works were filled from their abstracts; verify against the full papers.
+\begin{table*}[t]
+\centering
+\caption{Comparison with the closest works, as described in their papers. ``--'' means the aspect is not part
+of the work. Only this work trains the predictor for the controller's decisions.}
+\label{tab:related}
+\footnotesize
+\begin{fitbox}
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+Work & Procedure & Prediction target & Decision maker & Predictor training & Safety mechanism & Baselines \\
+\midrule
+\cite{manalastas2023hof} & inter-freq.\ handover & HOF & -- & accuracy & -- & other classifiers \\
+\cite{hasan2025rlf} & radio links & RLF & -- & accuracy & -- & prior predictors \\
+\cite{huang2023efficient} & CHO & RLF & margin rule & accuracy (two-stage) & -- & prior CHO methods \\
+\cite{sun2025proactive} & A3 & handover type & DQN & accuracy (two-stage) & -- & fixed, Q-learning \\
+\cite{kim2023mro} & MRO, per UE & -- & multi-agent DDQN & -- & -- & MRO schemes \\
+\cite{liao2022mro} & MRO, slices & -- & deep RL & -- & offline pre-training & legacy MRO \\
+This work & A3, CHO, LTM & five MRO classes & dueling DDQN & decision-weighted (joint) & predictor shield &
+default, MRO, rules, per-scenario BO \\
+\bottomrule
+\end{tabular}
+\end{fitbox}
+\end{table*}

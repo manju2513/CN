@@ -1,7 +1,7 @@
 \section{System Model}\label{sec:system}
 % Plan: OUTLINE.md section III. Every number is a numbers.tex macro or a parameter in Table~\ref{tab:params}.
 
-Fig.~\ref{fig:system} shows the closed loop studied in this paper. A user equipment (UE) measures its serving and
+Fig.~\ref{fig:system} shows the closed loop studied in this paper. A UE measures its serving and
 neighbor cells, a failure-type predictor turns the recent measurements into outcome probabilities, a controller
 chooses the handover parameters for that UE, and a shield may veto the choice before the parameters reach the
 network. This section describes the network, the measurements, the three handover procedures and the outcome
@@ -14,7 +14,7 @@ labels. Table~\ref{tab:notation} collects the notation.
 The network is a hexagonal layout of $|\mathcal{C}|=\CfgCells$ small cells with wrap-around, so that every cell
 sees the same interference pattern. Each cell transmits at a carrier of \CfgCarrierGHz~GHz with a bandwidth of
 \CfgBandwidthMHz~MHz. Large-scale propagation follows the urban-micro (UMi) street-canyon model of
-TR 38.901~\cite{3gpp38901}: distance-dependent path loss, a line-of-sight (LOS) state drawn from a spatially
+TR 38.901~\cite{3gpp38901}: distance-dependent path loss, a line-of-sight (LOS) or non-LOS (NLOS) state drawn from a spatially
 consistent random field with a correlation distance of \CfgLosCorrM~m, and log-normal shadowing. Shadowing is
 drawn as an \emph{independent} correlated map for every base station. This detail matters: a map shared by all
 base stations cancels in the difference between neighbor and serving power, which is exactly the quantity that
@@ -28,7 +28,7 @@ steps of \CfgStepMs~ms, and each episode lasts \CfgEpisodeS~s after a \CfgWarmup
 history windows fill.
 
 \subsection{Measurements and Radio Link Monitoring}
-At every step the UE obtains the synchronization-signal reference signal received power (RSRP) of each cell,
+At every step the UE obtains the synchronization-signal RSRP of each cell,
 defined in TS 38.215~\cite{3gpp38215}. The L1 measurement $M^{\mathrm{L1}}_c(t)$ is a sliding average over
 \CfgLOneWindowMs~ms. The L3 measurement $M^{\mathrm{L3}}_c(t)$ applies the first-order filter of
 TS 38.331~\cite{3gpp38331} with filter coefficient $k=\CfgLThreeK$ to the L1 samples. Event-based handovers (A3
@@ -39,7 +39,7 @@ $\Gamma_{c}(t)$, averaged over \CfgTEvalOutMs~ms (\CfgTEvalInMs~ms for the in-sy
 thresholds $Q_\mathrm{out}={}$\CfgQout~dB and $Q_\mathrm{in}={}$\CfgQin~dB. These SINR values stand in for the
 \CfgQoutBlerPct\,\% and \CfgQinBlerPct\,\% block error rates (BLERs) of the hypothetical control channel that
 define the two thresholds. After N310 consecutive out-of-sync indications timer T310 starts; if it expires before
-N311 in-sync indications, a radio link failure (RLF) is declared. The UE then re-establishes the connection in
+N311 in-sync indications, an RLF is declared. The UE then re-establishes the connection in
 the strongest cell after an outage of \CfgReestMs~ms.
 
 \subsection{Handover Procedures}\label{sec:procedures}
@@ -47,7 +47,7 @@ We model three procedures defined in TS 38.300~\cite{3gpp38300} and TS 38.331. E
 parameters $\boldsymbol{\theta}$ that the controller may change.
 
 \emph{Legacy handover (A3).} When the L3 power of a neighbor exceeds that of the serving cell by an offset
-$o$ plus a hysteresis for a time-to-trigger (TTT) $\tau$, the UE sends a measurement report. The serving cell
+$o$ plus a hysteresis for a TTT $\tau$, the UE sends a measurement report. The serving cell
 prepares the target and sends the handover command; the UE then detaches and accesses the target. The command
 must reach the UE over the serving link, which is the weak point at a cell edge.
 
@@ -69,7 +69,7 @@ $(Q_\mathrm{out}, \CfgQoutBlerPct\,\%)$ and $(Q_\mathrm{in}, \CfgQinBlerPct\,\%)
 Section~\ref{sec:calib} shows that this choice brings the failure rates close to the 3GPP calibration.
 
 \subsection{Outcome Labels and Avoidability}\label{sec:labels}
-Each handover attempt $k$ receives exactly one label $y_k$ from the mobility robustness optimization (MRO)
+Each handover attempt $k$ receives exactly one label $y_k$ from the MRO
 definitions of TS 38.300. The labels are computed from the event log after the outcome is final:
 \begin{itemize}
 \item \emph{too late} (TL): an RLF in the source cell while the attempt is in progress, followed by

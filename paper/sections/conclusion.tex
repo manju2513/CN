@@ -1,3 +1,19 @@
 \section{Conclusion}\label{sec:conclusion}
-% M4.
-To be written in milestone four.
+We asked whether a handover-failure predictor should be trained for the decisions of the controller that uses
+it. With DW joint training, in which the controller's Q-values weight the predictor's errors by their decision
+cost, the answer depends on the procedure. On CHO, where an error in the late-failure risk changes the
+preparation and execution decisions, DW lowered the handover cost and the avoidable RLFs compared with the
+two-stage pipeline, and the gain held under every simulator perturbation we tried. On LTM the gain was small and
+depended on the training seed, and on legacy handover there was none. A predictor-based shield removed
+avoidable failures without lowering cost. Under a frozen, pre-registered test, per-scenario BO remained cheaper
+than every learned controller, joint training generalized worse than two-stage, and simulation-trained predictors
+did not transfer to real drive-test data as classifiers. We also could not reproduce the accuracy reported by the
+closest prior work with its released data.
+
+Future work should close the gap to per-scenario tuning, for example by letting a controller adapt around a
+BO-tuned starting point, and should test whether decision weighting helps when the controller is re-trained per
+deployment. Other directions are multi-agent control across neighboring cells~\cite{TODO-VERIFY-marl-handover},
+choosing between A3, CHO and LTM per UE, validation in a full-stack simulator such as
+5G-LENA~\cite{patriciello2019lena}, and non-terrestrial networks, where CHO is a candidate
+procedure~\cite{stanczak2022conditional}. Most of all, the approach needs real network data with CHO and LTM
+failure labels.

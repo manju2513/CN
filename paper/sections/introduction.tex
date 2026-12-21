@@ -1,3 +1,60 @@
 \section{Introduction}\label{sec:intro}
-% M4. Plan: OUTLINE.md section I. Claims C1-C19 (CLAIMS.md).
-To be written in milestone four.
+
+\IEEEPARstart{D}{ense} small-cell deployments raise capacity, but every user equipment (UE) now crosses cell
+borders often, and each crossing is a chance to fail. A handover that starts too late ends in a radio link
+failure (RLF) before the UE reaches the new cell; one that starts too early, or toward the wrong cell, fails
+shortly after it; and one between two similar cells may bounce back as a ping-pong. 3GPP names these outcomes
+in the mobility robustness optimization (MRO) function of TS 38.300~\cite{3gpp38300}, and they are the targets
+that handover tuning tries to avoid.
+
+Two newer procedures change what can be tuned. Conditional handover (CHO), from Release 16, prepares candidate
+cells early and lets the UE execute when a condition holds~\cite{stanczak2022conditional}. L1/L2-triggered
+mobility (LTM), from Release 18, switches cells with a lower-layer command based on fast L1
+reports~\cite{khodapanah2024ltm,orsino2024ltm}. Both have offsets, a time-to-trigger (TTT) and candidate
+settings, and good values depend on speed, cell density and load. A single static setting therefore leaves
+failures on the table, which motivates adapting the parameters per UE with a learned controller.
+
+A natural design gives that controller a predictor of the outcome type: if the next handover is likely to be too
+late, trigger earlier; if it is likely to ping-pong, wait. Sun et al.~\cite{sun2025proactive} follow this design
+for legacy (A3) handover, combining a handover-type classifier with a deep Q-network (DQN) that sets the offset and
+TTT, and report a prediction accuracy of \SunReportedAcc\,\%. Such designs share two features. First, the
+predictor is trained for accuracy and then frozen, a \emph{two-stage} pipeline, although what matters is the
+handover cost of the decisions it informs. Second, the evidence comes from simulators whose details are hard to
+check. When we re-implemented the published prediction recipe and applied it to the released data, the
+accuracy was \SunReproRandomAcc\,\%,
+below that of always predicting success, and several modeling choices of the released simulator differed from the
+3GPP definitions (Appendix~\ref{app:repro}). The authors note that only part of their data is public.
+
+This paper asks whether training the failure predictor for the controller's decisions, rather than for
+accuracy, lowers the handover cost of CHO and LTM, and how much of the answer survives a careful, frozen test.
+We propose decision-weighted (DW) joint training: the controller's own Q-values measure how much each prediction
+error would cost in decisions, and the predictor is fine-tuned with these regrets as sample weights. We pair it
+with a shield that uses the same predictor to block actions that would delay a handover at high risk. We then
+compare it, under a protocol fixed before the test, with the two-stage pipeline, rule-based tuning, the 3GPP
+defaults, and static parameters tuned per scenario by Bayesian optimization (BO).
+
+Our contributions are the following.
+\begin{itemize}
+\item \emph{A corrected closed-loop benchmark.} We provide a system-level simulator of A3, CHO and LTM with
+TS 38.300 failure labels, a classification of RLFs into avoidable and unavoidable ones, and failure rates close
+to the 3GPP calibration of TR 36.839 at high speed (Sections~\ref{sec:system} and~\ref{sec:setup}).
+\item \emph{Decision-weighted joint training and a predictor shield.} DW needs no differentiable downstream
+problem and adds only a short fine-tuning to the two-stage schedule (Section~\ref{sec:method}). On CHO it lowers
+the cost by \HypOneChoPct\,\% and the avoidable RLFs by \HypTwoChoPct\,\% relative to two-stage on
+\ChoEnvs{} unseen environments, and the gain holds in all \SensChoSettings{} simulator perturbations we tried. On
+LTM the cost gain is \HypOneLtmPct\,\%, depends on the training seed and comes from fewer ping-pongs; on A3 there is
+none. The shield removes avoidable RLFs but not cost.
+\item \emph{A pre-registered evaluation with its negative results.} Over \FinalEpisodes{} episodes in
+\FinalEnvs{} environments, all controllers built in this work beat the 3GPP defaults and rule-based tuning, but static
+parameters tuned per scenario by BO remain \LtmDwVsBoCostPct--\ChoDwVsBoCostPct\,\% cheaper than DW, and joint
+training generalizes worse than two-stage to unseen speeds, densities and procedures
+(Sections~\ref{sec:results} and~\ref{sec:robust}).
+\item \emph{A real-data check and a reproduction study.} Predictors trained in simulation do not transfer to
+real 5G drive-test data as classifiers, although they rank ping-pongs; and the accuracy reported for the closest
+prior work could not be reproduced with its released data (Section~\ref{sec:real}, Appendix~\ref{app:repro}).
+\end{itemize}
+
+Section~\ref{sec:related} reviews related work. Sections~\ref{sec:system} and~\ref{sec:problem} describe the
+system model and the problem, Section~\ref{sec:method} the method, and Section~\ref{sec:setup} the setup and
+calibration. Sections~\ref{sec:results} and~\ref{sec:robust} report the results, Section~\ref{sec:discussion}
+discusses them, and Section~\ref{sec:conclusion} concludes.
