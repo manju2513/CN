@@ -118,8 +118,9 @@ py -3.12 -m venv .venv
 ```
 Then, in Git Bash (or any POSIX shell) from this folder:
 ```bash
-./reproduce.sh quick   # ~13 min: tests, an M1 smoke run on non-test seeds, all tables and figures regenerated
-                       #   from the committed result files, and 24 sampled final-test episodes re-simulated
+./reproduce.sh quick   # ~13 min: tests, an M1 smoke run on non-test seeds, all paper numbers, tables and figures
+                       #   regenerated from the committed result files (PDFs built if latexmk is installed),
+                       #   and 24 sampled final-test episodes re-simulated
                        #   from scratch and compared KPI by KPI with results/phase5/m1/episodes.csv
 ./reproduce.sh full    # ~50 h (+ ~1 h M3): every Phase 5 step from the frozen models (see the script)
 ```
@@ -133,6 +134,14 @@ seed, `results/phase5/m0/seed_check.md`), and each result file records the git c
 | Table sensitivity, legacy; Fig. sensitivity | `make_tables.py`, `fig_sensitivity.py` | `results/phase5/m2/` |
 | Table real data; Fig. real transfer | `make_tables.py`, `fig_real_transfer.py` | `results/phase5/m3/` |
 | Table complexity; Fig. failure cases | `make_tables.py`, `fig_failure_cases.py` | `results/phase5/m4/` |
+| Table joint-training variants; Fig. learning curves | `paper/tables/make_paper_tables.py`, `fig_learning_curves.py` | `results/phase4/` (development data) |
+| Table base-paper reproduction | `make_paper_tables.py` | `results/phase2/reference_sun2025/` |
+| Tables parameters and calibration | `paper/tables/make_param_table.py` | `config/`, `sim_v2/results_v2/VALIDATION_REPORT.md` |
+| Every number in the text | `paper/make_numbers.py` -> `paper/numbers.tex` | the result files above |
+| Paper and supplementary PDFs, checks | `paper/tools/check_all.sh` (latexmk, e.g. MiKTeX) | `paper/main.tex`, `paper/supplementary.tex` |
+
+The hypotheses, sensitivity, real-data and complexity tables are printed in the supplementary material
+(`paper/supplementary.pdf`, Tables S1-S4); the paper refers to them there.
 
 Re-training the frozen models (Phase 2 predictor, Phase 3 DQN agents and BO/MRO baselines, Phase 4 joint DW
 agents) is not part of `reproduce.sh`: it took hundreds of hours of computing on this PC (training column of the complexity table) and is described in `PHASE2_REPORT.md` to
@@ -149,8 +158,10 @@ produced it; `scripts/phase5_freeze.py` checks them.
   safely. The pickle inside is read only through the restricted unpickler `phase5/safe_pickle.py`. The raw and
   extracted data are not redistributed here. The derived per-handover labels and features
   (`results/phase5/m3/real_*`) are, under the same licence, with attribution.
-- The dataset of the base paper (Sun et al.) and the IIT Madras dataset (arXiv 2605.12453) were not publicly
-  available when this work was done (`results/phase5/m3/AVAILABILITY.md`).
+- **Base-paper data.** Sun et al. released only part of their simulated data (`THA.csv` in their code
+  repository); the reproduction in the paper's appendix uses that partial release. Their full dataset was not
+  public when this work was done. The IIT Madras real-network dataset (arXiv 2605.12453) was not public either
+  (`results/phase5/m3/AVAILABILITY.md`).
 
 ### Archive layout (Zenodo)
 

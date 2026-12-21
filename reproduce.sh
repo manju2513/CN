@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Reproduce the Phase 5 (paper) results.  Run from the hosim folder in Git Bash (Windows) or any POSIX shell.
 #
-#   ./reproduce.sh quick   (~13 min on a 6-core laptop) regenerate every paper table and figure from the
-#                          committed result files, run the Phase 5 tests, a smoke run of the M1 pipeline on
+#   ./reproduce.sh quick   (~13 min on a 6-core laptop) regenerate every paper number, table and figure from
+#                          the committed result files (and build the PDFs if latexmk is installed), run the Phase 5 tests, a smoke run of the M1 pipeline on
 #                          non-test seeds, and re-simulate 24 sampled final-test episodes from scratch; the
 #                          spot check fails if any KPI differs from results/phase5/m1/episodes.csv
 #   ./reproduce.sh full    (~50 h + ~1 h for M3) every Phase 5 step from the frozen models: M1 BO re-tuning and
@@ -24,8 +24,17 @@ MODE=${1:-quick}
 tables_and_figures() {
   "$PY" scripts/phase5_m1_report.py
   "$PY" scripts/phase5_m2_report.py
-  "$PY" paper/tables/make_tables.py
+  "$PY" paper/make_numbers.py                # every number in the text -> paper/numbers.tex
+  "$PY" paper/tables/make_param_table.py     # parameter and calibration tables
+  "$PY" paper/tables/make_paper_tables.py    # ablation (Phase 4) and base-paper reproduction tables
+  "$PY" paper/tables/make_tables.py          # main, legacy and supplementary tables
   for f in paper/figures/fig_*.py; do (cd paper/figures && "../../$PY" "$(basename "$f")"); done
+  # paper and supplementary PDFs, with the number, acronym and spelling checks (needs latexmk, e.g. MiKTeX)
+  if command -v latexmk > /dev/null || [ -x "${LOCALAPPDATA:-/nonexistent}/Programs/MiKTeX/miktex/bin/x64/latexmk.exe" ]; then
+    bash paper/tools/check_all.sh
+  else
+    echo "latexmk not found: tables and figures regenerated, PDFs not built (paper/tools/check_all.sh)"
+  fi
 }
 
 case "$MODE" in

@@ -4,8 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 PY=${PY:-.venv/Scripts/python}
-MIKTEX_BIN=${MIKTEX_BIN:-"$LOCALAPPDATA/Programs/MiKTeX/miktex/bin/x64"}
-export PATH="$(cygpath -u "$MIKTEX_BIN"):$PATH"
+MIKTEX_BIN=${MIKTEX_BIN:-"${LOCALAPPDATA:-}/Programs/MiKTeX/miktex/bin/x64"}
+if [ -d "$MIKTEX_BIN" ] && command -v cygpath > /dev/null; then export PATH="$(cygpath -u "$MIKTEX_BIN"):$PATH"; fi
 "$PY" paper/make_numbers.py
 "$PY" paper/tables/make_param_table.py
 "$PY" paper/tables/make_paper_tables.py
