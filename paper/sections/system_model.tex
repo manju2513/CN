@@ -69,8 +69,8 @@ $(Q_\mathrm{out}, \CfgQoutBlerPct\,\%)$ and $(Q_\mathrm{in}, \CfgQinBlerPct\,\%)
 Section~\ref{sec:calib} shows that this choice brings the failure rates close to the 3GPP calibration.
 
 \subsection{Outcome Labels and Avoidability}\label{sec:labels}
-Each handover attempt $k$ receives exactly one label $y_k$ from the MRO
-definitions of TS 38.300. The labels are computed from the event log after the outcome is final:
+Each handover attempt $k$ receives exactly one label $y_k$. Too-late, too-early and wrong-cell failures
+follow the MRO definitions of TS 38.300; ping-pong follows the usual return-within-$T_\mathrm{pp}$ rule. The labels are computed from the event log after the outcome is final:
 \begin{itemize}
 \item \emph{too late} (TL): an RLF in the source cell while the attempt is in progress, followed by
 re-establishment in another cell. An RLF without any attempt, with re-establishment in another cell, is also

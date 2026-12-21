@@ -9,11 +9,11 @@ labels, calibrated it against TR 36.839, and evaluated frozen methods on \FinalE
 pre-registered hypotheses. On CHO, DW lowers the handover cost by \HypOneChoPct\,\% and avoidable radio link
 failures by \HypTwoChoPct\,\% compared with the two-stage pipeline, and the gain survives every simulator
 perturbation we tried. On LTM the gain is \HypOneLtmPct\,\%, depends on the training seed and comes from fewer
-ping-pongs; on legacy handover there is none. All our controllers beat the 3GPP defaults and rule-based tuning, but
+ping-pongs; on legacy handover there is none. All variants of our controller beat the 3GPP defaults and rule-based tuning, but
 static parameters tuned per scenario by Bayesian optimization remain
-\LtmDwVsBoCostPct--\ChoDwVsBoCostPct\,\% cheaper, joint training generalizes worse to unseen conditions, and
-predictors trained in simulation do not transfer to real 5G drive-test data as classifiers. We also report that
-the prediction accuracy of the closest prior work could not be reproduced with its released data. The results
+\LtmDwVsBoCostPct--\ChoDwVsBoCostPct\,\% cheaper, joint training tends to generalize worse to unseen conditions, and
+predictors trained in simulation do not transfer to real 5G drive-test data as classifiers. The
+prediction accuracy of the closest prior work could not be reproduced with its released data. The results
 support decision-focused prediction where the handover decision is hard.
 \end{abstract}
 \begin{IEEEkeywords}

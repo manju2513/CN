@@ -15,7 +15,7 @@ Table~\ref{tab:main} and Fig.~\ref{fig:main} give the cost of every method. Thre
 ([\LtmDwVsTsCostLo, \LtmDwVsTsCostHi]\,\%). On A3, DW and two-stage are equal (\AthreeDwVsTsCostPctSigned\,\%,
 Holm $p=\AthreeDwVsTsCostP$).
 
-\emph{Every learned controller beats the fixed and rule-based baselines.} DW is \LtmDwVsDefCostPct\,\%,
+\emph{DW beats the fixed and rule-based baselines.} It is \LtmDwVsDefCostPct\,\%,
 \ChoDwVsDefCostPct\,\% and \AthreeDwVsDefCostPct\,\% cheaper than the 3GPP default on LTM, CHO and A3. It is
 also cheaper than the MRO rule (by \AthreeDwVsMroCostPct--\ChoDwVsMroCostPct\,\%), the predictor + rule baseline
 (\AthreeDwVsPruleCostPct--\ChoDwVsPruleCostPct\,\%) and, on CHO, the Huang et al.\ baseline
@@ -47,7 +47,8 @@ gives the numbers).
 \begin{itemize}
 \item H1 (DW cheaper than two-stage) is supported for CHO, with \HypOneChoSeeds{} of \NSeeds{} training seeds
 lower, and for LTM, but on LTM only \HypOneLtmSeeds{} of \NSeeds{} seeds are lower. The LTM result therefore
-depends on the training seed and should be read as weak.
+depends on the training seed and should be read as weak. Neither gain is significant over training seeds alone
+($p_\mathrm{seed}=\HypOneChoSeedP$ on CHO), so the support rests on the environment-level tests.
 \item H2 (fewer avoidable RLFs) is supported for CHO (\HypTwoChoPctSigned\,\%) and \emph{not} for LTM, where DW
 has \HypTwoLtmPct\,\% \emph{more} avoidable RLFs than two-stage. On A3, which was not part of H2, DW has
 \AthreeDwVsTsAvRlfPct\,\% fewer avoidable RLFs at equal cost.
@@ -57,7 +58,7 @@ shield lowers cost) is not.
 \item H5 (DW cheaper than the DQN without predictor) is supported on all three procedures; on LTM with
 \HypFiveLtmSeeds{} of \NSeeds{} seeds.
 \end{itemize}
-In short, the decision-focused predictor helps on CHO in every respect we measured, helps on LTM only in total
+In short, the decision-focused predictor lowers both cost and avoidable RLFs on CHO, helps on LTM only in total
 cost and only for some seeds, and does not help on A3.
 
 \begin{figure}[t]
@@ -113,8 +114,10 @@ and ALT is worse than two-stage on A3. No variant is significant over training s
 The lower part of Table~\ref{tab:ablation} shows a cost of joint training. When A3 controllers are trained without
 the highest speed, or without the smallest ISD, and tested on them, DW is worse than two-stage
 (\DevGenSpeedDiff{} and \DevGenDensityDiff{} cost units per UE-minute). An A3-trained DW controller applied to
-LTM without retraining is worse by \DevTransferZsDiff{}, and after fine-tuning by \DevTransferFtDiff. A predictor
-tuned to one controller's decisions is less useful when the decisions change.
+LTM without retraining is worse by \DevTransferZsDiff{}, and after fine-tuning by \DevTransferFtDiff. These
+differences are significant over environments but not over training seeds ($p_\mathrm{seed}\ge\DevOodSeedPMin$),
+so they indicate, rather than establish, that a predictor tuned to one controller's decisions is less useful when
+the decisions change.
 
 \input{tables/tab_ablation}
 

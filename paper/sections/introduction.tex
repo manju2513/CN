@@ -3,9 +3,9 @@
 \IEEEPARstart{D}{ense} small-cell deployments raise capacity, but every user equipment (UE) now crosses cell
 borders often, and each crossing is a chance to fail. A handover that starts too late ends in a radio link
 failure (RLF) before the UE reaches the new cell; one that starts too early, or toward the wrong cell, fails
-shortly after it; and one between two similar cells may bounce back as a ping-pong. 3GPP names these outcomes
-in the mobility robustness optimization (MRO) function of TS 38.300~\cite{3gpp38300}, and they are the targets
-that handover tuning tries to avoid.
+shortly after it; and one between two similar cells may bounce back as a ping-pong. The mobility robustness optimization (MRO)
+function of TS 38.300~\cite{3gpp38300} defines the too-late, too-early and wrong-cell failures, and together
+with ping-pongs they are the outcomes that handover tuning tries to avoid.
 
 Two newer procedures change what can be tuned. Conditional handover (CHO), from Release 16, prepares candidate
 cells early and lets the UE execute when a condition holds~\cite{stanczak2022conditional}. L1/L2-triggered
@@ -45,9 +45,9 @@ the cost by \HypOneChoPct\,\% and the avoidable RLFs by \HypTwoChoPct\,\% relati
 LTM the cost gain is \HypOneLtmPct\,\%, depends on the training seed and comes from fewer ping-pongs; on A3 there is
 none. The shield removes avoidable RLFs but not cost.
 \item \emph{A pre-registered evaluation with its negative results.} Over \FinalEpisodes{} episodes in
-\FinalEnvs{} environments, all controllers built in this work beat the 3GPP defaults and rule-based tuning, but static
+\FinalEnvs{} environments, all variants of our controller beat the 3GPP defaults and rule-based tuning, but static
 parameters tuned per scenario by BO remain \LtmDwVsBoCostPct--\ChoDwVsBoCostPct\,\% cheaper than DW, and joint
-training generalizes worse than two-stage to unseen speeds, densities and procedures
+training tends to generalize worse than two-stage to unseen speeds, densities and procedures
 (Sections~\ref{sec:results} and~\ref{sec:robust}).
 \item \emph{A real-data check and a reproduction study.} Predictors trained in simulation do not transfer to
 real 5G drive-test data as classifiers, although they rank ping-pongs; and the accuracy reported for the closest

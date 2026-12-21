@@ -29,8 +29,8 @@ cancels in the neighbor-minus-serving difference that triggers A3. When we repro
 simulator, \ShadowCommonSamePct\,\% of the handover attempts were identical to a run without shadowing, against
 \ShadowPerBsSamePct\,\% with independent maps per base station.
 \item \emph{Labels.} The released labels have no wrong-cell class, and a TTT that is interrupted before it
-expires is counted as an attempt. TS 38.300 defines the four failure classes of Section~\ref{sec:labels} on
-handover attempts that were actually triggered; we follow that definition.
+expires is counted as an attempt. TS 38.300 defines too-late, too-early and wrong-cell failures for handovers that were actually initiated (or
+for an RLF with no handover at all); we follow these definitions (Section~\ref{sec:labels}).
 \item \emph{Learning loop.} In the released DQN, the replay memory does not store the index of the action
 taken, the target network is evaluated on the current rather than the next state, the network is updated once
 per episode, and the reward is a

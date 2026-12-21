@@ -16,9 +16,9 @@ answers it, and what we could add if it is raised. Numbers match `paper/numbers.
 
 ## 2. "The LTM gain is not significant over training seeds."
 - **Strength of answer:** strong (we already concede it).
-- **Answer:** Correct. It is reported as seed-dependent (2 of 5 seeds), and only CHO is claimed as robust.
-  With 5 seeds no seed-level test can reach significance after Holm correction, so we report the seed direction
-  next to every claim.
+- **Answer:** Correct, and the same holds for CHO (seed-level p = 0.28, 4 of 5 seeds lower). The paper says
+  so. The LTM result is reported as seed-dependent (2 of 5 seeds). Hypothesis support rests on
+  environment-level tests plus the seed-mean direction, and the seed direction is reported next to every claim.
 - **Where:** Sections VII-B and IX-D.
 - **If pressed:** train 5 more seeds for LTM and CHO (about 2 days).
 

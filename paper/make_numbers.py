@@ -423,6 +423,11 @@ def phase4():
     f = "results/phase4/m4/transfer.csv"
     put("DevTransferZsDiff", signed(tr.loc[("zs_dw", "zs_ref")]["diff"], 1), f + " [zs_dw vs zs_ref, diff]")
     put("DevTransferFtDiff", signed(tr.loc[("dw_ft", "ref_ft")]["diff"], 1), f + " [dw_ft vs ref_ft, diff]")
+    # seed-level p of the four out-of-distribution comparisons (lower part of tab_ablation)
+    ps = [g[(g.split == sp) & (g.scenarios == "unseen") & g.method.str.endswith("_dw") & g.vs.str.endswith("_ref")]
+          .iloc[0].seed_t_p for sp in ("unseen_speed", "density")]
+    ps += [tr.loc[("zs_dw", "zs_ref")].seed_t_p, tr.loc[("dw_ft", "ref_ft")].seed_t_p]
+    put("DevOodSeedPMin", f"{min(ps):.2f}", "results/phase4/m4/{generalization,transfer}.csv [min seed_t_p, dw vs ref]")
 
 
 def main():

@@ -4,7 +4,7 @@
 A simulator embodies modeling choices that a reviewer may doubt. We changed one choice at a time and re-ran the
 frozen methods on LTM and CHO (\SensEpisodes{} episodes in total). The \SensChoSettings{} perturbations are: all
 links non-LOS; interfering-cell loads of one half and three quarters; a smoother LOS transition; a faster L3 filter;
-correlated shadowing between sites; the hard command-decoding threshold of the original simulator; and no fast
+correlated shadowing between sites; a hard command-decoding threshold at $Q_\mathrm{out}$ instead of the BLER curve; and no fast
 fading. BO keeps its nominal tuning in all of them.
 
 Fig.~\ref{fig:sens} shows the change against two-stage. On CHO, DW with the shield is cheaper than two-stage in
@@ -20,7 +20,7 @@ therefore robust to the simulator choices we could think of, while the LTM resul
 \centering
 \includegraphics[width=\columnwidth]{fig_sensitivity}
 \caption{Cost change against two-stage under one simulator perturbation at a time, with \CfgCiPct\,\% confidence
-intervals. The CHO gain of DW with the shield survives every perturbation; BO stays ahead.}
+intervals. The CHO gain of DW with the shield survives every perturbation; BO stays ahead in all but one cell.}
 \label{fig:sens}
 \end{figure}
 

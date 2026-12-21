@@ -757,6 +757,7 @@ DevGenSpeedDiff,$+$7.4,"results/phase4/m4/generalization.csv [unseen_speed, unse
 DevGenDensityDiff,$+$1.2,"results/phase4/m4/generalization.csv [density, unseen, dw vs ref, diff]"
 DevTransferZsDiff,$+$3.5,"results/phase4/m4/transfer.csv [zs_dw vs zs_ref, diff]"
 DevTransferFtDiff,$+$0.5,"results/phase4/m4/transfer.csv [dw_ft vs ref_ft, diff]"
+DevOodSeedPMin,0.17,"results/phase4/m4/{generalization,transfer}.csv [min seed_t_p, dw vs ref]"
 CfgStepMs,10,sim_v2/config/default.yaml sim.time_step_ms
 CfgWarmupS,2,sim_v2/config/default.yaml sim.warmup_s
 CfgCells,30,sim_v2/config/default.yaml deployment.hex_n_cols * hex_n_rows

@@ -10,6 +10,7 @@ export PATH="$(cygpath -u "$MIKTEX_BIN"):$PATH"
 "$PY" paper/tables/make_param_table.py
 "$PY" paper/tables/make_paper_tables.py
 "$PY" paper/tables/make_tables.py > /dev/null
+for f in paper/figures/fig_*.py; do "$PY" "$f" > /dev/null; done
 # main and supplementary read each other's .aux (xr): main, supplementary, then main again
 (cd paper && latexmk -pdf -interaction=nonstopmode main.tex > build.log 2>&1 \
   && latexmk -pdf -interaction=nonstopmode supplementary.tex >> build.log 2>&1 \

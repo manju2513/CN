@@ -10,8 +10,9 @@ by ping-pongs between closely matched cells, and the controller's room to preven
 mainly damps ping-pongs. In A3 the two-stage predictor is already good enough for the decisions the controller
 makes, and weighting changes little.
 
-Fig.~\ref{fig:cases} illustrates this on environments chosen by rule. Where DW gains most on LTM, the whole
-difference is in ping-pongs: the two-stage controller switches back and forth where DW holds the cell. Where DW
+Fig.~\ref{fig:cases} illustrates this on environments chosen by rule (DW with the shield against two-stage).
+Where DW gains most on LTM, the too-late failures are equal and the difference lies mostly in ping-pongs, with
+some wrong-cell failures: the two-stage controller switches back and forth where DW holds the cell. Where DW
 loses most on LTM, it causes more ping-pongs; in the CHO example the gain is in too-late failures. These cases
 illustrate the averages; they are not evidence of effect sizes.
 
@@ -32,8 +33,9 @@ An operator who can afford per-scenario tuning should do it; a learned controlle
 is not known in advance, changes too fast to re-tune, or one model should serve all cells. Combining the two, with
 the controller adapting around a BO setting, is untested.
 
-Two other results limit the case for joint training: DW generalizes worse than two-stage to unseen speeds,
-densities and procedures (Table~\ref{tab:ablation}), and simulation-trained predictors do not transfer to real data
+Two other results limit the case for joint training: on development data, DW generalizes worse than two-stage
+to unseen speeds, densities and procedures (Table~\ref{tab:ablation}; significant over environments, not over
+seeds), and simulation-trained predictors do not transfer to real data
 as classifiers. Decision-focused training should therefore be repeated for every deployment, not reused.
 
 \subsection{Deployment}
@@ -47,8 +49,10 @@ it. 3GPP studies of learned mobility prediction~\cite{3gpp38843,3gpp38744} shoul
 the cost of the decisions next to prediction accuracy.
 
 \subsection{Threats to Validity}
-\emph{Internal.} The LTM gains rest on two or three of \NSeeds{} training seeds; with \NSeeds{} seeds, no
-seed-level test can be significant, and the environment-level tests detect small effects. We guarded against
+\emph{Internal.} The LTM gains rest on two or three of \NSeeds{} training seeds. With \NSeeds{} seeds,
+seed-level tests have little power: the DW gains over two-stage are not significant over seeds on any procedure,
+and the support for H1 and H2 rests on environment-level tests, which detect small effects but treat the
+training seeds as fixed. We guarded against
 tuning on the test set by design: methods were frozen with file hashes, test seeds are disjoint from development
 seeds, and BO was tuned on separate seeds. The development and final-test effect sizes agree. Attempts whose
 outcome is unresolved at the end of an episode are excluded from the rates; they are a small and similar share

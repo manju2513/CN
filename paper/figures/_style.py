@@ -46,7 +46,7 @@ def setup() -> None:
 
 def save(fig, name: str) -> pathlib.Path:
     p = OUT / f"{name}.pdf"
-    fig.savefig(p)
+    fig.savefig(p, metadata={"CreationDate": None, "ModDate": None})   # reproducible bytes
     fig.savefig(OUT / f"{name}.png", dpi=200)          # preview only; the paper uses the PDF
     plt.close(fig)
     print(f"wrote {p.relative_to(ROOT)}")

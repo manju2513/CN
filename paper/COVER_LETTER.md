@@ -25,12 +25,13 @@ fine-tuning step.
 **Main findings.** These come from a frozen, pre-registered test on 770 held-out environments (19,980 episodes):
 
 - On CHO, decision-weighted training lowers the handover cost by 4.4 % and avoidable radio link failures by 4.3 %
-  compared with the two-stage pipeline. The gain holds in all 8 simulator perturbations we tested.
+  compared with the two-stage pipeline. The gain holds in all 8 simulator perturbations we tested. It is
+  significant over test environments; with 5 training seeds it is not significant over seeds, which we state.
 - On LTM the gain is 1.7 %; it depends on the training seed and comes from fewer ping-pongs. On legacy handover
   there is no gain.
-- All learned controllers beat the 3GPP defaults and rule-based tuning. Static parameters tuned per scenario by
+- All variants of our controller beat the 3GPP defaults and rule-based tuning. Static parameters tuned per scenario by
   Bayesian optimization remain 2.9–11.1 % cheaper. We report this, and the weaker generalization of joint
-  training, as negative results.
+  training on development data, as negative results.
 - Predictors trained in simulation do not transfer to a public 5G drive-test dataset as classifiers, although
   they rank ping-pongs above chance.
 

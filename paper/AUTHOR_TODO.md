@@ -11,6 +11,10 @@ Everything here needs the authors; the draft cannot complete it. Ordered roughly
   - Do this **before submission**, and update the appendix with their answer.
   - The contact address is in the authors' README. Use your own judgment and channel.
 - [ ] **Verify the TODO citations** in `paper/CITATIONS_TODO.md`, and confirm the 3GPP versions and clause numbers.
+- [ ] **Confirm the TR 36.839 values used in the calibration** (Section VI-B): Q_out/Q_in = -8/-6 dB, N310 = 1,
+  T310 = 1 s, L3 filter k = 4, and the TTT/offset of parameter Set 2. The paper states that the simulator uses the
+  same values as that study, but ASSUMPTIONS.md still marks them TODO-VERIFY. If any differ, either change the
+  sentence or re-run the calibration.
 - [ ] **Check the journal's current page limit and template version.**
   - IEEE TVT is the default; TWC and TNSM are the alternatives.
   - The draft uses a 14-page placeholder and the IEEEtran journal class.
