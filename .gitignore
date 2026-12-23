@@ -31,3 +31,6 @@ results/phase4/job_cache_joint/
 results/phase5/job_cache/
 results/phase5_smoke/
 data_external/
+
+# Per-phase zip packages (built outside version control)
+phase_packages/
